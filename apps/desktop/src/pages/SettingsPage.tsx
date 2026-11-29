@@ -31,10 +31,13 @@ import {
   Github,
   Heart,
   Mail,
+  ArrowRight,
+  Loader2,
 } from "lucide-react";
 import { bridge, type TunnelStatusDto } from "../api/bridge.js";
 import { openExternalUrl } from "../api/browser-helper.js";
 import { useTranslation } from "../i18n/useTranslation.js";
+import type { AppUpdaterState } from "../hooks/useAppUpdater.js";
 import { useTheme, type ThemeMode } from "../theme/ThemeContext.js";
 import {
   mapRiskLabel,
@@ -101,6 +104,7 @@ interface SettingsPageProps {
   initialTab?: SettingsTab;
   aboutNavTrigger?: number;
   mcpGuideTrigger?: number;
+  updater?: AppUpdaterState;
 }
 
 export type SettingsRoute =
@@ -140,6 +144,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   initialTab,
   aboutNavTrigger,
   mcpGuideTrigger,
+  updater,
 }) => {
   const { t, language, setLanguage, tText } = useTranslation();
   const isZh = language === "zh-CN";
@@ -3048,7 +3053,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     Nexus Control Center
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-theme-card-muted text-theme-secondary border border-theme-subtle">
-                    v1.4.1
+                    v1.4.3
                   </span>
                 </div>
                 <div className="text-theme-secondary text-xs leading-relaxed space-y-1.5">
@@ -3088,6 +3093,111 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               </div>
             </div>
           </div>
+
+          {/* Section 1b: Software Update */}
+          {updater?.isSupported && (
+            <div className="p-6 bg-theme-card border border-theme-subtle rounded-xl space-y-4 text-xs">
+              <div className="flex items-center justify-between gap-4 flex-wrap">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 font-semibold text-theme-primary text-sm">
+                    <DownloadCloud className="w-4 h-4 text-[#2563EB]" />
+                    <span>{tText("软件自动更新", "Software Updates", "ソフトウェアアップデート", "Software-Updates")}</span>
+                  </div>
+                  <p className="text-theme-secondary text-xs">
+                    {updater.status === "ready" && updater.availableVersion
+                      ? tText(
+                          `新版本 v${updater.availableVersion} 已下载并校验通过，点击右侧按钮立即更新并重启。`,
+                          `Version v${updater.availableVersion} is downloaded and verified. Click to install and restart.`,
+                          `v${updater.availableVersion} の準備が完了しました。`,
+                          `Version v${updater.availableVersion} ist bereit.`
+                        )
+                      : updater.status === "downloading"
+                      ? tText(
+                          `正在后台下载 v${updater.availableVersion}... (${updater.downloadProgress}%)`,
+                          `Downloading v${updater.availableVersion} in background... (${updater.downloadProgress}%)`,
+                          `v${updater.availableVersion} をダウンロード中... (${updater.downloadProgress}%)`,
+                          `v${updater.availableVersion} wird heruntergeladen... (${updater.downloadProgress}%)`
+                        )
+                      : updater.status === "up-to-date"
+                      ? tText("当前已是最新版本 (v1.4.3)。", "You are on the latest version (v1.4.3).", "最新バージョンです (v1.4.3)。", "Aktuelle Version (v1.4.3).")
+                      : updater.status === "error"
+                      ? tText(`检查更新失败：${updater.error || "网络或签名异常"}`, `Update check failed: ${updater.error || "unknown error"}`, `更新確認に失敗しました`, `Update-Prüfung fehlgeschlagen`)
+                      : tText(
+                          "检查并获取 Nexus 最新版本更新。",
+                          "Check for the latest Nexus software updates.",
+                          "Nexus の最新アップデートを確認します。",
+                          "Prüft auf aktuelle Nexus-Updates."
+                        )}
+                  </p>
+                  {updater.lastCheckedAt && (
+                    <div className="text-[11px] font-mono text-theme-muted">
+                      {tText("上次检查：", "Last checked: ", "最終確認: ", "Zuletzt geprüft: ")}
+                      {new Date(updater.lastCheckedAt).toLocaleTimeString()}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  {updater.status === "ready" || updater.status === "available" ? (
+                    <button
+                      type="button"
+                      onClick={() => void updater.installAndRestart()}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-sm transition cursor-pointer"
+                    >
+                      <span>
+                        {updater.status === "ready"
+                          ? tText(`重启以更新 v${updater.availableVersion}`, `Restart to Update`, `再起動して更新`, `Für Update neu starten`)
+                          : tText(`下载并更新 v${updater.availableVersion}`, `Download & Update`, `ダウンロードして更新`, `Herunterladen & Aktualisieren`)}
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={updater.status === "checking" || updater.status === "downloading" || updater.status === "installing"}
+                      onClick={() => void updater.checkForUpdates({ silent: false })}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-strong)] bg-transparent hover:bg-theme-card-hover text-theme-primary text-xs font-medium transition disabled:opacity-50 cursor-pointer"
+                    >
+                      {updater.status === "checking" || updater.status === "downloading" ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <RefreshCw className="w-3.5 h-3.5" />
+                      )}
+                      <span>
+                        {updater.status === "checking"
+                          ? tText("检查中...", "Checking...", "確認中...", "Suche...")
+                          : updater.status === "downloading"
+                          ? `${updater.downloadProgress}%`
+                          : tText("检查更新", "Check for Updates", "アップデートを確認", "Nach Updates suchen")}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <label className="flex items-center justify-between pt-3 border-t border-theme-subtle cursor-pointer">
+                <div>
+                  <div className="font-medium text-theme-primary">
+                    {tText("发现新版本时在后台自动下载", "Automatically download updates in background", "バックグラウンドで自動ダウンロード", "Updates im Hintergrund automatisch laden")}
+                  </div>
+                  <div className="text-[11px] text-theme-secondary">
+                    {tText(
+                      "开启后，下载完成会在顶部紧急停止按钮旁显示「重启以更新」按钮。",
+                      "When enabled, a Restart to Update pill appears in the header once ready.",
+                      "有効にすると、準備完了時にヘッダーへ更新ボタンが表示されます。",
+                      "Zeigt nach dem Download oben einen Neustart-Button an."
+                    )}
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={updater.autoDownload}
+                  onChange={(e) => updater.setAutoDownload(e.target.checked)}
+                  className="w-4 h-4 accent-[#2563EB] rounded cursor-pointer"
+                />
+              </label>
+            </div>
+          )}
 
           {/* Section 2: Security Architecture Guarantees (Verified Claims) */}
           <div className="p-6 bg-theme-card border border-theme-subtle rounded-xl space-y-4 text-xs ">

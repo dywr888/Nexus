@@ -3441,6 +3441,19 @@ fn desktop_retry_startup(
 }
 
 #[tauri::command]
+async fn prepare_for_update(state: tauri::State<'_, Arc<Mutex<SupervisorState>>>) -> Result<(), String> {
+    let state_arc = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        if let Ok(mut s) = state_arc.lock() {
+            s.shutdown();
+        }
+    })
+    .await
+    .map_err(|e| format!("Failed to stop background services before update: {e}"))?;
+    Ok(())
+}
+
+#[tauri::command]
 async fn quit_nexus(app: tauri::AppHandle, state: tauri::State<'_, Arc<Mutex<SupervisorState>>>) -> Result<(), String> {
     let (port, token, runner_proc, server_proc, bridge_proc) = {
         if let Ok(mut s) = state.lock() {
@@ -3557,6 +3570,8 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(supervisor.clone())
         .invoke_handler(tauri::generate_handler![
             desktop_open_url,
@@ -3673,6 +3688,7 @@ fn main() {
             desktop_mcp_bridge_detect_cloudflared,
             desktop_mcp_bridge_detect_cloudflared_agent,
             desktop_mcp_bridge_check_dns_os,
+            prepare_for_update,
             quit_nexus
         ])
         .setup(move |app| {

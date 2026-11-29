@@ -35,6 +35,7 @@ import { FullControlModal } from "./components/modals/FullControlModal.js";
 import { AppErrorBoundary } from "./components/common/AppErrorBoundary.js";
 import { bridge, type TunnelStatusDto } from "./api/bridge.js";
 import { useTranslation } from "./i18n/useTranslation.js";
+import { useAppUpdater } from "./hooks/useAppUpdater.js";
 import type {
   ServerStatus,
   McpStatus,
@@ -55,6 +56,7 @@ import { applyServerPollResult } from "./polling-state.js";
 export const App: React.FC = () => {
   const { t, language, tText } = useTranslation();
   const isZh = language.startsWith("zh");
+  const appUpdater = useAppUpdater();
   const [currentPage, setCurrentPage] = useState<NavPage>("overview");
 
   // User Experience Mode (defaults to standard for all first-time and regular users)
@@ -538,6 +540,7 @@ export const App: React.FC = () => {
             onOpenFullControl={() => setIsFullControlModalOpen(true)}
             onStopFullControl={handleStopFullControl}
             activeRunningCount={jobs.filter((j) => j.state === "running" || j.state === "queued").length}
+            updater={appUpdater}
           />
         )}
 
@@ -648,6 +651,7 @@ export const App: React.FC = () => {
                 initialTab={settingsInitialTab}
                 aboutNavTrigger={aboutNavTrigger}
                 mcpGuideTrigger={mcpGuideTrigger}
+                updater={appUpdater}
               />
             )}
 

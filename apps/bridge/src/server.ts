@@ -3562,27 +3562,34 @@ export async function handleMcpHttpRequest(
   nexusClient: NexusClient
 ): Promise<void> {
   // Hard Ingress Barrier: Nexus 1.4.0 strictly supports ChatGPT only.
-  const userAgentLower = String(req.headers["user-agent"] || "").toLowerCase();
-  const originLower = String(req.headers["origin"] || "").toLowerCase();
-  const refererLower = String(req.headers["referer"] || "").toLowerCase();
-  if (
-    userAgentLower.includes("claude") ||
-    userAgentLower.includes("anthropic") ||
-    userAgentLower.includes("gemini") ||
-    originLower.includes("claude.ai") ||
-    originLower.includes("anthropic.com") ||
-    originLower.includes("gemini.google.com") ||
-    refererLower.includes("claude.ai") ||
-    refererLower.includes("gemini.google.com")
-  ) {
-    res.writeHead(403, { "Content-Type": "application/json" });
-    res.end(
-      JSON.stringify({
-        error: "Forbidden: Client not supported in Nexus 1.4.0 (ChatGPT only)",
-        code: "CLIENT_NOT_SUPPORTED",
-      })
+  const hostLower = String(req.headers["host"] || "").toLowerCase();
+  const isRemoteHost =
+    Boolean(req.headers["cf-connecting-ip"] || req.headers["x-forwarded-host"] || req.headers["x-forwarded-for"]) ||
+    (hostLower !== "" && !hostLower.startsWith("127.0.0.1") && !hostLower.startsWith("localhost") && !hostLower.startsWith("[::1]"));
+
+  if (isRemoteHost) {
+    const allowedRemoteOrigins = ["chatgpt.com", "chat.openai.com", "aistudio.google.com", "deepseek.com"];
+    const userAgentLower = String(req.headers["user-agent"] || "").toLowerCase();
+    const originLower = String(req.headers["origin"] || "").toLowerCase();
+    const refererLower = String(req.headers["referer"] || "").toLowerCase();
+    const isAllowedOrigin = allowedRemoteOrigins.some(
+      (domain) => originLower.includes(domain) || refererLower.includes(domain)
     );
-    return;
+    const isAllowedConnector =
+      originLower === "" &&
+      refererLower === "" &&
+      (userAgentLower.includes("openai") || userAgentLower.includes("chatgpt") || userAgentLower.includes("oai-"));
+
+    if (!isAllowedOrigin && !isAllowedConnector) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          error: "Forbidden: Unsupported transport origin",
+          code: "ORIGIN_NOT_ALLOWED",
+        })
+      );
+      return;
+    }
   }
 
   // Normalize Accept header to accommodate standard MCP clients (OpenAI oai-tunnel-client, curl, etc.)

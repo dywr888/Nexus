@@ -99,22 +99,56 @@ export class WorkspaceCheckpointService {
     const gitInfo = await this.getGitInfo(project.canonicalRoot);
     const fileEntries: CheckpointFileEntry[] = [];
 
-    // If specific includePaths provided, snapshot those files
+    const toBackupFileName = (relPath: string): string =>
+      relPath.replace(/[\\/:*?"<>|]/g, "_");
+
+    const snapshotSingleFile = (fullPath: string, relKey: string, action: "created" | "modified") => {
+      const content = fs.readFileSync(fullPath);
+      const hash = crypto.createHash("sha256").update(content).digest("hex");
+      const targetBackup = path.join(filesDir, toBackupFileName(relKey));
+      fs.mkdirSync(path.dirname(targetBackup), { recursive: true });
+      fs.writeFileSync(targetBackup, content);
+      fileEntries.push({
+        relativePath: relKey.replace(/\\/g, "/"),
+        sha256: hash,
+        sizeBytes: content.length,
+        action,
+      });
+    };
+
+    const snapshotDirectory = (dirPath: string, baseRel: string) => {
+      const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+      for (const entry of entries) {
+        if (
+          entry.name.startsWith(".") ||
+          entry.name === "node_modules" ||
+          entry.name === "dist" ||
+          entry.name === "coverage" ||
+          entry.name === "target"
+        ) {
+          continue;
+        }
+        const fullChild = path.join(dirPath, entry.name);
+        const relChild = path.join(baseRel, entry.name);
+        if (entry.isDirectory()) {
+          snapshotDirectory(fullChild, relChild);
+        } else if (entry.isFile()) {
+          snapshotSingleFile(fullChild, relChild, "modified");
+        }
+      }
+    };
+
+    // If specific includePaths provided, snapshot those files (or directories recursively)
     if (params.includePaths && params.includePaths.length > 0) {
       for (const rel of params.includePaths) {
         const full = path.resolve(project.canonicalRoot, rel);
         if (fs.existsSync(full)) {
-          const content = fs.readFileSync(full);
-          const hash = crypto.createHash("sha256").update(content).digest("hex");
-          const targetBackup = path.join(filesDir, rel.replace(/[\\/]/g, "_"));
-          fs.mkdirSync(path.dirname(targetBackup), { recursive: true });
-          fs.writeFileSync(targetBackup, content);
-          fileEntries.push({
-            relativePath: rel.replace(/\\/g, "/"),
-            sha256: hash,
-            sizeBytes: content.length,
-            action: "modified",
-          });
+          const stat = fs.statSync(full);
+          if (stat.isDirectory()) {
+            snapshotDirectory(full, rel);
+          } else if (stat.isFile()) {
+            snapshotSingleFile(full, rel, "modified");
+          }
         }
       }
     } else if (gitInfo.statusOutput) {
@@ -128,17 +162,7 @@ export class WorkspaceCheckpointService {
         }
         const full = path.resolve(project.canonicalRoot, rel);
         if (fs.existsSync(full) && fs.statSync(full).isFile()) {
-          const content = fs.readFileSync(full);
-          const hash = crypto.createHash("sha256").update(content).digest("hex");
-          const targetBackup = path.join(filesDir, rel.replace(/[\\/]/g, "_"));
-          fs.mkdirSync(path.dirname(targetBackup), { recursive: true });
-          fs.writeFileSync(targetBackup, content);
-          fileEntries.push({
-            relativePath: rel.replace(/\\/g, "/"),
-            sha256: hash,
-            sizeBytes: content.length,
-            action: status.includes("?") ? "created" : "modified",
-          });
+          snapshotSingleFile(full, rel, status.includes("?") ? "created" : "modified");
         }
       }
     }
@@ -165,7 +189,7 @@ export class WorkspaceCheckpointService {
               const rel = path.relative(project.canonicalRoot, fullPath);
               const content = fs.readFileSync(fullPath);
               const hash = crypto.createHash("sha256").update(content).digest("hex");
-              const targetBackup = path.join(filesDir, rel.replace(/[\\/]/g, "_"));
+              const targetBackup = path.join(filesDir, toBackupFileName(rel));
               fs.mkdirSync(path.dirname(targetBackup), { recursive: true });
               fs.writeFileSync(targetBackup, content);
               fileEntries.push({
@@ -254,10 +278,16 @@ export class WorkspaceCheckpointService {
 
     const filesDir = this.getFilesDir(manifest.id);
 
+    const resolveBackupPath = (relPath: string): string => {
+      const sanitized = path.join(filesDir, relPath.replace(/[\\/:*?"<>|]/g, "_"));
+      if (fs.existsSync(sanitized)) return sanitized;
+      return path.join(filesDir, relPath.replace(/[\\/]/g, "_"));
+    };
+
     if ((params as any).dryRun) {
       let previewCount = 0;
       for (const f of manifest.files) {
-        const backupPath = path.join(filesDir, f.relativePath.replace(/[\\/]/g, "_"));
+        const backupPath = resolveBackupPath(f.relativePath);
         if (fs.existsSync(backupPath)) {
           previewCount++;
         }
@@ -286,7 +316,7 @@ export class WorkspaceCheckpointService {
     let restoredCount = 0;
 
     for (const f of manifest.files) {
-      const backupPath = path.join(filesDir, f.relativePath.replace(/[\\/]/g, "_"));
+      const backupPath = resolveBackupPath(f.relativePath);
       const targetPath = path.resolve(project.canonicalRoot, f.relativePath);
 
       if (fs.existsSync(backupPath)) {
@@ -299,7 +329,19 @@ export class WorkspaceCheckpointService {
             continue;
           }
         }
-        fs.copyFileSync(backupPath, targetPath);
+        // Atomic restore via temporary file so target is never lost on copy failure
+        const tmpPath = `${targetPath}.nexus-restore-${crypto.randomUUID()}.tmp`;
+        try {
+          fs.copyFileSync(backupPath, tmpPath);
+          fs.renameSync(tmpPath, targetPath);
+        } catch (err) {
+          try {
+            if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+          } catch {
+            // ignore cleanup failure
+          }
+          throw err;
+        }
         restoredCount++;
       }
     }

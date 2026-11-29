@@ -114,6 +114,8 @@ export const ALLOWED_TOOLCHAIN_EXECUTABLES = new Set([
   "ninja",
   // Version Control
   "git",
+  // Safe Builtins / Inspection
+  "echo",
   // Containers
   "docker",
   "docker-compose",

@@ -99,10 +99,12 @@ export class CommandClassifier {
 
       case "shell-command": {
         const cmd = spec.command.trim().toLowerCase();
-        const firstArg = spec.args[0]?.trim().toLowerCase() ?? "";
+        const argsList = Array.isArray(spec.args) ? spec.args : [];
+        const firstArg = argsList[0]?.trim().toLowerCase() ?? "";
 
         // inspect / version
         if (
+          cmd === "echo" ||
           (cmd === "cargo" && (firstArg === "check" || firstArg === "clippy" || firstArg === "--version")) ||
           (cmd === "go" && (firstArg === "version" || firstArg === "vet")) ||
           (cmd === "dotnet" && (firstArg === "--version" || firstArg === "--info")) ||
@@ -578,6 +580,29 @@ export class CommandClassifier {
             mayModifyFiles: true,
             mayAccessNetwork: true,
           };
+        }
+
+        // 5b. Dangerous git operations (force push, hard reset, aggressive clean)
+        if (baseCmd === "git" && Array.isArray(spec.args)) {
+          const lowerArgs = spec.args.map((a) => a.trim().toLowerCase());
+          const sub = lowerArgs[0] ?? "";
+          const isForcePush =
+            sub === "push" &&
+            lowerArgs.some((a) => a === "--force" || a === "-f" || a.startsWith("--force="));
+          const isHardReset = sub === "reset" && lowerArgs.includes("--hard");
+          const isDestructiveClean =
+            sub === "clean" && lowerArgs.some((a) => a.startsWith("-") && a.includes("f") && a.includes("d"));
+
+          if (isForcePush || isHardReset || isDestructiveClean) {
+            return {
+              risk: "DANGEROUS",
+              category,
+              reasons: [`Destructive or force-push git command detected: "git ${spec.args.join(" ")}"`],
+              executesProjectCode: true,
+              mayModifyFiles: true,
+              mayAccessNetwork: sub === "push",
+            };
+          }
         }
 
         // 6. Safe inspection commands

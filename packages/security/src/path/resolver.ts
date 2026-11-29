@@ -123,6 +123,9 @@ export function resolveProjectPath(
       } catch {
         safeRel = canonicalTarget.replace(/\\/g, "/");
       }
+      if (safeRel === ".." || safeRel.startsWith("../")) {
+        safeRel = canonicalTarget.replace(/\\/g, "/");
+      }
       return {
         absolutePath: absoluteTarget,
         canonicalPath: canonicalTarget,
@@ -159,6 +162,9 @@ export function resolveProjectPath(
     try {
       safeRel = path.relative(realRoot, canonicalTarget).replace(/\\/g, "/");
     } catch {
+      safeRel = canonicalTarget.replace(/\\/g, "/");
+    }
+    if (safeRel === ".." || safeRel.startsWith("../")) {
       safeRel = canonicalTarget.replace(/\\/g, "/");
     }
 

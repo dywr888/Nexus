@@ -41,16 +41,18 @@ export function validateWindowsPathSecurity(
   }
 
   // Lexical path traversal check (.., ../, ..\, /../, \..\, etc.)
-  const normPath = relativePath.replace(/\\/g, "/");
-  if (
-    normPath === ".." ||
-    normPath.startsWith("../") ||
-    normPath.split("/").includes("..")
-  ) {
-    throw new SecurityPathError(
-      LocalBridgeErrorCode.PATH_TRAVERSAL,
-      `Path traversal rejected: "${relativePath}"`
-    );
+  if (!unrestricted) {
+    const normPath = relativePath.replace(/\\/g, "/");
+    if (
+      normPath === ".." ||
+      normPath.startsWith("../") ||
+      normPath.split("/").includes("..")
+    ) {
+      throw new SecurityPathError(
+        LocalBridgeErrorCode.PATH_TRAVERSAL,
+        `Path traversal rejected: "${relativePath}"`
+      );
+    }
   }
 
   // Multi-pass URL decoding check for single and double encoded traversals (%2e%2e, %2f, %5c, %252e, etc.)

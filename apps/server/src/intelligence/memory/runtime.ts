@@ -13,6 +13,25 @@ import type {
 import type { IntelligenceStore } from "../store.js";
 import type { Logger } from "@localbridge/shared";
 
+const SENSITIVE_KEY_NAME_RE = /(?:secret|token|password|passwd|api[_-]?key|credential|private[_-]?key)/i;
+
+/**
+ * Redact common API keys, tokens, and inline credentials before persisting memory to disk.
+ */
+function redactSensitiveMemoryText(text: string): string {
+  if (!text) return text;
+  return text
+    .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, "[REDACTED_PRIVATE_KEY]")
+    .replace(/\b(sk-[A-Za-z0-9_-]{12,})\b/g, "[REDACTED_CREDENTIAL]")
+    .replace(/\b(gh[pousr]_[A-Za-z0-9_]{12,})\b/g, "[REDACTED_CREDENTIAL]")
+    .replace(/\b(AKIA[0-9A-Z]{16})\b/g, "[REDACTED_CREDENTIAL]")
+    .replace(/\b(Bearer\s+)[A-Za-z0-9._-]{12,}\b/gi, "$1[REDACTED_CREDENTIAL]")
+    .replace(
+      /((?:password|passwd|secret|api[_-]?key|token|auth)\s*[:=]\s*["']?)([^\s"']{8,})(["']?)/gi,
+      "$1[REDACTED_CREDENTIAL]$3"
+    );
+}
+
 export class MemoryRuntime {
   constructor(
     private readonly store: IntelligenceStore,
@@ -59,10 +78,13 @@ export class MemoryRuntime {
       }
     }
 
+    const sanitizedKey = redactSensitiveMemoryText(params.key);
+    const sanitizedContent = redactSensitiveMemoryText(params.content);
+
     const entry: EnhancedMemoryEntry = {
       id: existing?.id || params.id || `mem_${crypto.randomUUID()}`,
-      key: params.key,
-      content: params.content,
+      key: sanitizedKey,
+      content: sanitizedContent,
       type: params.type || existing?.type || "FACT",
       scope: params.scope || existing?.scope || "PROJECT",
       scopeId: params.scopeId || existing?.scopeId,
@@ -109,8 +131,9 @@ export class MemoryRuntime {
     for (const m of isolated) {
       const prov = m.provenance;
       const provInfo = prov?.skillId ? ` via Skill '${prov.skillId}'` : prov?.taskId ? ` via Task '${prov.taskId}'` : "";
+      const displayKey = SENSITIVE_KEY_NAME_RE.test(m.key) ? "[REDACTED_CREDENTIAL]" : redactSensitiveMemoryText(m.key);
       reasoning.push(
-        `Recalled [${m.type}] '${m.key}' (Importance: ${m.importance}, Conf: ${m.confidence}${provInfo})`
+        `Recalled [${m.type}] '${displayKey}' (Importance: ${m.importance}, Conf: ${m.confidence}${provInfo})`
       );
     }
 

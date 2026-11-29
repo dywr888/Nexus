@@ -127,28 +127,33 @@ export async function buildApp(
     }
   );
 
-  // Strict Anti-Proxy & Ingress Defense
+  const ALLOWED_REMOTE_ORIGINS = ["chatgpt.com", "chat.openai.com", "aistudio.google.com", "deepseek.com"];
+
   app.addHook("onRequest", async (request, reply) => {
-    // Ingress restriction: Nexus 1.4.1 strictly supports ChatGPT only.
-    // Hard block Claude, Anthropic, Gemini, Google-AI clients at transport boundary.
-    const userAgent = String(request.headers["user-agent"] || "").toLowerCase();
-    const origin = String(request.headers["origin"] || "").toLowerCase();
-    const referer = String(request.headers["referer"] || "").toLowerCase();
-    if (
-      userAgent.includes("claude") ||
-      userAgent.includes("anthropic") ||
-      userAgent.includes("gemini") ||
-      origin.includes("claude.ai") ||
-      origin.includes("anthropic.com") ||
-      origin.includes("gemini.google.com") ||
-      referer.includes("claude.ai") ||
-      referer.includes("gemini.google.com")
-    ) {
-      reply.status(403).send({
-        error: "Forbidden: Client not supported in Nexus 1.4.1 (ChatGPT only)",
-        code: "CLIENT_NOT_SUPPORTED",
-      });
-      return reply;
+    const host = String(request.headers["host"] || "").toLowerCase();
+    const isRemoteHost =
+      Boolean(request.headers["cf-connecting-ip"] || request.headers["x-forwarded-host"] || request.headers["x-forwarded-for"]) ||
+      (host !== "" && !host.startsWith("127.0.0.1") && !host.startsWith("localhost") && !host.startsWith("[::1]"));
+
+    if (isRemoteHost) {
+      const userAgent = String(request.headers["user-agent"] || "").toLowerCase();
+      const origin = String(request.headers["origin"] || "").toLowerCase();
+      const referer = String(request.headers["referer"] || "").toLowerCase();
+      const isAllowedOrigin = ALLOWED_REMOTE_ORIGINS.some(
+        (domain) => origin.includes(domain) || referer.includes(domain)
+      );
+      const isAllowedConnector =
+        origin === "" &&
+        referer === "" &&
+        (userAgent.includes("openai") || userAgent.includes("chatgpt") || userAgent.includes("oai-"));
+
+      if (!isAllowedOrigin && !isAllowedConnector) {
+        reply.status(403).send({
+          error: "Forbidden: Unsupported transport origin",
+          code: "ORIGIN_NOT_ALLOWED",
+        });
+        return reply;
+      }
     }
 
     // Transparently rewrite root extension and management routes to /api
