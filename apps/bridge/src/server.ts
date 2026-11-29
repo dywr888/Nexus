@@ -2836,16 +2836,14 @@ ${text}` }],
           }
         }
 
-        // Rule 1 Enforcement: When invoked externally, top-level orchestrator meta tools must be called directly, NEVER forwarded
+        // Rule 1 Enforcement: Block recursive/top-level-only meta-tool forwarding,
+        // while allowing controlled dispatch for non-exposed orchestrators (e.g. 3-tool mode).
         const isInternalBatch = Boolean(actionArgs._internal || args._internal);
+        const orchestratorDepth = Number(args._orchestratorDepth ?? actionArgs._orchestratorDepth ?? 0);
         const FORBIDDEN_META_ORCHESTRATORS = new Set([
           "nexus_discover_tools", "discover_tools",
           "nexus_run_script", "run_script",
-          "nexus_batch_execute", "batch_execute",
-          "nexus_parallel_fanout", "parallel_fanout",
-          "nexus_relay_dispatch", "relay_dispatch",
-          "nexus_wait_condition", "wait_condition",
-          "nexus_session_handoff", "session_handoff"
+          "nexus_execute_action", "execute_action",
         ]);
         if (!isInternalBatch && FORBIDDEN_META_ORCHESTRATORS.has(actionTool)) {
           return {
@@ -2861,6 +2859,42 @@ ${text}` }],
               advisory: `Call '${actionTool}' directly as a top-level tool instead of nesting it in nexus_execute_action.`
             }
           };
+        }
+
+        const CONTROLLED_ORCHESTRATORS: Record<string, string> = {
+          nexus_batch_execute: "nexus_batch_execute",
+          batch_execute: "nexus_batch_execute",
+          nexus_session_handoff: "nexus_session_handoff",
+          session_handoff: "nexus_session_handoff",
+          nexus_parallel_fanout: "nexus_parallel_fanout",
+          parallel_fanout: "nexus_parallel_fanout",
+          nexus_relay_dispatch: "nexus_relay_dispatch",
+          relay_dispatch: "nexus_relay_dispatch",
+          nexus_wait_condition: "nexus_wait_condition",
+          wait_condition: "nexus_wait_condition",
+        };
+        const mappedOrchestrator = CONTROLLED_ORCHESTRATORS[actionTool];
+        if (mappedOrchestrator) {
+          if (orchestratorDepth >= 2) {
+            return {
+              content: [{
+                type: "text",
+                text: `❌ [ERR_META_TOOL_FORWARD_FORBIDDEN] Orchestrator recursion depth limit exceeded for '${actionTool}'.`
+              }],
+              isError: true,
+              structuredContent: {
+                success: false,
+                errorCode: "ERR_META_TOOL_FORWARD_FORBIDDEN",
+                tool: actionTool,
+              }
+            };
+          }
+          return executeCallTool({
+            params: {
+              name: mappedOrchestrator,
+              arguments: { ...actionArgs, _orchestratorDepth: orchestratorDepth + 1 },
+            },
+          });
         }
 
         // Allow internal batch dispatch for run_script
