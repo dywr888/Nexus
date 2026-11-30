@@ -2,6 +2,8 @@
 
 This document records the observed single-task and T1–T13 evaluation results on **Windows 11**.
 
+This file records observed evaluation results, not controlled benchmark measurements.
+
 > **Scope & Limitations**:
 > - Primary live verification was conducted on **Windows 11**.
 > - Local open-source models such as **Ollama 7B/8B** have **not** been systematically benchmarked.
@@ -12,7 +14,7 @@ This document records the observed single-task and T1–T13 evaluation results o
 ## Tested Environments
 
 1. **Antigravity + Gemini 4 Hydrogen (Medium)** — `T1–T13` functional & paired comparison suite in `eval_sandbox` (v1.4.3).
-2. **OpenCode 1.19.3 + DeepSeek V4.1 Flash** — separate single-turn `nexus_run_script` + `localbridge_file_restore` workflow demo (not part of the T13 paired benchmark).
+2. **OpenCode 1.19.3 + DeepSeek V4.1 Flash** — separate single-turn `nexus_run_script` + `localbridge_file_restore` workflow demo (not part of the T13 paired comparison).
 
 ---
 
