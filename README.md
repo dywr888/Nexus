@@ -33,9 +33,9 @@
 
 ## 1. Overview
 
-**Nexus** separates AI model reasoning from local tool execution. It connects browser-based AI assistants, local open-source models (via compatible MCP clients), and native MCP coding agents to a shared, user-governed execution environment—covering **ComfyUI, Blender, Unity, AutoCAD, Photoshop, Playwright**, Git repositories, terminals, and external MCP servers.
+**Nexus** separates AI model reasoning from local tool execution. It connects browser-based AI assistants, local open-source models (via compatible MCP clients), and native MCP coding agents to a shared, user-governed execution environment—covering **ComfyUI, Blender, Unity, Playwright**, Git repositories, terminals, and external MCP servers.
 
-Nexus is not only an MCP server. It is a local runtime that keeps tasks, memory and rollback state outside the chat window; MCP is one of the ways AI clients reach it.
+Nexus is a local runtime that keeps tasks, memory and rollback state outside the chat window. MCP is one of the ways AI clients reach it.
 
 Nexus brings together four complementary layers:
 - **Universal Connectivity** — Connect supported web AI assistants, local LLMs, and native MCP clients.
@@ -107,6 +107,7 @@ claude mcp list
 **WebAgent 2.0 (Browser AI — ChatGPT, AI Studio, DeepSeek, Kimi, Qwen)**:
 1. Install **[WebAgent v2.0.1](https://github.com/ysunyang4/webagent/releases/latest)** in Chrome / Edge.
 2. Confirm the endpoint in WebAgent settings is `http://127.0.0.1:8787`, then open your web AI tab.
+3. **Verify the connection**: ask the web AI to list the files in your authorized workspace folder. If it answers with the real listing, you are connected.
 
 ### Try Your First Nexus Task
 
@@ -214,7 +215,7 @@ AI evaluates result
 ```
 
 ### Observed Single-Task Example (with Scope & Conditions)
-- **T13 paired comparison (Antigravity + Gemini 4 Hydrogen Medium, Windows 11)**: Same model and same session, run against Nexus v1.4.3 in two separate clean sandbox subdirectories (`t13_native` vs `t13_nex`).
+- **T13 paired comparison (Antigravity + Gemini 4 Hydrogen Medium, Windows 11)**: Same model, run against Nexus v1.4.3 in two separate clean sandbox subdirectories (`t13_native` vs `t13_nex`).
   - **Task (T13)**: Create 5 files (`f1.txt`–`f5.txt`) with 1 line each, read all 5 files, count total lines, and write `summary.txt`.
   - **Native mode (`t13_native`)**: 11 tool calls, 252 returned characters.
   - **Nexus mode (`t13_nex`, `nexus_run_script`)**: 1 tool call, 19 returned characters.
@@ -285,7 +286,7 @@ AI evaluates result
 ### Key Engineering Safeguards
 - **Schema-Validated Execution**: 332 canonical tools defined in `@localbridge/protocol` with strict input schemas and behavior hints.
 - **WAL-Based Action Ledger & Recovery**: Pre-execution logging for crash recovery, idempotent replay, `localbridge_file_restore`, and checkpoints.
-- **Persistent Intelligence & Secret Redaction**: SQLite memory with automatic credential redaction before disk persistence, plus `nx-xxxxxxxx` handoff handles.
+- **Persistent Intelligence & Secret Redaction**: SQLite memory with automatic, pattern-based credential redaction before disk persistence (pattern matching does not guarantee detection of every credential format), plus `nx-xxxxxxxx` handoff handles.
 - **Command Risk & Path Sandboxing**: AST command classification (`SAFE`, `CAUTION`, `DANGEROUS`), Windows Job Objects, `fs.realpathSync.native` canonical containment, symlink/junction escape prevention, and sensitive file masking (`.env*`, `*.pem`, `*.key`).
 
 ### Architecture
