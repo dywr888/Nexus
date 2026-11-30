@@ -32,7 +32,7 @@
 | 使用模式 | 它能做什么 | 核心优势 |
 | :--- | :--- | :--- |
 | **🌐 网页版 AI → 化身 Codex 级本地工程师**<br>*(配合 [WebAgent 浏览器插件](https://github.com/ysunyang4/webagent))* | 直接把 **ChatGPT、DeepSeek、Claude、Gemini、Kimi 网页版** 桥接到本地仓库，实现读代码、改文件、跑编译、修报错与 Git Worktree 管理。 | **零额外 API 费用。** 用你原本的网页版会员，就能在严格路径沙盒内跑通端到端本地研发闭环，且源码不经第三方云端中继。 |
-| **⚡ 专业 AI 客户端 → 更省 Token、能力更强**<br>*(Cursor、Antigravity、Claude Code、Codex CLI、Windsurf)* | 只需配置一行 Streamable HTTP MCP 地址（`http://127.0.0.1:18080/mcp`），即可让客户端直接操控 **Blender、Unity、Playwright、Windows 桌面自动化**，并获得 **Action Ledger WAL 崩溃恢复**。 | **原生省 Token 引擎 (`token-guardrail`)：**<br>• **按需发现 (`nexus_discover_tools`)**：不再把 332 个工具 Schema 全塞进上下文。<br>• **脚本单轮批处理 (`nexus_run_script`)**：多步操作写进一次 Python/Node 脚本跑完，零中间往返 Token 消耗。<br>• **载荷瘦身**：Base64 截图自动落盘转路径、超长日志自动中间截断、大列表通过 `HandleManager` 分页读取。 |
+| **⚡ 专业 AI 客户端 → 更省 Token、能力更强**<br>*(Cursor、Antigravity、Claude Code、Codex CLI、Windsurf)* | 只需配置一行 Streamable HTTP MCP 地址（`http://127.0.0.1:8787/mcp`），即可让客户端直接操控 **Blender、Unity、Playwright、Windows 桌面自动化**，并获得 **Action Ledger WAL 崩溃恢复**。 | **原生省 Token 引擎 (`token-guardrail`)：**<br>• **按需发现 (`nexus_discover_tools`)**：不再把 332 个工具 Schema 全塞进上下文。<br>• **脚本单轮批处理 (`nexus_run_script`)**：多步操作写进一次 Python/Node 脚本跑完，零中间往返 Token 消耗。<br>• **载荷瘦身**：Base64 截图自动落盘转路径、超长日志自动中间截断、大列表通过 `HandleManager` 分页读取。 |
 
 ---
 
@@ -46,7 +46,7 @@
 ┌────────────────────────────────────────────────────────────────────────┐
 │                   Nexus 桌面控制中心 (Tauri 2 + React)                 │
 │                                                                        │
-│  Fastify MCP & REST 核心服务 (Port 18080)    SQLite 持久化引擎 (WAL)   │
+│  MCP Gateway (Port 8787) · Core Server (Port 18080) · SQLite (WAL)     │
 └──────────────────────────────────┬─────────────────────────────────────┘
                                    │ 双向强类型 JSON-RPC 2.0 (WebSocket)
                                    ▼
@@ -274,14 +274,14 @@ pnpm --filter @localbridge/desktop dev
 #### 步骤 3：在 AI 工具中配置
 
 **ChatGPT / 自定义 GPT Actions**：
-添加 Streamable HTTP 接口（`http://127.0.0.1:18080/mcp` 或你的 Cloudflare 隧道地址），Header 添加 `Authorization: Bearer lb_your_token_here`（或使用 OAuth 2.0 授权）。
+添加 Streamable HTTP 接口（`http://127.0.0.1:8787/mcp` 或你的 Cloudflare 隧道地址），Header 添加 `Authorization: Bearer lb_your_token_here`（或使用 OAuth 2.0 授权）。
 
 **标准 MCP 客户端配置（`mcp_config.json` 或客户端设置）**：
 ```json
 {
   "mcpServers": {
     "nexus": {
-      "url": "http://127.0.0.1:18080/mcp",
+      "url": "http://127.0.0.1:8787/mcp",
       "headers": {
         "Authorization": "Bearer lb_your_token_here",
         "MCP-Protocol-Version": "2024-11-05"
@@ -293,7 +293,7 @@ pnpm --filter @localbridge/desktop dev
 
 **Cursor / Windsurf / 通用 MCP 客户端**：
 - 传输类型：`Streamable HTTP`
-- 请求地址：`http://127.0.0.1:18080/mcp`
+- 请求地址：`http://127.0.0.1:8787/mcp`（`18080` 为内部核心服务端口）
 - 标头参数：`{"Authorization": "Bearer lb_your_token_here"}`
 
 ---

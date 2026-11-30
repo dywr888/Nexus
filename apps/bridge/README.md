@@ -1,72 +1,77 @@
-# Nexus MCP Bridge
+# Nexus MCP Bridge (`nexus-mcp-bridge`)
 
-> Standard MCP HTTP / Streamable HTTP Bridge for connecting ChatGPT Custom GPTs / MCP Clients to Nexus LocalBridge on Windows.
+> Streamable HTTP MCP gateway for **Nexus** (*The Local Execution Layer for AI*), exposing 332 canonical local, browser, and creative-tool capabilities through 3 context-efficient meta-tools.
 
 ---
 
-## 架构
+## Architecture
 
 ```text
-ChatGPT / MCP Clients
+OpenCode / Claude Code / Cursor / ChatGPT / Local LLMs
       │
-      │ HTTPS (Streamable HTTP / MCP Protocol 2024-11-05)
+      │ Streamable HTTP (http://127.0.0.1:8787/mcp)
+      │ Authorization: Bearer <lb_... token>
       ▼
-Cloudflare Tunnel (https://<tunnel-domain>/mcp)
-      │
+Nexus MCP Bridge (Port 8787)
+      │ 3 Meta-Tools · Token Guardrail · Scope & Path Enforcement
       ▼
-Nexus MCP Bridge (http://127.0.0.1:8787/mcp)
+Nexus Core Server (http://127.0.0.1:18080)
       │
-      │ Authorization: Bearer <NEXUS_BRIDGE_TOKEN>
-      │ Whitelisted Tools | Path Sandbox Security
-      ▼
-Nexus LocalBridge (http://127.0.0.1:18080)
-      │
-      ├── Projects (Myweb, etc.)
-      ├── Files (Read, Create, Write, Directory List)
-      ├── Git (Status)
-      └── Runtime (List)
+      ├── Workspaces & Files (CAS expectedHash, file_restore, checkpoints)
+      ├── Local Scripting & Commands (nexus_run_script, AST risk classification)
+      ├── Persistent Memory & Session Handoff (SQLite, secret redaction, nx-xxxxxxxx)
+      └── Desktop, Browser & Creative Tools (Playwright, ComfyUI, Blender, Unity)
 ```
 
----
-
-## 白名单工具列表 (Phase 1)
-
-| 工具名称 | 功能描述 | 核心参数 |
-|---|---|---|
-| `nexus_project_list` | 列出所有受控本地项目（包含项目 ID、名称及路径） | 无 |
-| `nexus_project_info` | 获取指定项目的详细配置信息 | `projectId` (支持项目名或 ID) |
-| `nexus_directory_list` | 列出项目指定目录下的子文件与子目录清单 | `projectId`, `path` |
-| `nexus_file_read` | 读取项目内指定文本文件的完整内容或切片 | `projectId`, `path`, `offset`, `limit` |
-| `nexus_file_create` | 在受管项目目录内安全创建新文件 | `projectId`, `path`, `content` |
-| `nexus_file_write` | 重写或更新项目目录内现有文件的内容 | `projectId`, `path`, `content` |
-| `nexus_git_status` | 查询受管项目的当前 Git 工作区状态 | `projectId` |
-| `nexus_runtime_list` | 查询项目中当前激活或已注册的本地持久化运行时服务 | `projectId` |
+*(Note: `127.0.0.1:8787` is the external MCP gateway endpoint; `127.0.0.1:18080` is the internal Core Server port.)*
 
 ---
 
-## 安全防护体系
+## 3 Meta-Tools Architecture
 
-1. **零 Shell 暴露**：严禁暴露 `command_run`、`shell`、PowerShell 或 CMD。
-2. **零凭证管理**：严禁外部客户端创建、删除或查询 Nexus 系统令牌。
-3. **路径沙箱机制**：所有文件操作必须严格限制在已登记的受控项目目录内，任何包含 `..` 或试图穿越项目根目录的操作将被直接拦截。
-4. **Bearer Token 鉴权**：所有 `/mcp` 请求必须携带 `Authorization: Bearer <NEXUS_BRIDGE_TOKEN>`。
-5. **日志脱敏**：绝不在控制台日志中打印令牌、密钥或文件敏感正文。
+Instead of loading 332 tool schemas into the model context window, the bridge exposes 3 meta-tools:
+
+| Meta-Tool | Purpose |
+| :--- | :--- |
+| `nexus_discover_tools` | Search and inspect schemas across 332 canonical capabilities on demand |
+| `nexus_execute_action` / `nexus_batch_execute` | Execute validated single or multi-step actions with `${step.field}` interpolation |
+| `nexus_run_script` | Run multi-step local Python/Node workflows in one tool call with compact output |
 
 ---
 
-## 快速启动
+## Security & Recommended Defaults
+
+1. **Least-Privilege Token Scopes**: Start with **`Read-Only (Default)`** in **Nexus Control Center → Settings → AI Connections** when testing a new client or lightweight local model. Enable `Read & Write` or `Full Control` only after verifying workspace boundaries.
+2. **Path Sandboxing**: File operations are restricted to authorized workspaces using canonical path resolution (`fs.realpathSync.native`) and symlink/junction escape checks.
+3. **Command Risk Classification & Redaction**: Shell commands are classified (`SAFE`, `CAUTION`, `DANGEROUS`), and credentials/tokens are redacted from persisted memory and logs.
+4. **Bearer Token Authentication**: All `/mcp` requests require `Authorization: Bearer <YOUR_NEXUS_TOKEN>` (`lb_...`).
+
+---
+
+## Quick Start
+
+### Connect an MCP Client
+
+**OpenCode (Cloud or Local Ollama / LM Studio)**:
+```bash
+opencode mcp add nexus --url http://127.0.0.1:8787/mcp --header "Authorization=Bearer <YOUR_NEXUS_TOKEN>"
+opencode mcp list
+```
+
+**Claude Code**:
+```bash
+claude mcp add --transport http nexus http://127.0.0.1:8787/mcp --header "Authorization: Bearer <YOUR_NEXUS_TOKEN>"
+claude mcp list
+```
+
+### Run Standalone Bridge from Source
 
 ```bash
-# 1. 安装依赖
-npm install
-
-# 2. 编译 TypeScript
-npm run build
-
-# 3. 启动服务 (默认监听 127.0.0.1:8787)
-npm start
+pnpm install
+pnpm run build
+pnpm start
 ```
 
-或双击运行：
-- `start-bridge.bat`：启动 Bridge
-- `stop-bridge.bat`：停止 Bridge
+Or on Windows:
+- `start-bridge.bat`: Start the MCP Bridge (`127.0.0.1:8787`)
+- `stop-bridge.bat`: Stop the MCP Bridge
