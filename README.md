@@ -25,14 +25,29 @@
 </p>
 <!-- M8ven Publisher Verification: [![M8ven Verified](https://m8ven.ai/badge/mcp/ysunyang4-nexus-9j6zw4?variant=verified&v=1e0eb455a089a7be305d42fcbb972652)](https://m8ven.ai/mcp/ysunyang4-nexus-9j6zw4?s=readme) -->
 
-**Nexus** is a local MCP execution gateway with two ways to run—giving browser-based AI chats Codex-style workstation autonomy at zero API cost, and giving native AI coding clients desktop/3D control without blowing up their context window.
+**Nexus** is a universal local MCP execution gateway—turning **Web AI** into a zero-API-cost local agent, supercharging **Pro AI Clients** (Claude Code, Cursor, Antigravity, Windsurf) with engineering safety guards, and empowering **Local Open-Source Models** (Ollama, LM Studio, vLLM) with a compact 3-tool interface. It connects your AI to **ComfyUI, Blender, Unity, AutoCAD, Photoshop, Playwright**, local repositories, and any external MCP server.
 
-### Two Ways to Power Your AI
+### Three Ways to Power Your AI
 
 | Mode | What It Unlocks | Why It Matters |
 | :--- | :--- | :--- |
-| **🌐 Web AI → Codex-Grade Local Agent**<br>*(Paired with [WebAgent](https://github.com/ysunyang4/webagent))* | Bridge **ChatGPT, DeepSeek, Claude, Gemini, or Kimi** web tabs directly to local repositories, terminals, LSP, Git worktrees, and builds. | **Zero API key cost.** Turn your existing web AI subscription into a local coder and test-fix operator inside strict path sandboxes. |
-| **⚡ Native Clients → Token-Lean & Supercharged**<br>*(Cursor, Antigravity, Claude Code, Codex CLI, Windsurf)* | Connect via one Streamable HTTP MCP endpoint (`http://127.0.0.1:18080/mcp`) to unlock **Blender, Unity, Playwright, Windows Computer Use, and Action Ledger WAL**. | **Built-in Token Guardrail (`token-guardrail`):**<br>• **On-demand discovery (`nexus_discover_tools`)**: Search tools instead of dumping 332 schemas into context.<br>• **Single-turn batching (`nexus_run_script`)**: Run multi-step Python/Node workflows locally with zero intermediate round-trip tokens.<br>• **Payload stripping & handles**: Offload Base64 screenshots to disk paths, middle-truncate giant logs, and paginate large lists via `HandleManager`. |
+| **🌐 Web AI → Codex-Grade Local Agent**<br>*(ChatGPT, AI Studio, DeepSeek, Kimi, Qwen)* | Bridge browser AI tabs directly to local VS Code workspaces, terminals, LSP, Git worktrees, and desktop apps via **WebAgent** or **MCP Tunnel**. | **Zero API key cost.** Turn your existing web AI subscription into a local coder and test-fix operator inside strict path sandboxes. |
+| **⚡ Pro AI Clients → Token-Lean & Hardened**<br>*(Claude Code, Cursor, Antigravity, Codex CLI, Windsurf)* | Connect via one Streamable HTTP endpoint (`http://127.0.0.1:8787/mcp`) to unlock **ComfyUI, Blender, Unity, Windows Computer Use**, and **Action Ledger WAL**. | **Built-in Engineering Safety & Token Guardrail:**<br>• **3 Meta-Tools (`discover`, `execute`, `run_script`)**: Search 332+ tools on demand and run multi-step workflows in 1 round-trip.<br>• **CAS Hash Lock & Atomic Rollback**: `expectedHash` concurrency protection, `localbridge_file_restore`, and directory checkpoints.<br>• **Secret Redaction & Handoff**: Automatic credential masking before disk persistence and `nx-xxxxxxxx` cross-session resumption. |
+| **🤖 Local Open-Source LLMs → Context-Safe**<br>*(Ollama, LM Studio, vLLM via OpenCode / Cline / Roo Code)* | Point any local open-weight model (Qwen, DeepSeek, Llama, GLM) at Nexus's standard MCP gateway and **Skills Center**. | **Fits small context windows.** Exposes only 3 minimalist meta-tools instead of dumping hundreds of schemas, enabling lightweight local models to execute reliable multi-file edits and rollbacks. |
+
+### 🎬 Live Demos (v1.4.3)
+
+- **OpenCode + Nexus 1.4.3 + Skill** *(1-line MCP setup, single-turn `nexus_run_script`, and SHA-256 verified `localbridge_file_restore`)*:
+
+https://github.com/user-attachments/assets/cc99a4f3-3c26-4562-b285-9a2b3e52339e
+
+- **ChatGPT Web → Live Local VS Code Workspace**:
+
+https://github.com/user-attachments/assets/98ad56b1-cb68-4e2f-99e4-72da59f9c7ba
+
+- **Google AI Studio → Live Code Generation, Execution & Rollback**:
+
+https://github.com/user-attachments/assets/03b8ed20-e98a-4847-a789-442e8bcc199a
 
 ---
 
@@ -71,8 +86,8 @@
 The Nexus Desktop Control Center provides developers with real-time observability, granular security governance, and seamless tool management across all connected AI agents.
 
 <div align="center">
-  <img src="docs/assets/showcase/desktop-overview.png" alt="Nexus Desktop Overview" width="850" />
-  <p><i>Nexus Desktop Control Center: Real-time system telemetry, active workspaces, registered tools, and CPU/memory metrics.</i></p>
+  <img src="docs/assets/showcase/desktop-overview-143.png" alt="Nexus Desktop Overview (v1.4.3)" width="850" />
+  <p><i>Nexus Control Center v1.4.3: Real-time engine health, MCP gateway status, Runner availability, and authorized workspaces.</i></p>
 </div>
 
 <br>
@@ -81,22 +96,22 @@ The Nexus Desktop Control Center provides developers with real-time observabilit
   <table>
     <tr>
       <td width="50%">
-        <img src="docs/assets/showcase/security-authorizations.png" alt="Project Authorizations & Sandboxing" />
-        <p align="center"><b>Multi-Tier Security & Project Sandboxing</b><br>Granular read/write permissions, path isolation, and AST command risk controls.</p>
+        <img src="docs/assets/showcase/ai-connections-chatgpt.png" alt="AI Connections & DPAPI Token Scopes" />
+        <p align="center"><b>AI Connections & Granular Token Scopes</b><br>DPAPI-secured local tokens with Read-Only, Write-Only, and Full Control presets.</p>
       </td>
       <td width="50%">
-        <img src="docs/assets/showcase/skills-hub.png" alt="Skills Hub & Zero-Bloat Execution" />
-        <p align="center"><b>Skills Hub & Hot-Reload Engine</b><br>Zero-bloat modular tool orchestration with instant hot-reloading.</p>
+        <img src="docs/assets/showcase/skills-center.png" alt="Skills Center & Hot-Reload Engine" />
+        <p align="center"><b>Skills Center & Hot-Reload Engine</b><br>Zero-bloat modular skill orchestration paired with Nexus MCP.</p>
       </td>
     </tr>
     <tr>
       <td width="50%">
-        <img src="docs/assets/showcase/mcp-tunnel.png" alt="Secure MCP Tunnel Service" />
-        <p align="center"><b>Secure MCP Tunnel</b><br>Streamable HTTP tunnel with DPAPI encrypted credential vault.</p>
+        <img src="docs/assets/showcase/ai-connections-webagent.png" alt="WebAgent Browser Extension Bridge" />
+        <p align="center"><b>WebAgent Browser Bridge</b><br>Turn ChatGPT, AI Studio, and DeepSeek web tabs into local workstation agents.</p>
       </td>
       <td width="50%">
-        <img src="docs/assets/showcase/mcp-ecosystem.png" alt="Managed MCP Processes & API Ecosystem" />
-        <p align="center"><b>Managed MCP Process Ecosystem</b><br>Figma, GitHub, SQLite, Filesystem & dynamic agent runtimes.</p>
+        <img src="docs/assets/showcase/mcp-plugin-center.png" alt="MCP Plugin Center & Ecosystem" />
+        <p align="center"><b>MCP Plugin Center & Creative Ecosystem</b><br>Unify ComfyUI, Blender, Unity, Playwright, and external MCP servers under 1 gateway.</p>
       </td>
     </tr>
   </table>
@@ -273,28 +288,35 @@ pnpm --filter @localbridge/desktop dev
 
 #### Step 3: Configure Your AI Client
 
-**ChatGPT / Custom GPT Actions**:
-Add the Streamable HTTP endpoint (`http://127.0.0.1:18080/mcp` or your Cloudflare Tunnel URL) with header `Authorization: Bearer lb_your_token_here` (or OAuth 2.0).
+**OpenCode (Works with Cloud or Local Ollama / LM Studio Models)**:
+```bash
+opencode mcp add nexus --url http://127.0.0.1:8787/mcp --header "Authorization=Bearer <YOUR_NEXUS_TOKEN>"
+opencode mcp list
+```
 
-**Standard MCP Client Configuration (`mcp_config.json` / Client Settings)**:
+**Claude Code**:
+```bash
+claude mcp add --transport http nexus http://127.0.0.1:8787/mcp --header "Authorization: Bearer <YOUR_NEXUS_TOKEN>"
+claude mcp list
+```
+
+**ChatGPT / Custom GPT Actions**:
+Add the Streamable HTTP endpoint (`http://127.0.0.1:8787/mcp` or your Cloudflare Tunnel URL) with header `Authorization: Bearer <YOUR_NEXUS_TOKEN>` (or OAuth 2.0).
+
+**Standard MCP Client Configuration (`mcp_config.json` / Cursor / Windsurf / Cline)**:
 ```json
 {
   "mcpServers": {
     "nexus": {
-      "url": "http://127.0.0.1:18080/mcp",
+      "url": "http://127.0.0.1:8787/mcp",
       "headers": {
-        "Authorization": "Bearer lb_your_token_here",
+        "Authorization": "Bearer <YOUR_NEXUS_TOKEN>",
         "MCP-Protocol-Version": "2024-11-05"
       }
     }
   }
 }
 ```
-
-**Cursor / Windsurf / Any MCP Client**:
-- Transport: `Streamable HTTP`
-- URL: `http://127.0.0.1:18080/mcp`
-- Headers: `{"Authorization": "Bearer lb_your_token_here"}`
 
 ---
 
