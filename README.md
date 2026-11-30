@@ -7,87 +7,173 @@
 <h1 align="center">Nexus</h1>
 
 <p align="center">
-  <strong>Turn Web AI into a Codex-Grade Local Agent — and Supercharge Native Clients (Cursor, Antigravity, Claude Code)</strong><br>
-  <i>3 Meta-Tools · 332 Canonical Capabilities · Built-in Token Guardrail · Action Ledger WAL</i>
+  <strong>The Universal Execution Layer for AI</strong><br>
+  Connect web AI, local LLMs, and professional AI agents to your computer, development environment, and creative tools.<br>
+  <i>3 Meta-Tools · 332 Canonical Capabilities · Token-Efficient Execution · Persistent Tasks · User-Controlled Security</i><br>
+  <sub>One gateway. Multiple AI models. Real-world execution.</sub>
 </p>
 
 <p align="center">
-  <a href="#7-quick-start">Quick Start</a> · <a href="#1-overview">Overview</a> · <a href="#5-core-capabilities--architectural-highlights">Capabilities</a> · <a href="https://github.com/ysunyang4/webagent">WebAgent Extension</a> · <a href="https://blog.ycu.de5.net/">Blog & Docs</a> · <a href="PRIVACY.md">Privacy Policy</a> · <a href="https://github.com/ysunyang4/Nexus/issues">Issues</a> · <a href="LICENSE">License</a>
+  <a href="#4-quick-start">Quick Start</a> · <a href="#5-live-demonstrations">Live Demos</a> · <a href="#6-built-for-context-efficient-ai-agents">Three Meta-Tools</a> · <a href="#7-what-you-can-build-with-nexus">Showcase</a> · <a href="https://github.com/ysunyang4/Nexus/releases/latest">Releases</a> · <a href="https://github.com/ysunyang4/webagent">WebAgent</a> · <a href="PRIVACY.md">Privacy</a> · <a href="LICENSE">License</a>
 </p>
 
 <p align="center">
   <a href="https://m8ven.ai/mcp/ysunyang4-nexus-9j6zw4?s=readme"><img src="https://img.shields.io/badge/M8ven-Verified-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="M8ven Verified"></a>
   <img src="https://img.shields.io/badge/MCP_Tools-332_Canonical-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="332 MCP Tools">
+  <img src="https://img.shields.io/badge/Meta--Tools-3_Universal-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="3 Universal Meta-Tools">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="License AGPL-3.0"></a>
 </p>
 <p align="center">
   <a href="https://trendshift.io/repositories/358532?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-358532" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/358532/daily?language=TypeScript" alt="ysunyang4%2FNexus | Trendshift" width="250" height="55"/></a>
 </p>
-<!-- M8ven Publisher Verification: [![M8ven Verified](https://m8ven.ai/badge/mcp/ysunyang4-nexus-9j6zw4?variant=verified&v=1e0eb455a089a7be305d42fcbb972652)](https://m8ven.ai/mcp/ysunyang4-nexus-9j6zw4?s=readme) -->
-
-**Nexus** is a universal local MCP execution gateway—turning **Web AI** into a zero-API-cost local agent, supercharging **Pro AI Clients** (Claude Code, Cursor, Antigravity, Windsurf) with engineering safety guards, and empowering **Local Open-Source Models** (Ollama, LM Studio, vLLM) with a compact 3-tool interface. It connects your AI to **ComfyUI, Blender, Unity, AutoCAD, Photoshop, Playwright**, local repositories, and any external MCP server.
-
-### Three Ways to Power Your AI
-
-| Mode | What It Unlocks | Why It Matters |
-| :--- | :--- | :--- |
-| **🌐 Web AI → Codex-Grade Local Agent**<br>*(ChatGPT, AI Studio, DeepSeek, Kimi, Qwen)* | Bridge browser AI tabs directly to local VS Code workspaces, terminals, LSP, Git worktrees, and desktop apps via **WebAgent** or **MCP Tunnel**. | **Zero API key cost.** Turn your existing web AI subscription into a local coder and test-fix operator inside strict path sandboxes. |
-| **⚡ Pro AI Clients → Token-Lean & Hardened**<br>*(Claude Code, Cursor, Antigravity, Codex CLI, Windsurf)* | Connect via one Streamable HTTP endpoint (`http://127.0.0.1:8787/mcp`) to unlock **ComfyUI, Blender, Unity, Windows Computer Use**, and **Action Ledger WAL**. | **Built-in Engineering Safety & Token Guardrail:**<br>• **3 Meta-Tools (`discover`, `execute`, `run_script`)**: Search 332+ tools on demand and run multi-step workflows in 1 round-trip.<br>• **CAS Hash Lock & Atomic Rollback**: `expectedHash` concurrency protection, `localbridge_file_restore`, and directory checkpoints.<br>• **Secret Redaction & Handoff**: Automatic credential masking before disk persistence and `nx-xxxxxxxx` cross-session resumption. |
-| **🤖 Local Open-Source LLMs → Context-Safe**<br>*(Ollama, LM Studio, vLLM via OpenCode / Cline / Roo Code)* | Point any local open-weight model (Qwen, DeepSeek, Llama, GLM) at Nexus's standard MCP gateway and **Skills Center**. | **Fits small context windows.** Exposes only 3 minimalist meta-tools instead of dumping hundreds of schemas, enabling lightweight local models to execute reliable multi-file edits and rollbacks. |
-
-### 🎬 Live Demos (v1.4.3)
-
-- **OpenCode + Nexus 1.4.3 + Skill** *(1-line MCP setup, single-turn `nexus_run_script`, and SHA-256 verified `localbridge_file_restore`)*:
-
-https://github.com/user-attachments/assets/cc99a4f3-3c26-4562-b285-9a2b3e52339e
-
-- **ChatGPT Web → Live Local VS Code Workspace**:
-
-https://github.com/user-attachments/assets/98ad56b1-cb68-4e2f-99e4-72da59f9c7ba
-
-- **Google AI Studio → Live Code Generation, Execution & Rollback**:
-
-https://github.com/user-attachments/assets/03b8ed20-e98a-4847-a789-442e8bcc199a
 
 ---
 
-## 1. Overview
+## 1. Overview: Three AI Worlds, One Execution Gateway
 
-```text
- Web AI (via WebAgent)  |  Native MCP Clients (Cursor / Antigravity / Claude Code / Codex)
-               │
-               │ Secure MCP Tunnel (Streamable HTTP, Bearer lb_xxx)
-               ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│                   Nexus Desktop Control Center (Tauri 2)               │
-│                                                                        │
-│  Fastify MCP & REST API Server (Port 18080)   SQLite Persistence (WAL) │
-└──────────────────────────────────┬─────────────────────────────────────┘
-                                   │ Bidirectional JSON-RPC 2.0 (WebSocket)
-                                   ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│                   Nexus Local Runner Daemon                            │
-│                                                                        │
-│  ├── 332 Canonical MCP Tools Across 24 Capabilities                    │
-│  ├── Action Ledger WAL (Crash Recovery & Idempotent Replay)            │
-│  ├── Native Windows Computer Use (WinRT OCR, UI Automation)            │
-│  ├── Sandboxed Workspaces & Managed Git Worktrees                      │
-│  ├── Persistent Development Runtimes & Windows Job Objects             │
-│  ├── Language Server Protocol (LSP - TypeScript / Python)              │
-│  ├── Headless & Interactive Browser Automation Engine                  │
-│  └── Local Intelligence Store (Memory, Rules, Knowledge, Prompts)      │
-└────────────────────────────────────────────────────────────────────────┘
+**Nexus** separates model intelligence from local execution. Whether you rely on browser-based AI subscriptions, local open-source models, or professional MCP coding clients, Nexus connects them to a single, user-governed execution layer covering **ComfyUI, Blender, Unity, AutoCAD, Photoshop, Playwright**, local Git repositories, terminals, and external MCP servers.
+
+| AI Category | How Nexus Helps | Key Outcome |
+| :--- | :--- | :--- |
+| **🌐 Web AI** | Bridges browser AI tabs to local repositories, terminals, VS Code, and desktop tools via **WebAgent** or **MCP Tunnel**. | **No separate model API key required** for supported web assistants—turn existing web chats into local workstation operators. |
+| **🤖 Local Open-Source AI** | Exposes only **3 minimalist meta-tools** over standard Streamable HTTP MCP instead of dumping hundreds of tool schemas. | **Fits small context windows.** Lightweight models (Qwen, DeepSeek, Llama, GLM via Ollama / LM Studio / vLLM) can run multi-file edits and rollbacks reliably. |
+| **⚡ Native AI Clients** | Adds **CAS hash concurrency protection**, **atomic file/checkpoint rollback**, **WAL recovery**, and **local batch scripting**. | **Reduced intermediate context overhead** and stronger engineering safeguards for Claude Code, Cursor, OpenCode, Windsurf, and Antigravity. |
+
+---
+
+## 2. Works with Your Favorite AI
+
+Nexus does not lock you into a single vendor or act as an inference engine itself—it enhances the execution capabilities of whichever AI client you already use:
+
+| AI / Client | Integration Method | Notes |
+| :--- | :--- | :--- |
+| **ChatGPT** | WebAgent / MCP Connector | Supports Streamable HTTP & OAuth 2.0 |
+| **Google AI Studio** | WebAgent | Direct local workspace & script execution |
+| **Claude** | WebAgent / MCP Client | Browser bridge or local MCP client integration |
+| **Gemini** | WebAgent | Supported browser workflows |
+| **DeepSeek / Kimi / Qwen** | WebAgent | Browser-to-local execution |
+| **OpenCode** | Streamable HTTP MCP | Works with cloud models and local Ollama / LM Studio models |
+| **Claude Code** | Streamable HTTP MCP | One-line `claude mcp add` setup |
+| **Cursor / Windsurf / Antigravity / Codex CLI** | Streamable HTTP MCP | Standard `mcpServers` JSON or CLI configuration |
+| **Local Open-Source LLMs** | Compatible MCP Clients | Connect Ollama, LM Studio, or vLLM via OpenCode, Cline, or Roo Code |
+
+---
+
+## 3. Why Nexus?
+
+- **Model-Independent Execution**: Separate model reasoning from local tool execution across web assistants, local open-weight models, and native MCP agents.
+- **Beyond Code Generation**: Operate local repositories, terminals, Git worktrees, LSP, browsers, documents, Windows UI automation, **ComfyUI**, **Blender**, **Unity**, and external MCP providers.
+- **Context-Efficient Tool Architecture**: Access 332 canonical capabilities through 3 meta-tools with on-demand discovery, local scripting, pagination, and built-in Token Guardrail.
+- **Durable Engineering Workflows**: Persistent terminals, background jobs, WAL action ledgers, checkpoints, and atomic rollback support tasks that extend beyond a single AI turn.
+- **Persistent Project Intelligence**: Store project knowledge, engineering rules, memories (with automatic credential redaction), and reusable skills outside the conversation window.
+- **User-Controlled Security**: Manage authorized directories, `read-only` / `read-write` access, command risk classification, backups, and rollback policies from the Desktop Control Center.
+- **Extensible MCP Ecosystem**: Aggregate and manage third-party MCP servers behind one unified local gateway.
+- **Open-Source and Self-Hosted**: Run everything locally on your workstation under the **AGPL-3.0** license.
+
+| Core Technology | Practical User Value |
+| :--- | :--- |
+| **332 Canonical Tools** | Connect dozens of software environments and dev tools through one unified entry point |
+| **3 Universal Meta-Tools** | Prevent hundreds of tool schemas from flooding the AI's context window |
+| **Token Guardrail** | Trim giant logs, offload screenshots, and paginate long responses automatically |
+| **Local Script Execution** | Complete multi-step file & build workflows in a single round-trip |
+| **WAL-Based Action Ledger** | Operation tracking, crash recovery, and idempotent replay |
+| **Persistent Runtime** | Background jobs and terminals survive runner restarts and client reconnects |
+| **Local Intelligence** | Retain cross-session engineering memory and `nx-xxxxxxxx` handoff handles |
+| **Skills Hub** | Turn repeated workflows into hot-reloaded, reusable `SKILL.md` skills |
+| **Generic MCP Hub** | Continuously expand supported tools (ComfyUI, Figma, GitHub, etc.) |
+| **Security Engine** | User-controlled path boundaries, CAS hash locks, and AST command risk checks |
+| **Git Worktree & LSP** | Isolate concurrent edits and give AI accurate symbol-level code awareness |
+
+---
+
+## 4. Quick Start
+
+### Option A: Desktop Installer (Recommended)
+1. Download the latest installer for your OS from the **[GitHub Releases](https://github.com/ysunyang4/Nexus/releases/latest)** page:
+   - **Windows (x64)**: `Nexus_<version>_x64-setup.exe`
+   - **macOS (Apple Silicon / Universal)**: `Nexus_<version>_aarch64.dmg` / `Nexus_<version>_universal.dmg`
+   - **Linux (`.deb` / `.AppImage`)**: `Nexus_<version>_amd64.deb` / `Nexus_<version>_amd64.AppImage`
+2. Launch **Nexus Control Center**. The bundled runtime, local MCP gateway, and background runner start automatically.
+
+### Option B: Connect Your AI Client (30 Seconds)
+
+**OpenCode (Cloud or Local Ollama / LM Studio Models)**:
+```bash
+opencode mcp add nexus --url http://127.0.0.1:8787/mcp --header "Authorization=Bearer <YOUR_NEXUS_TOKEN>"
+opencode mcp list
+```
+
+**Claude Code**:
+```bash
+claude mcp add --transport http nexus http://127.0.0.1:8787/mcp --header "Authorization: Bearer <YOUR_NEXUS_TOKEN>"
+claude mcp list
+```
+
+**Cursor / Windsurf / Cline (`mcpServers` JSON)**:
+```json
+{
+  "mcpServers": {
+    "nexus": {
+      "url": "http://127.0.0.1:8787/mcp",
+      "headers": {
+        "Authorization": "Bearer <YOUR_NEXUS_TOKEN>",
+        "MCP-Protocol-Version": "2024-11-05"
+      }
+    }
+  }
+}
+```
+
+**WebAgent 2.0 (Browser AI — ChatGPT, AI Studio, DeepSeek, Kimi, Qwen)**:
+1. Install **[WebAgent v2.0.1](https://github.com/ysunyang4/webagent/releases/latest)** in Chrome / Edge.
+2. Confirm the local endpoint in WebAgent settings is `http://127.0.0.1:8787`, then open your web AI tab and run local tasks directly.
+
+> **Skills Hub Note**: Skills Hub starts clean by default. Mount any local skill directory (`SKILL.md` / `skill.yaml`) in **Skills Hub → Sources Management** with instant hot-reloading.
+
+### Option C: Build & Run from Source
+Prerequisites: **Node.js >= 24**, **pnpm >= 10**, **Rust stable**.
+```powershell
+git clone https://github.com/ysunyang4/Nexus.git
+cd Nexus
+pnpm install
+pnpm run build
+pnpm --filter @localbridge/desktop dev
 ```
 
 ---
 
-## 2. Desktop Control Center Showcase
-
-The Nexus Desktop Control Center provides developers with real-time observability, granular security governance, and seamless tool management across all connected AI agents.
+## 5. Live Demonstrations
 
 <div align="center">
-  <img src="docs/assets/showcase/desktop-overview-143.png" alt="Nexus Desktop Overview (v1.4.3)" width="850" />
-  <p><i>Nexus Control Center v1.4.3: Real-time engine health, MCP gateway status, Runner availability, and authorized workspaces.</i></p>
+  <table>
+    <tr>
+      <td width="33%" valign="top">
+        <p align="center"><b>OpenCode + Nexus + Skill</b><br><sub>1-line setup, single-turn script & SHA-256 rollback</sub></p>
+
+https://github.com/user-attachments/assets/cc99a4f3-3c26-4562-b285-9a2b3e52339e
+
+      </td>
+      <td width="33%" valign="top">
+        <p align="center"><b>ChatGPT Web → VS Code</b><br><sub>Live local file creation, execution & rollback</sub></p>
+
+https://github.com/user-attachments/assets/98ad56b1-cb68-4e2f-99e4-72da59f9c7ba
+
+      </td>
+      <td width="33%" valign="top">
+        <p align="center"><b>Google AI Studio → VS Code</b><br><sub>Web AI authoring, testing & atomic recovery</sub></p>
+
+https://github.com/user-attachments/assets/03b8ed20-e98a-4847-a789-442e8bcc199a
+
+      </td>
+    </tr>
+  </table>
+</div>
+
+### Desktop Control Center Showcase
+
+<div align="center">
+  <img src="docs/assets/showcase/desktop-overview-143.png" alt="Nexus Desktop Control Center Overview" width="850" />
+  <p><i>Nexus Control Center: Real-time engine status, MCP gateway readiness, runner state, and authorized workspaces.</i></p>
 </div>
 
 <br>
@@ -101,13 +187,13 @@ The Nexus Desktop Control Center provides developers with real-time observabilit
       </td>
       <td width="50%">
         <img src="docs/assets/showcase/skills-center.png" alt="Skills Center & Hot-Reload Engine" />
-        <p align="center"><b>Skills Center & Hot-Reload Engine</b><br>Zero-bloat modular skill orchestration paired with Nexus MCP.</p>
+        <p align="center"><b>Skills Center & Hot-Reload Engine</b><br>Modular skill orchestration paired with Nexus MCP.</p>
       </td>
     </tr>
     <tr>
       <td width="50%">
         <img src="docs/assets/showcase/ai-connections-webagent.png" alt="WebAgent Browser Extension Bridge" />
-        <p align="center"><b>WebAgent Browser Bridge</b><br>Turn ChatGPT, AI Studio, and DeepSeek web tabs into local workstation agents.</p>
+        <p align="center"><b>WebAgent Browser Bridge</b><br>Connect ChatGPT, AI Studio, and DeepSeek web tabs to your local workstation.</p>
       </td>
       <td width="50%">
         <img src="docs/assets/showcase/mcp-plugin-center.png" alt="MCP Plugin Center & Ecosystem" />
@@ -119,9 +205,45 @@ The Nexus Desktop Control Center provides developers with real-time observabilit
 
 ---
 
-## 3. Generative & Procedural 3D Automation (Blender)
+## 6. Built for Context-Efficient AI Agents
 
-Nexus seamlessly bridges generative AI models directly into **Blender 4.x / 5.x**, enabling end-to-end procedural 3D modeling, geometry node orchestration, PBR procedural shader synthesis, and photorealistic asset generation directly from high-level conversational prompts.
+More tools should not mean more context overhead.
+
+Nexus exposes hundreds of capabilities through **three universal meta-tools**:
+
+| Meta-Tool | Purpose |
+| :--- | :--- |
+| `nexus_discover_tools` | Discover relevant capabilities and compact signatures on demand |
+| `nexus_execute_action` | Execute a targeted operation or controlled orchestrator |
+| `nexus_run_script` | Compose and execute multi-step Python / Node.js workflows locally |
+
+Instead of repeatedly sending tool definitions, intermediate results, screenshots, and large logs back to the model, Nexus provides local workflow execution, structured results, pagination, and payload optimization. This allows AI agents to spend less context on mechanical operations and more on solving the actual task.
+
+*Mechanism illustration (conceptual comparison, not a benchmark measurement):*
+
+```text
+Traditional Step-by-Step Tool Calling         Nexus Local Batch / Script Mode
+─────────────────────────────────────         ───────────────────────────────
+AI requests file read                         AI submits multi-step script
+  └─▶ returns full file content                 └─▶ Nexus executes locally:
+AI requests file edit                                 • reads file & passes contentHash
+  └─▶ returns edit result                             • edits file with CAS protection
+AI requests test run                                  • runs tests & inspects output
+  └─▶ returns raw test logs                     └─▶ returns concise final summary to AI
+AI evaluates result
+```
+
+**More execution capability. Less unnecessary context.**
+
+---
+
+## 7. What You Can Build with Nexus
+
+### AI Software Engineering
+Project analysis, hash-verified multi-file edits, builds, test runs, Git worktree isolation, error diagnosis, and atomic `operationId` / checkpoint rollback.
+
+### AI 3D Creation (Blender 4.x / 5.x)
+Procedural 3D modeling, geometry node orchestration, PBR shader synthesis, and photorealistic asset generation directly from conversational prompts.
 
 <div align="center">
   <img src="docs/assets/showcase/blender-cottage-render.png" alt="Stylized Cartoon Cottage - Procedural Render" width="850" />
@@ -145,11 +267,8 @@ Nexus seamlessly bridges generative AI models directly into **Blender 4.x / 5.x*
   </table>
 </div>
 
----
-
-## 4. Unity GameDev In-Editor AI Copilot
-
-Transform your game development pipeline with the **Nexus Unity Copilot**. Operating directly inside the Unity Editor via bidirectional JSON-RPC MCP bridges, AI agents can construct scenes, author custom HLSL/Shader Graph shaders, configure physics, and validate gameplay logic in real time.
+### AI Game Development (Unity Editor)
+Real-time Unity scene construction, GameObject hierarchy management, custom HLSL / Shader Graph authoring, and gameplay verification via bidirectional JSON-RPC MCP bridges.
 
 <div align="center">
   <img src="docs/assets/showcase/unity-blackhole-scene.png" alt="Unity Deep Space Black Hole Scene" width="850" />
@@ -173,43 +292,65 @@ Transform your game development pipeline with the **Nexus Unity Copilot**. Opera
   </table>
 </div>
 
----
-
-## 5. Core Capabilities & Architectural Highlights
-
-#### 1. 332 Canonical MCP Tools
-- **Single Source of Truth**: All 332 tools are formally defined in `@localbridge/protocol`, with strict input schemas, risk ratings, and automated evidence tracking.
-- **Zero Hallucination Guarantee**: Covers 24 capability dimensions: Filesystem, Advanced FS, Git Operations, Command Execution, Persistent Background Jobs, LSP Code Intelligence, Managed Worktrees, Browser Automation, Windows Computer Use, Vision Analysis, Document Engineering, Local Intelligence (Memory/Rules/Knowledge), Agent Orchestration, and System Discovery.
-
-#### 2. ACID-Compliant Action Ledger WAL
-- **Write-Ahead Logging**: Every critical tool execution is recorded in a write-ahead log (`.wal`) prior to side-effect application.
-- **Crash Recovery & State Replay**: Automatically recovers pending operations and restores consistent workspace states after host reboot or runner crashes.
-- **Idempotency Guard**: Eliminates duplicate execution and resource waste during intermittent network reconnections.
-
-#### 3. Native Windows Computer Use & Vision
-- **Semantic UI Locating**: Combines WinRT Native OCR and UI Accessibility trees to locate screen elements without relying on fragile pixel coordinates.
-- **Multi-Monitor Control**: Window switching, foregrounding, mouse tracking, drag-and-drop, and keystroke dispatching with non-bypassable human takeover controls.
-- **Visual Validation**: Screenshot capture, image comparison, and difference inspection for automated UI testing.
-
-#### 4. Durable Execution & Process Isolation
-- **Windows Job Objects**: Enforces hard process hierarchy isolation, CPU quotas, and memory caps on spawned commands.
-- **Terminal Daemon (node-pty)**: Stateful pseudo-terminal sessions with ANSI log streaming and exit code tracking.
-- **Command Risk Engine**: AST-based command classification (`SAFE`, `CAUTION`, `DANGEROUS`) that blocks destructive system calls (`rm -rf /`, `format`, `reg delete`) by default.
-
-#### 5. Local Intelligence Store
-- **Vectorless & Vector Hybrid**: SQLite-backed fast exact-match and semantic retrieval for persistent project memory, team rules, knowledge documentation, and custom prompt templates.
-- **Context Compactor**: Automatic token reduction and conversational compaction for extended multi-turn agent tasks.
-- **Extensible Skills Engine**: Declarative deterministic workflows with dynamic candidate proposal, automated validation, and live hot-reloading.
-
-#### 6. Multi-Tier Path Sandbox & Enterprise Security
-- **Physical Canonical Containment**: Enforces containment inside authorized project roots via `fs.realpathSync.native` to eliminate directory traversal (`../`) and prefix-confusion attacks.
-- **Symlink & Junction Escape Shield**: Blocks malicious symlinks and Windows NTFS directory junctions pointing outside project boundaries.
-- **Dual Token Cryptographic Isolation**: MCP client tokens (`lb_...`) and Runner daemon tokens (`lbr_...`) are generated with 256-bit entropy and stored exclusively as SHA-256 hashes. Timing side-channel attacks are mitigated via `crypto.timingSafeEqual`.
-- **Sensitive File Shield**: Automatically masks `.env*`, `*.pem`, `*.key`, `id_rsa`, `.git`, and cloud credentials.
+### AI Computer Use & Browser Automation
+- **AI Computer Use**: Windows desktop interaction, window management, screenshot capture, WinRT OCR, and UI Automation locating.
+- **AI Browser Automation**: Semantic DOM snapshots, structured extraction, interactive web testing, and multi-tab workflows.
 
 ---
 
-## 6. Monorepo Project Layout
+## 8. Core Capabilities & Technical Highlights
+
+1. **Schema-Validated Tool Execution (332 Canonical Tools)**
+   - Defined in `@localbridge/protocol` with strict input schemas, risk ratings, and behavior hints across 24 capability areas (Filesystem, Git, Commands, Background Jobs, LSP, Worktrees, Browser, Computer Use, Vision, Documents, Memory, Orchestration).
+2. **WAL-Based Action Ledger & Recovery**
+   - Records critical operations before side effects, supporting crash recovery, idempotent replay, `localbridge_file_restore`, and workspace checkpoints.
+3. **Native Windows Computer Use & Vision**
+   - Combines WinRT OCR and UI Accessibility trees with non-bypassable human takeover controls.
+4. **Durable Execution & Process Isolation**
+   - Windows Job Objects, persistent `node-pty` terminal sessions, and AST-based command risk classification (`SAFE`, `CAUTION`, `DANGEROUS` — blocking destructive commands like `rm -rf /` and `git push --force`).
+5. **Local Intelligence Store & Session Handoff**
+   - SQLite-backed memory with automatic secret redaction before disk persistence, plus `nexus_session_handoff` (`nx-xxxxxxxx`) for cross-chat resumption.
+6. **User-Controlled Security & Workspace Isolation**
+   - Canonical path containment (`fs.realpathSync.native`), symlink/junction escape prevention, DPAPI-protected tokens, and sensitive file masking (`.env*`, `*.pem`, `*.key`).
+
+---
+
+## 9. Architecture & Monorepo Layout
+
+### Product Execution Flow
+
+```text
+  Web AI (WebAgent)   |   Local Open-Source LLMs   |   Native MCP Clients (Cursor / Claude Code / OpenCode)
+                                          │
+                                          ▼
+                   ┌──────────────────────────────────────────────┐
+                   │     Nexus Universal Execution Gateway        │
+                   │  3 Meta-Tools · Discovery · Routing · Guard  │
+                   └──────────────────────┬───────────────────────┘
+                                          │
+          ┌───────────────────────────────┼───────────────────────────────┐
+          ▼                               ▼                               ▼
+  Code & Dev Environment        Desktop, Browser & Creative       External MCP Ecosystem
+  (FS, Git, LSP, Jobs, WAL)     (WinRT OCR, ComfyUI, Blender)    (Unity, Figma, Custom MCPs)
+```
+
+### Engineering Runtime Architecture
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│                   Nexus Desktop Control Center (Tauri 2)               │
+│  Fastify MCP & REST API Server (18080 / 8787)   SQLite WAL Persistence │
+└──────────────────────────────────┬─────────────────────────────────────┘
+                                   │ Bidirectional JSON-RPC 2.0 (WebSocket)
+                                   ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                   Nexus Local Runner Daemon                            │
+│  332 Canonical Tools · Action Ledger WAL · Sandboxed Worktrees · LSP   │
+│  Windows Computer Use · Browser Engine · Local Intelligence Store      │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+### Monorepo Layout
 
 ```text
 Nexus/
@@ -217,110 +358,37 @@ Nexus/
 │   ├── desktop/          # Tauri 2 + React + Vite Desktop Control Center
 │   ├── runner/           # Local execution daemon (332 tools, Action Ledger, Computer Use)
 │   ├── server/           # Fastify MCP Server with SQLite WAL persistence & REST API
-│   └── bridge/           # Standalone Nexus MCP Bridge (ChatGPT / DeepSeek)
+│   └── bridge/           # Nexus MCP Bridge & 3-meta-tool gateway
 ├── packages/
-│   ├── protocol/         # Pure protocol types, 332 Canonical tool definitions, RPC schemas
+│   ├── protocol/         # Protocol types, 332 Canonical tool definitions, RPC schemas
 │   ├── security/         # Sandboxing, path verification, and command risk engine
 │   └── shared/           # Structured logger (Pino), config loader, crypto utilities
-├── tests/                # Comprehensive test suites (190+ suites, 1200+ tests)
+├── tests/                # Compliance, contract, and runtime test suites
 ├── docs/                 # Architectural specifications, security models, and guides
-├── artifacts/            # Production truth evidence, capability matrices, and audit ledgers
 └── scripts/              # Build automation, bundling tools, and release scripts
 ```
 
 ---
 
-## 7. Quick Start
-
-#### Option A: Desktop Installer (Recommended)
-1. Open the [v1.3.4 release page](https://github.com/ysunyang4/Nexus/releases/tag/v1.3.4) and download the installer package for your operating system:
-   - **Windows (x64 Installer)**: `Nexus_1.3.4_x64-setup.exe`
-   - **macOS (Universal DMG)**: `Nexus_1.3.4_universal.dmg`
-   - **macOS (Apple Silicon DMG)**: `Nexus_1.3.4_aarch64.dmg`
-   - **Linux (Debian/Ubuntu `.deb`)**: `Nexus_1.3.4_amd64.deb`
-   - **Linux (Universal `.AppImage`)**: `Nexus_1.3.4_amd64.AppImage`
-   - **Browser Userscript (Tampermonkey)**: `nexus-web-agent.user.js`
-2. Run the installer. Nexus launches in your system tray with bundled Node.js runtime, language servers, and background runner daemon ready out of the box.
-
-#### Option B: Build & Run from Source
-Prerequisites: **Node.js >= 24**, **pnpm >= 10**, **Rust stable**.
+## 10. Development & Quality Verification
 
 ```powershell
-# 1. Clone the repository
-git clone https://github.com/ysunyang4/Nexus.git
-cd Nexus
+# Typecheck across all workspace packages
+pnpm run typecheck
 
-# 2. Install workspace dependencies
-pnpm install
-
-# 3. Build core packages and applications
+# Build all packages, bundles, and Tauri resources
 pnpm run build
 
-# 4. Launch Desktop Control Center
-pnpm --filter @localbridge/desktop dev
+# Run the compliance & contract test suite
+pnpm run test
+
+# Run Rust desktop check
+cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
 ```
 
 ---
 
-## 8. Connecting AI Clients
-
-### Option A: WebAgent 2.0 Browser Extension (Recommended for ChatGPT / DeepSeek / Kimi / Qwen)
-1. Install **[WebAgent v2.0.1](https://github.com/ysunyang4/webagent/releases/latest)** in Chrome / Edge (see the [Blog Setup Guide](https://blog.ycu.de5.net/)).
-2. Open the WebAgent drawer → **Advanced Settings**, and confirm the server URL is:
-   ```text
-   http://127.0.0.1:8787
-   ```
-   *(Zero-token local loopback — no token configuration required.)*
-3. Open ChatGPT, DeepSeek, Kimi, or Qwen in your browser and start invoking local Nexus tools directly.
-
-> **Skills Hub Note:** Skills Hub starts clean by default (zero pre-bundled bloat). Mount any local skill directory (`SKILL.md` / `skill.yaml`) in **Skills Hub → Sources Management** with zero-copy hot-reloading.
-
-### Option B: Remote Tunnel / Standard MCP Clients (ChatGPT Connectors / Cursor / Windsurf)
-
-#### Step 1: Authorize a Local Project
-1. Open Nexus Desktop Control Center.
-2. Under **Workspace -> Projects**, click **Authorize Project** and select your directory (e.g., `D:\projects\my-app`).
-3. Set **Access Mode** (`read-only` or `read-write`) and **Execution Mode** (`disabled`, `safe-only`, or `project-code`)—both can be dynamically switched at any time without restarting.
-
-#### Step 2: Generate an MCP Client Token
-1. Go to **Settings -> AI Connections** (or **Tokens**).
-2. Click **Generate Token**, choose `MCP Client Token` (`lb_...`), and copy the displayed token.
-
-#### Step 3: Configure Your AI Client
-
-**OpenCode (Works with Cloud or Local Ollama / LM Studio Models)**:
-```bash
-opencode mcp add nexus --url http://127.0.0.1:8787/mcp --header "Authorization=Bearer <YOUR_NEXUS_TOKEN>"
-opencode mcp list
-```
-
-**Claude Code**:
-```bash
-claude mcp add --transport http nexus http://127.0.0.1:8787/mcp --header "Authorization: Bearer <YOUR_NEXUS_TOKEN>"
-claude mcp list
-```
-
-**ChatGPT / Custom GPT Actions**:
-Add the Streamable HTTP endpoint (`http://127.0.0.1:8787/mcp` or your Cloudflare Tunnel URL) with header `Authorization: Bearer <YOUR_NEXUS_TOKEN>` (or OAuth 2.0).
-
-**Standard MCP Client Configuration (`mcp_config.json` / Cursor / Windsurf / Cline)**:
-```json
-{
-  "mcpServers": {
-    "nexus": {
-      "url": "http://127.0.0.1:8787/mcp",
-      "headers": {
-        "Authorization": "Bearer <YOUR_NEXUS_TOKEN>",
-        "MCP-Protocol-Version": "2024-11-05"
-      }
-    }
-  }
-}
-```
-
----
-
-## 9. Community & Discussions
+## 11. Community & Discussions
 
 Join the discussion, report issues, and follow updates across channels:
 - **Blog & Tutorials**: [https://blog.ycu.de5.net/](https://blog.ycu.de5.net/)
@@ -333,7 +401,7 @@ Join the discussion, report issues, and follow updates across channels:
 
 ---
 
-## 10. 💖 Support & Sponsorship
+## 12. 💖 Support & Sponsorship
 
 If **Nexus** has accelerated your research, engineering workflow, or daily development, consider supporting the continuous open-source maintenance of this project. Donations are completely voluntary and help sustain infrastructure, active maintenance, and ecosystem development.
 
@@ -372,27 +440,9 @@ If **Nexus** has accelerated your research, engineering workflow, or daily devel
 
 ---
 
-## 11. Development & Quality Verification
+## 13. License, Anti-Rebranding & Security Disclaimer
 
-```powershell
-# Typecheck across all 7 workspace packages (0 errors)
-pnpm run typecheck
-
-# Build all packages, bundles, and Tauri resources
-pnpm run build
-
-# Run the test suite
-pnpm run test
-
-# Run Rust desktop check
-cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
-```
-
----
-
-## 12. License, Anti-Rebranding & Security Disclaimer
-
-- **Software license ([GNU AGPL-3.0](LICENSE))**: Nexus v1.4.1 is distributed under the GNU Affero General Public License v3.0 (AGPL-3.0-only), which permits personal **and commercial** use, modification and redistribution subject to its terms.
+- **Software license ([GNU AGPL-3.0](LICENSE))**: Nexus is distributed under the GNU Affero General Public License v3.0 (AGPL-3.0-only), which permits personal **and commercial** use, modification and redistribution subject to its terms.
   - **When source obligations apply**: Distributing covered works (including modified binaries), and allowing users to interact over a network with a modified version, can trigger the license's corresponding-source and notice requirements. Private modifications not conveyed or offered as a modified network service are not automatically required to be publicly published. Refer to the actual [AGPL-3.0 license](LICENSE), especially Sections 4–6 and 13, for the precise scope.
   - **Attribution and accurate origin**: Preserve copyright, license and other legal notices as the AGPL requires, indicate relevant changes, and do not falsely represent modified builds as official releases. The AGPL's termination and reinstatement provisions are governed by Section 8; this README does not add an automatic-termination rule.
   - **Branding**: The software license does not automatically grant trademark rights or permission to imply official endorsement. See [Brand Guidelines](BRAND_GUIDELINES.md). These guidelines do not override AGPL-granted software freedoms.
