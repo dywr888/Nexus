@@ -3,7 +3,7 @@
 **Effective Date:** November 25, 2026  
 **Maintainer:** Sunyang (`@ysunyang4`) — `ysunyang4@gmail.com`
 
-## 1. Local-First & Zero Telemetry Guarantee
+## 1. Local-First & No Telemetry
 
 Nexus Control Center and the Nexus MCP Bridge operate on a **100% local-first** architecture:
 
@@ -19,6 +19,7 @@ Nexus Control Center and the Nexus MCP Bridge operate on a **100% local-first** 
 
 - **User-Initiated AI Clients:** When you connect an AI client (such as ChatGPT or WebAgent), tool arguments and tool outputs are transmitted only to the AI provider you selected, under that provider's privacy policy.
 - **Explicit Outbound Tools:** Tools that fetch public web content (such as `search_wikipedia` or `crawl_url`) make outbound HTTP requests only to the target URLs requested during tool execution.
+- **WebAgent Extension:** The WebAgent browser extension is a separate project and is not covered by this policy; see the [WebAgent repository](https://github.com/ysunyang4/webagent) for its own documentation.
 
 ## 4. Data Retention & Deletion
 
