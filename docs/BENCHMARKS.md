@@ -11,8 +11,8 @@ This document records the observed single-task and T1–T13 evaluation results o
 
 ## Tested Environments
 
-1. **Antigravity + Gemini 4 Hydrogen (Medium)** — `T1–T13` functional & comparison suite in `eval_sandbox` (v1.4.3).
-2. **OpenCode 1.19.3 + DeepSeek V4.1 Flash** — single-turn `nexus_run_script` + `localbridge_file_restore` verification.
+1. **Antigravity + Gemini 4 Hydrogen (Medium)** — `T1–T13` functional & paired comparison suite in `eval_sandbox` (v1.4.3).
+2. **OpenCode 1.19.3 + DeepSeek V4.1 Flash** — separate single-turn `nexus_run_script` + `localbridge_file_restore` workflow demo (not part of the T13 paired benchmark).
 
 ---
 
@@ -23,6 +23,8 @@ This document records the observed single-task and T1–T13 evaluation results o
 | Metric | Native Mode | Nexus Mode (`nexus_run_script`) |
 | :--- | :--- | :--- |
 | **Client** | Antigravity | Antigravity |
+| **Model** | Gemini 4 Hydrogen (Medium) | Gemini 4 Hydrogen (Medium) |
+| **Same Model & Initial State** | Same session, clean `t13_native` subdirectory | Same session, clean `t13_nex` subdirectory |
 | **Total Tool Calls** | 11 (`write_file` × 6 + `read_file` × 5) | 1 (`nexus_run_script`) |
 | **Total Returned Characters** | 252 characters | 19 characters (`done: total_lines=5`) |
 | **Actual Token Count** | Not exposed by client | Not exposed by client |
