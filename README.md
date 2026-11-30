@@ -106,7 +106,7 @@ claude mcp list
 
 **WebAgent 2.0 (Browser AI)**:
 
-**WebAgent** is the companion browser extension that connects web AI chats to Nexus. Install it in Chrome / Edge, open a supported web AI — ChatGPT, AI Studio, DeepSeek, Kimi, Qwen, and more — and the extension links that chat to your local Nexus runtime at `http://127.0.0.1:8787`, so the AI can work in the workspace you authorized. Nexus itself never leaves your machine; WebAgent is only the bridge. The full, up-to-date list of supported sites lives in the [WebAgent repository](https://github.com/ysunyang4/webagent).
+**WebAgent** is the companion browser extension that connects web AI chats to Nexus. Install it in Chrome / Edge, open a supported web AI — ChatGPT, AI Studio, DeepSeek, Kimi, Qwen, and more — and the extension links that chat to your local Nexus runtime at `http://127.0.0.1:8787`, so the AI can work in the workspace you authorized. Nexus runs on your machine and does not upload your files itself; WebAgent is only the bridge between the chat and the runtime. The AI service you chat with still receives whatever content the model reads or returns. The full, up-to-date list of supported sites lives in the [WebAgent repository](https://github.com/ysunyang4/webagent).
 
 1. Install **[WebAgent v2.0.1](https://github.com/ysunyang4/webagent/releases/latest)** in Chrome / Edge.
 2. Confirm the endpoint in WebAgent settings is `http://127.0.0.1:8787`, then open your web AI tab.
@@ -377,9 +377,10 @@ cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
 ## 11. 💖 Support & Sponsorship
 
 If **Nexus** has accelerated your workflow, voluntary donations help sustain open-source maintenance:
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ryansun)
+
 <p>
   <a href="https://afdian.com/a/ysunyang4"><img src="https://img.shields.io/badge/Afdian-ysunyang4-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="Afdian"></a>
-  <a href="https://ko-fi.com/ryansun"><img src="https://img.shields.io/badge/Ko--fi-ryansun-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="Ko-fi"></a>
 </p>
 
 | 🟢 WeChat Pay | 🔵 Alipay | 🟡 Binance Pay | ☕ Ko-fi |
