@@ -343,12 +343,14 @@ Nexus/
 
 | Capability | Windows | macOS | Linux |
 | :--- | :---: | :---: | :---: |
-| **MCP Gateway & 3 Meta-Tools** | Supported | Release build available | Release build available |
-| **Local Runner & Filesystem / Git / LSP** | Supported | Release build available | Release build available |
-| **Persistent Memory & Session Handoff** | Supported | Release build available | Release build available |
+| **MCP Gateway & 3 Meta-Tools** | Supported | Supported | Supported |
+| **Local Runner & Filesystem / Git / LSP** | Supported | Supported | Supported |
+| **Persistent Memory & Session Handoff** | Supported | Supported | Supported |
 | **Windows UI Automation & WinRT OCR** | Supported | N/A | N/A |
 | **DPAPI Credential Vault** | Supported | N/A | N/A |
 | **Blender / Unity MCP** | Plugin-dependent | Plugin-dependent | Plugin-dependent |
+
+macOS and Linux builds are published on the Releases page and are in community use — issues reported by community users have been fixed. The author's own end-to-end verification is on Windows 11, as noted above.
 
 ---
 
