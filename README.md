@@ -14,7 +14,8 @@
 </p>
 
 <p align="center">
-  <a href="#4-quick-start">Quick Start</a> · <a href="#5-live-demonstrations">Live Demos</a> · <a href="#6-built-for-context-efficient-ai-agents">Three Meta-Tools</a> · <a href="#7-what-you-can-build-with-nexus">Showcase</a> · <a href="https://github.com/ysunyang4/Nexus/releases/latest">Releases</a> · <a href="https://github.com/ysunyang4/webagent">WebAgent</a> · <a href="PRIVACY.md">Privacy</a> · <a href="LICENSE">License</a>
+  <strong><a href="https://github.com/ysunyang4/Nexus/releases/latest">Download Nexus</a></strong> · <strong><a href="#4-quick-start">Quick Start</a></strong> · <strong><a href="#5-live-demonstrations">Watch Demos</a></strong><br>
+  <a href="#6-built-for-context-efficient-ai-agents">Three Meta-Tools</a> · <a href="#7-what-you-can-build-with-nexus">Showcase</a> · <a href="https://github.com/ysunyang4/webagent">WebAgent</a> · <a href="PRIVACY.md">Privacy</a> · <a href="LICENSE">License</a>
 </p>
 
 <p align="center">
@@ -36,7 +37,7 @@
 | AI Category | How Nexus Helps | Key Outcome |
 | :--- | :--- | :--- |
 | **🌐 Web AI** | Bridges browser AI tabs to local repositories, terminals, VS Code, and desktop tools via **WebAgent** or **MCP Tunnel**. | **No separate model API key required** for supported web assistants—turn existing web chats into local workstation operators. |
-| **🤖 Local Open-Source AI** | Exposes only **3 minimalist meta-tools** over standard Streamable HTTP MCP instead of dumping hundreds of tool schemas. | **Fits small context windows.** Lightweight models (Qwen, DeepSeek, Llama, GLM via Ollama / LM Studio / vLLM) can run multi-file edits and rollbacks reliably. |
+| **🤖 Local Open-Source AI** | Exposes only **3 minimalist meta-tools** over standard Streamable HTTP MCP instead of dumping hundreds of tool schemas. | **Fits small context windows.** Enables lightweight models (Qwen, DeepSeek, Llama, GLM via Ollama / LM Studio / vLLM) to perform structured multi-file workflows. |
 | **⚡ Native AI Clients** | Adds **CAS hash concurrency protection**, **atomic file/checkpoint rollback**, **WAL recovery**, and **local batch scripting**. | **Reduced intermediate context overhead** and stronger engineering safeguards for Claude Code, Cursor, OpenCode, Windsurf, and Antigravity. |
 
 ---
@@ -49,7 +50,6 @@ Nexus does not lock you into a single vendor or act as an inference engine itsel
 | :--- | :--- | :--- |
 | **ChatGPT** | WebAgent / MCP Connector | Supports Streamable HTTP & OAuth 2.0 |
 | **Google AI Studio** | WebAgent | Direct local workspace & script execution |
-| **Claude** | WebAgent / MCP Client | Browser bridge or local MCP client integration |
 | **Gemini** | WebAgent | Supported browser workflows |
 | **DeepSeek / Kimi / Qwen** | WebAgent | Browser-to-local execution |
 | **OpenCode** | Streamable HTTP MCP | Works with cloud models and local Ollama / LM Studio models |
@@ -68,7 +68,25 @@ Nexus does not lock you into a single vendor or act as an inference engine itsel
 - **Persistent Project Intelligence**: Store project knowledge, engineering rules, memories (with automatic credential redaction), and reusable skills outside the conversation window.
 - **User-Controlled Security**: Manage authorized directories, `read-only` / `read-write` access, command risk classification, backups, and rollback policies from the Desktop Control Center.
 - **Extensible MCP Ecosystem**: Aggregate and manage third-party MCP servers behind one unified local gateway.
-- **Open-Source and Self-Hosted**: Run everything locally on your workstation under the **AGPL-3.0** license.
+- **Open-Source and Self-Hosted**: Self-host the Nexus execution infrastructure on your own workstation under the **AGPL-3.0** license.
+
+### More Than an MCP Gateway
+
+Nexus brings together four complementary layers of AI execution:
+- **Universal Connectivity** — Connect supported web AI assistants, local LLMs, and native MCP clients.
+- **Execution Intelligence** — Discover, compose, and execute tools through a context-efficient meta-tool architecture.
+- **Persistent Runtime** — Maintain task state, project memory, checkpoints, and reusable skills beyond individual conversations.
+- **Real-World Capabilities** — Operate development environments, desktop applications, browsers, creative software, and external MCP services.
+
+> *Nexus does not replace your favorite AI. It extends what your AI can actually do.*
+
+### Designed for Local and Lightweight Models
+
+Powerful AI execution should not require massive context windows.
+
+Through its three-meta-tool architecture, local scripting, structured results, and persistent project memory, Nexus reduces the operational complexity that local and lightweight models must handle.
+
+*Use the model you prefer. Let Nexus handle the execution infrastructure.*
 
 | Core Technology | Practical User Value |
 | :--- | :--- |
@@ -77,7 +95,7 @@ Nexus does not lock you into a single vendor or act as an inference engine itsel
 | **Token Guardrail** | Trim giant logs, offload screenshots, and paginate long responses automatically |
 | **Local Script Execution** | Complete multi-step file & build workflows in a single round-trip |
 | **WAL-Based Action Ledger** | Operation tracking, crash recovery, and idempotent replay |
-| **Persistent Runtime** | Background jobs and terminals survive runner restarts and client reconnects |
+| **Persistent Runtime** | Persistent jobs and terminal recovery mechanisms |
 | **Local Intelligence** | Retain cross-session engineering memory and `nx-xxxxxxxx` handoff handles |
 | **Skills Hub** | Turn repeated workflows into hot-reloaded, reusable `SKILL.md` skills |
 | **Generic MCP Hub** | Continuously expand supported tools (ComfyUI, Figma, GitHub, etc.) |
@@ -95,7 +113,10 @@ Nexus does not lock you into a single vendor or act as an inference engine itsel
    - **Linux (`.deb` / `.AppImage`)**: `Nexus_<version>_amd64.deb` / `Nexus_<version>_amd64.AppImage`
 2. Launch **Nexus Control Center**. The bundled runtime, local MCP gateway, and background runner start automatically.
 
-### Option B: Connect Your AI Client (30 Seconds)
+### Option B: Connect Your AI Client
+
+1. **Authorize a workspace**: In **Nexus Control Center → Workspace → Projects**, click **Authorize Project** and select your folder (choose `read-write` / `project-code` when ready).
+2. **Copy your local token**: Go to **Settings → AI Connections**, select the **Token Scope** you need (e.g. `Full Control` or `Read & Write`), and copy the `lb_...` token.
 
 **OpenCode (Cloud or Local Ollama / LM Studio Models)**:
 ```bash
@@ -129,6 +150,16 @@ claude mcp list
 2. Confirm the local endpoint in WebAgent settings is `http://127.0.0.1:8787`, then open your web AI tab and run local tasks directly.
 
 > **Skills Hub Note**: Skills Hub starts clean by default. Mount any local skill directory (`SKILL.md` / `skill.yaml`) in **Skills Hub → Sources Management** with instant hot-reloading.
+
+### Try Your First Nexus Task
+
+Once connected, authorize a test folder and send this prompt to your AI client:
+
+```text
+Create a small Python application with app.py, README.md, and config.json in a single local workflow. Run the application, verify its output, introduce a deliberate code error, and restore the previous working version.
+```
+
+This demonstrates local scripting, filesystem operations, command execution, SHA-256 concurrency protection, and rollback capabilities in one practical workflow.
 
 ### Option C: Build & Run from Source
 Prerequisites: **Node.js >= 24**, **pnpm >= 10**, **Rust stable**.
@@ -305,13 +336,24 @@ Real-time Unity scene construction, GameObject hierarchy management, custom HLSL
 2. **WAL-Based Action Ledger & Recovery**
    - Records critical operations before side effects, supporting crash recovery, idempotent replay, `localbridge_file_restore`, and workspace checkpoints.
 3. **Native Windows Computer Use & Vision**
-   - Combines WinRT OCR and UI Accessibility trees with non-bypassable human takeover controls.
+   - Combines WinRT OCR and UI Accessibility trees with human takeover and execution interruption controls.
 4. **Durable Execution & Process Isolation**
    - Windows Job Objects, persistent `node-pty` terminal sessions, and AST-based command risk classification (`SAFE`, `CAUTION`, `DANGEROUS` — blocking destructive commands like `rm -rf /` and `git push --force`).
 5. **Local Intelligence Store & Session Handoff**
    - SQLite-backed memory with automatic secret redaction before disk persistence, plus `nexus_session_handoff` (`nx-xxxxxxxx`) for cross-chat resumption.
 6. **User-Controlled Security & Workspace Isolation**
    - Canonical path containment (`fs.realpathSync.native`), symlink/junction escape prevention, DPAPI-protected tokens, and sensitive file masking (`.env*`, `*.pem`, `*.key`).
+
+### Platform Compatibility
+
+| Capability | Windows | macOS | Linux |
+| :--- | :---: | :---: | :---: |
+| **MCP Gateway & 3 Meta-Tools** | Supported | Available via build/release | Available via build/release |
+| **Local Runner & Filesystem / Git / LSP** | Supported | Available via build/release | Available via build/release |
+| **Persistent Memory & Session Handoff** | Supported | Available via build/release | Available via build/release |
+| **Windows UI Automation & WinRT OCR** | Supported | N/A | N/A |
+| **DPAPI Credential Vault** | Supported | N/A | N/A |
+| **Blender / Unity MCP** | Plugin-dependent | Plugin-dependent | Plugin-dependent |
 
 ---
 
