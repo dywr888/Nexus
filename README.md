@@ -104,7 +104,10 @@ claude mcp list
 }
 ```
 
-**WebAgent 2.0 (Browser AI — ChatGPT, AI Studio, DeepSeek, Kimi, Qwen)**:
+**WebAgent 2.0 (Browser AI)**:
+
+**WebAgent** is the companion browser extension that connects web AI chats to Nexus. Install it in Chrome / Edge, open a supported web AI — ChatGPT, AI Studio, DeepSeek, Kimi, Qwen, and more — and the extension links that chat to your local Nexus runtime at `http://127.0.0.1:8787`, so the AI can work in the workspace you authorized. Nexus itself never leaves your machine; WebAgent is only the bridge. The full, up-to-date list of supported sites lives in the [WebAgent repository](https://github.com/ysunyang4/webagent).
+
 1. Install **[WebAgent v2.0.1](https://github.com/ysunyang4/webagent/releases/latest)** in Chrome / Edge.
 2. Confirm the endpoint in WebAgent settings is `http://127.0.0.1:8787`, then open your web AI tab.
 3. **Verify the connection**: ask the web AI to list the files in your authorized workspace folder. If it answers with the real listing, you are connected.
@@ -374,7 +377,10 @@ cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
 ## 11. 💖 Support & Sponsorship
 
 If **Nexus** has accelerated your workflow, voluntary donations help sustain open-source maintenance:
-- **Afdian (爱发电)**: [https://afdian.com/a/ysunyang4](https://afdian.com/a/ysunyang4) · **Ko-fi**: [https://ko-fi.com/ryansun](https://ko-fi.com/ryansun)
+<p>
+  <a href="https://afdian.com/a/ysunyang4"><img src="https://img.shields.io/badge/Afdian-ysunyang4-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="Afdian"></a>
+  <a href="https://ko-fi.com/ryansun"><img src="https://img.shields.io/badge/Ko--fi-ryansun-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="Ko-fi"></a>
+</p>
 
 | 🟢 WeChat Pay | 🔵 Alipay | 🟡 Binance Pay | ☕ Ko-fi |
 | :---: | :---: | :---: | :---: |
@@ -382,8 +388,8 @@ If **Nexus** has accelerated your workflow, voluntary donations help sustain ope
 
 | Method | Network / Platform | Address / Account | Notes |
 | :--- | :--- | :--- | :--- |
-| **USDT (on-chain)** | **TRON (TRC-20)** | `TPRrDW8DGsrDmcnWvanTbFz7XEJuywu21i` | **TRON (TRC-20)** |
-| **Binance Pay** | Internal Transfer | **UID: `1292741809`** | Zero-fee internal transfer |
+| **USDT (on-chain)** | **TRON (TRC-20)** | `TPRrDW8DGsrDmcnWvanTbFz7XEJuywu21i` | Send only on the TRON (TRC-20) network |
+| **Binance Pay** | Internal Transfer | **UID: `1292741809`** | Internal transfer between Binance users |
 | **Ko-fi** | Web (PayPal) | [https://ko-fi.com/ryansun](https://ko-fi.com/ryansun) | Buy me a coffee |
 
 ---
