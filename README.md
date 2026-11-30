@@ -8,8 +8,8 @@
 
 <p align="center">
   <strong>The Local Execution Layer for AI</strong><br>
-  Connect web AI, local LLMs, and MCP coding clients to your workstation, dev tools, and creative software.<br>
-  <i>3 Meta-Tools · 332 Canonical Capabilities · Token Guardrail · Action Ledger WAL · User-Controlled Security</i>
+  Persistent, rollback-safe execution for web AI, local LLMs, and MCP agents, on your own machine.<br>
+  <i>Action Ledger WAL · Checkpoint Rollback · Persistent Tasks · Token Guardrail · 3 Meta-Tools · 332 Canonical Capabilities · User-Controlled Security</i>
 </p>
 
 <p align="center">
@@ -19,6 +19,8 @@
 
 <p align="center">
   <a href="https://m8ven.ai/mcp/ysunyang4-nexus-9j6zw4?s=readme"><img src="https://img.shields.io/badge/M8ven-Verified-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="M8ven Verified"></a>
+  <img src="https://img.shields.io/badge/Action_Ledger-WAL-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="Action Ledger WAL">
+  <img src="https://img.shields.io/badge/Checkpoint-Rollback-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="Checkpoint Rollback">
   <img src="https://img.shields.io/badge/MCP_Tools-332_Canonical-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="332 MCP Tools">
   <img src="https://img.shields.io/badge/Meta--Tools-3_Universal-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="3 Universal Meta-Tools">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="License AGPL-3.0"></a>
@@ -32,6 +34,8 @@
 ## 1. Overview
 
 **Nexus** separates AI model reasoning from local tool execution. It connects browser-based AI assistants, local open-source models (via compatible MCP clients), and native MCP coding agents to a shared, user-governed execution environment—covering **ComfyUI, Blender, Unity, AutoCAD, Photoshop, Playwright**, Git repositories, terminals, and external MCP servers.
+
+Nexus is not only an MCP server. It is a local runtime that keeps tasks, memory and rollback state outside the chat window; MCP is one of the ways AI clients reach it.
 
 Nexus brings together four complementary layers:
 - **Universal Connectivity** — Connect supported web AI assistants, local LLMs, and native MCP clients.
@@ -59,6 +63,8 @@ Nexus brings together four complementary layers:
 ---
 
 ## 3. Quick Start
+
+**First, pick your way in** — the options below are three doors into the same local runtime: **Option A** installs the desktop app (Nexus Control Center), **Option B** connects your AI client (web AI via WebAgent, or MCP clients such as OpenCode and Claude Code), and **Option C** builds from source. Choose the one that matches how you work, then follow its steps.
 
 ### Option A: Desktop Installer
 1. Download the latest installer from **[GitHub Releases](https://github.com/ysunyang4/Nexus/releases/latest)** (`.exe` for Windows, `.dmg` for macOS, `.deb` / `.AppImage` for Linux).
