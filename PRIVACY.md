@@ -8,12 +8,12 @@
 Nexus Control Center and the Nexus MCP Bridge operate on a **100% local-first** architecture:
 
 - **No Telemetry or Analytics:** Nexus does not collect, transmit, or sell usage analytics, crash reports, conversation logs, source code, or personal data to the maintainer or any third party.
-- **Local Execution:** All Model Context Protocol (MCP) tools, file operations, terminal commands, and SQLite state databases run exclusively on your local machine (`127.0.0.1`).
+- **Local Execution:** Execution, file operations and state databases run on your machine. Only tools you explicitly invoke that fetch web content make outbound requests.
 
 ## 2. Credentials & Token Handling
 
 - Environment variables and local access tokens (such as `LOCALBRIDGE_MANAGEMENT_TOKEN`, `NEXUS_BRIDGE_TOKEN`, `NEXUS_MANAGEMENT_TOKEN`, `NEXUS_MCP_TOKEN`, and OAuth tokens) are used solely to authenticate local or user-configured MCP requests.
-- Sensitive tokens are encrypted at rest via platform credential storage (e.g., Windows DPAPI) or hashed using SHA-256, and are redacted from logs and error outputs.
+- MCP client tokens are stored only as SHA-256 hashes. Platform credentials are encrypted at rest via platform credential storage (e.g., Windows DPAPI). Tokens and credentials are redacted from logs and error outputs.
 
 ## 3. Third-Party Services & Network Requests
 

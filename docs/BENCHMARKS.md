@@ -8,12 +8,13 @@ This file records observed evaluation results, not controlled benchmark measurem
 > - Primary live verification was conducted on **Windows 11**.
 > - Local open-source models such as **Ollama 7B/8B** have **not** been systematically benchmarked.
 > - Actual billing token counts were not exposed by the client UI; the comparison below reports observed tool-call counts and returned text character counts.
+> - The `eval_sandbox` test scripts and initial files are not published with this repository; these notes record what was run and observed.
 
 ---
 
 ## Tested Environments
 
-1. **Antigravity + Gemini 4 Hydrogen (Medium)** — `T1–T13` functional & paired comparison suite in `eval_sandbox` (v1.4.3).
+1. **Antigravity + Gemini 4 Hydrogen (Medium)** — `T1–T13` functional suite in `eval_sandbox` (v1.4.3; T13 is a paired comparison).
 2. **OpenCode 1.19.3 + DeepSeek V4.1 Flash** — separate single-turn `nexus_run_script` + `localbridge_file_restore` workflow demo (not part of the T13 paired comparison).
 
 ---
@@ -26,7 +27,7 @@ This file records observed evaluation results, not controlled benchmark measurem
 | :--- | :--- | :--- |
 | **Client** | Antigravity | Antigravity |
 | **Model** | Gemini 4 Hydrogen (Medium) | Gemini 4 Hydrogen (Medium) |
-| **Same Model & Initial State** | Same session, clean `t13_native` subdirectory | Same session, clean `t13_nex` subdirectory |
+| **Same Model & Initial State** | Same model; clean `t13_native` subdirectory (session not recorded) | Same model; clean `t13_nex` subdirectory (session not recorded) |
 | **Total Tool Calls** | 11 (`write_file` × 6 + `read_file` × 5) | 1 (`nexus_run_script`) |
 | **Total Returned Characters** | 252 characters | 19 characters (`done: total_lines=5`) |
 | **Actual Token Count** | Not exposed by client | Not exposed by client |
@@ -49,5 +50,5 @@ This file records observed evaluation results, not controlled benchmark measurem
 | **T9** | Native baseline | Passed | 4 native tool calls (1 concurrent turn), 0 errors |
 | **T10** | Tool discovery | Passed | `nexus_discover_tools` matched `localbridge_file_write` and `localbridge_file_restore` in 1 query each |
 | **T11** | Reconnection | Passed | Two service restarts recovered on first subsequent call (`v2`) |
-| **T12** | Cross-session handoff | Passed | New session loaded `nx-3d52f0f7` via `nexus_session_cache_load` and created `step3.txt` |
+| **T12** | Cross-session handoff | Passed | New session loaded `nx-xxxxxxxx` via `nexus_session_cache_load` and created `step3.txt` |
 | **T13** | Paired response size | Passed | See table above |
