@@ -3053,7 +3053,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     Nexus Control Center
                   </span>
                   <span className="px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-theme-card-muted text-theme-secondary border border-theme-subtle">
-                    v1.4.3
+                    v1.4.4
                   </span>
                 </div>
                 <div className="text-theme-secondary text-xs leading-relaxed space-y-1.5">
@@ -3119,7 +3119,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                           `v${updater.availableVersion} wird heruntergeladen... (${updater.downloadProgress}%)`
                         )
                       : updater.status === "up-to-date"
-                      ? tText("当前已是最新版本 (v1.4.3)。", "You are on the latest version (v1.4.3).", "最新バージョンです (v1.4.3)。", "Aktuelle Version (v1.4.3).")
+                      ? tText("当前已是最新版本 (v1.4.4)。", "You are on the latest version (v1.4.4).", "最新バージョンです (v1.4.4)。", "Aktuelle Version (v1.4.4).")
                       : updater.status === "error"
                       ? tText(`检查更新失败：${updater.error || "网络或签名异常"}`, `Update check failed: ${updater.error || "unknown error"}`, `更新確認に失敗しました`, `Update-Prüfung fehlgeschlagen`)
                       : tText(

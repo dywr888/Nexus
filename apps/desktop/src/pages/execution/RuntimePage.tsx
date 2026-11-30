@@ -53,7 +53,7 @@ export const RuntimePage: React.FC<RuntimePageProps> = ({ serverStatus }) => {
             <div className="flex justify-between py-1">
               <span className="text-theme-muted">Server Version</span>
               <span className="font-mono text-theme-secondary">
-                {serverStatus?.version || "1.4.3"}
+                {serverStatus?.version || "1.4.4"}
               </span>
             </div>
           </div>
