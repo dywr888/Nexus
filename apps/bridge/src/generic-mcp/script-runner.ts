@@ -57,35 +57,35 @@ export class ScriptRunner {
     return ScriptRunner.instance;
   }
 
-  private resolvePythonBinary(): string {
-    const candidates = [
-      process.env.PYTHON_PATH,
-      "E:\\Tools\\Anado\\Anaa\\python.exe",
-      "python.exe",
-      "python",
-    ];
-    for (const cand of candidates) {
-      if (cand && (cand === "python.exe" || cand === "python" || fs.existsSync(cand))) {
-        return cand;
-      }
+  /**
+   * True only for an existing regular file. fs.existsSync() also returns true
+   * for directories, which spawn() cannot execute (ENOENT). See issue #10.
+   */
+  private static isFile(cand: string | undefined): cand is string {
+    if (!cand) return false;
+    try {
+      return fs.statSync(cand).isFile();
+    } catch {
+      return false;
     }
-    return "python";
+  }
+
+  private resolvePythonBinary(): string {
+    // PYTHON_PATH is honoured only when it points at an interpreter file.
+    const explicit = process.env.NEXUS_PYTHON_BIN || process.env.PYTHON_PATH;
+    if (ScriptRunner.isFile(explicit)) return explicit;
+    return process.platform === "win32" ? "python.exe" : "python3";
   }
 
   private resolveNodeBinary(): string {
-    const candidates = [
-      process.env.NODE_PATH,
-      "E:\\Tools\\nodejs\\nvm\\nodejs\\node.exe",
-      process.execPath,
-      "node.exe",
-      "node",
-    ];
-    for (const cand of candidates) {
-      if (cand && (cand === "node.exe" || cand === "node" || fs.existsSync(cand))) {
-        return cand;
-      }
-    }
-    return "node";
+    // NODE_PATH is a module search path (often a directory such as
+    // ...\\node_global\\node_modules), never a Node executable, so it is not a
+    // candidate. The bridge itself runs on Node, so process.execPath is the
+    // safest choice. NEXUS_NODE_BIN can override it with an explicit file.
+    const explicit = process.env.NEXUS_NODE_BIN;
+    if (ScriptRunner.isFile(explicit)) return explicit;
+    if (ScriptRunner.isFile(process.execPath)) return process.execPath;
+    return process.platform === "win32" ? "node.exe" : "node";
   }
 
   private getToolsMapPayload(): string {
