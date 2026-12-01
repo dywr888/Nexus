@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>The Local Execution Layer for AI</strong><br>
-  Persistent, rollback-safe execution for web AI, local LLMs, and MCP agents, on your own machine.<br>
+  Persistent execution with checkpoints and rollback for web AI, local LLMs, and MCP agents, on your own machine.<br>
   <i>Action Ledger WAL · Checkpoint Rollback · Persistent Tasks · Token Guardrail · 3 Meta-Tools · 332 Canonical Capabilities · User-Controlled Security</i>
 </p>
 
@@ -106,7 +106,7 @@ claude mcp list
 
 **WebAgent** is the companion browser extension that connects web AI chats to Nexus. Install it in Chrome / Edge, open a supported web AI — ChatGPT, AI Studio, DeepSeek, Kimi, Qwen, and more — and the extension links that chat to your local Nexus runtime at `http://127.0.0.1:8787`, so the AI can work in the workspace you authorized. Nexus runs on your machine and does not upload your files itself; WebAgent is only the bridge between the chat and the runtime. The AI service you chat with still receives whatever content the model reads or returns. The full, up-to-date list of supported sites lives in the [WebAgent repository](https://github.com/ysunyang4/webagent).
 
-1. Install **[WebAgent v2.0.1](https://github.com/ysunyang4/webagent/releases/latest)** in Chrome / Edge.
+1. Install **[WebAgent](https://github.com/ysunyang4/webagent/releases/latest)** in Chrome / Edge.
 2. Confirm the endpoint in WebAgent settings is `http://127.0.0.1:8787`, then open your web AI tab.
 3. **Verify the connection**: ask the web AI to list the files in your authorized workspace folder. If it answers with the real listing, you are connected.
 
@@ -126,7 +126,7 @@ This exercises local scripting, filesystem operations, command execution, SHA-25
 - **Port `8787` or `18080` already in use**: `8787` is the external MCP Gateway / WebAgent port and `18080` is the internal Core Server port. Stop any lingering instance or override `NEXUS_BRIDGE_PORT` / `CORE_URL` before launching.
 - **Client cannot reach `http://127.0.0.1:8787/mcp`**: Verify the Nexus desktop app or local runner is running, and ensure local firewall rules or proxy settings are not blocking `127.0.0.1` loopback traffic.
 - **macOS says Nexus can't be opened on first launch**: The macOS builds are not notarized yet. Right-click (or Control-click) **Nexus** in Applications and choose **Open**, then confirm. You only need to do this once.
-- **Blank window on Linux (AppImage)**: Fixed for the reported Wayland setup in v1.4.3 ([#7](https://github.com/ysunyang4/Nexus/issues/7)). If you still see it, open an issue with your distro, desktop session and startup log.
+- **Blank window on Linux (AppImage)**: Fixed for the reported Wayland setup ([#7](https://github.com/ysunyang4/Nexus/issues/7)). If you still see it, open an issue with your distro, desktop session and startup log.
 
 ### Option C: Build & Run from Source
 Prerequisites: **Node.js >= 24**, **pnpm >= 10**, **Rust stable**.

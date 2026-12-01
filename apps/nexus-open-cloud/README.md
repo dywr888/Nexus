@@ -1,5 +1,7 @@
 # Nexus Open Cloud — v1.3.4 (device-scoped security v2)
 
+> **Note**: This describes the experimental Open Cloud edition, which is versioned and released separately from the Nexus desktop app. Version numbers and paths below belong to that edition; for the desktop app, see the [main README](../../README.md).
+
 This is the open-source Cloudflare Worker / Durable Object MCP gateway plus a local Windows Agent. The Cloudflare **root secret stays on Cloudflare**. Do not ship a shared root key in the installer.
 
 ## Services

@@ -38,7 +38,7 @@ The system consists of four primary components:
 ┌──────────────────────────────────────┐     ┌───────────────────────────────┐
 │     Nexus Runner Daemon              │     │  Desktop Control Center (GUI) │
 │ - Canonical Path Sandboxing          │     │ - Tauri 2 Webview (No shell)  │
-│ - Zero Raw Shell / Structured Specs  │     │ - Human Approval Center       │
+│ - Structured Specs, Risk-Gated Exec  │     │ - Human Approval Center       │
 │ - Git Command Hijack Defense         │     │ - Emergency Kill Switch       │
 │ - Process Tree Termination           │     │ - Activity & Audit Viewer     │
 └──────────────────────────────────────┘     └───────────────────────────────┘
@@ -59,7 +59,7 @@ The system consists of four primary components:
 - **Threat**: A malicious repository file (e.g. `README.md`, comments in code) contains adversarial instructions designed to trick the AI into executing destructive actions, exfiltrating credentials, or overwriting files outside the project.
 - **Impact**: Unauthorized modifications, data leakage, or service abuse.
 - **Mitigation & Countermeasures**:
-  - **Tool Parameter Boundary**: The AI client can never supply raw operating system commands or arbitrary file paths.
+  - **Tool Parameter Boundary**: In the default safe configuration, the AI client cannot supply raw operating system commands, and file paths are confined to authorized project roots. Command execution (`safe-only`, `project-code`) and Unrestricted Mode are opt-in per project.
   - **Human-in-the-Loop Approvals**: Potentially disruptive actions (such as project code execution or write access on read-only projects) require manual user approval with SHA-256 parameter binding.
   - **Global Pause & Emergency Stop**: User can pause all AI tool executions immediately with zero disruption to runner operations.
 
@@ -81,9 +81,9 @@ The system consists of four primary components:
 - **Threat**: AI models attempting to pass shell command separators (`&`, `|`, `;`, `` ` ``, `$()`) or arbitrary shell strings.
 - **Impact**: Remote Code Execution (RCE) on the host workstation.
 - **Mitigation & Countermeasures**:
-  - **Strict Feature Freeze**: Zero raw shell commands (`exec`, `system`, `sh -c`, `cmd.exe /c`, `powershell.exe`).
+  - **Default Shell Restriction**: In the default configuration the AI client is not given a raw shell (`exec`, `system`, `sh -c`, `cmd.exe /c`, `powershell.exe`). When command execution is enabled for a project, commands are classified as `SAFE`, `CAUTION` or `DANGEROUS`; dangerous commands are blocked or require human approval.
   - **Structured Command Specifications**: Commands can only be executed via strongly typed `CommandSpec` schemas: `tool-version`, `node-script`, `python-script`, or `package-script`.
-  - Process arguments are passed as discrete string arrays (`spawn(executable, args, { shell: false })`), completely eliminating shell expansion.
+  - Process arguments are passed as discrete string arrays (`spawn(executable, args, { shell: false })`), so arguments are not subject to shell expansion.
 
 ### Vector 4: Git Command & Process Hijacking
 - **Threat**: Malicious `.git/config` or crafted arguments invoking external programs via Git configuration keys (e.g., `core.fsmonitor`, `diff.external`, `pager`, `textconv`, or Git hooks).
@@ -91,7 +91,7 @@ The system consists of four primary components:
 - **Mitigation & Countermeasures**:
   - All Git invocations explicitly override dangerous configuration settings via command-line flags:
     `-c core.fsmonitor= -c diff.external= -c core.pager=cat -c core.hooksPath=/dev/null`.
-  - Git subcommands are whitelisted: only `status`, `diff`, `log`, `branch`, `rev-parse` are permitted. Zero Git write operations (`commit`, `push`, `reset`) are exposed to the AI client.
+  - Git operations are exposed as structured tools (`status`, `diff`, `log`, branch list/create/switch, `stage`/`unstage`, `commit`) that run only inside authorized projects. No `push` tool is exposed; a `git push` attempted through command execution is classified as network-accessing.
 
 ### Vector 5: Token Theft, Forgery, and Domain Cross-Contamination
 - **Threat**: An attacker acquiring an MCP token tries to authenticate as a Runner or access administrative management endpoints, or vice versa.
@@ -134,7 +134,7 @@ The system consists of four primary components:
 - **Impact**: Secret exfiltration.
 - **Mitigation & Countermeasures**:
   - **Sensitive File Policy**: Built-in pattern blacklist blocks reading or listing files matching sensitive patterns (`.env*`, `*.pem`, `*.key`, `id_*`, `credentials*`, etc.).
-  - **Canary Redaction in Audit**: Audit logs never include file contents, patches, or command arguments.
+  - **Canary Redaction in Audit**: Audit logs are designed to exclude file contents, patches, and command arguments.
 
 ### Vector 10: Denial of Service & Resource Exhaustion
 - **Threat**: AI client spawns infinite background jobs, writes gigabytes of files, or floods the server with requests.

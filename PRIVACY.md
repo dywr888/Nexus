@@ -5,7 +5,7 @@
 
 ## 1. Local-First & No Telemetry
 
-Nexus Control Center and the Nexus MCP Bridge operate on a **100% local-first** architecture:
+Nexus Control Center and the Nexus MCP Bridge operate on a **local-first** architecture:
 
 - **No Telemetry or Analytics:** Nexus does not collect, transmit, or sell usage analytics, crash reports, conversation logs, source code, or personal data to the maintainer or any third party.
 - **Local Execution:** Execution, file operations and state databases run on your machine. Only tools you explicitly invoke that fetch web content make outbound requests.
