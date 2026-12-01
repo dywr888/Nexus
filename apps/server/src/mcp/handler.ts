@@ -15,6 +15,7 @@ import { checkGatewayScopes } from "./gateway-scope.js";
 import { evaluateTokenlessAccess } from "../security/http-guard.js";
 import { checkLoopbackAndSecurity } from "../routes/management.js";
 import { readActiveTunnelHostFromDisk } from "../auth/origin-resolver.js";
+import { SERVER_VERSION } from "../version.js";
 
 export interface McpRoutesOptions {
   tokenService: TokenService;
@@ -118,7 +119,7 @@ export const mcpRoutes: FastifyPluginAsync<McpRoutesOptions> = async (
     return reply.status(200).send({
       mcpActive: !mcpContext.isPaused(),
       paused: mcpContext.isPaused(),
-      version: "1.1.0",
+      version: SERVER_VERSION,
       protocolVersion: MCP_PROTOCOL_VERSION,
       toolsCount: mcpContext.getRegisteredToolsCount(),
     });

@@ -28,6 +28,7 @@ import { skillsRoutes } from "./routes/skills.js";
 import { intelligenceRoutes } from "./routes/intelligence.js";
 import { managementRoutes } from "./routes/management.js";
 import { unityRoutes } from "./routes/unity.js";
+import { SERVER_VERSION } from "./version.js";
 import { mcpRoutes, McpContext, McpRateLimiter } from "./mcp/index.js";
 import { IntelligenceRuntime } from "./intelligence/runtime.js";
 import { RelayHubService } from "./relay/relay-hub-service.js";
@@ -364,7 +365,7 @@ export async function buildApp(
   await app.register(healthRoutes);
   await app.register(statusRoutes, {
     prefix: "/api",
-    version: "1.1.0",
+    version: SERVER_VERSION,
     getRunnersConnected: () => runnerRegistry.count(),
     isMcpActive: () => !mcpContext.isPaused(),
     tokenService,
@@ -426,7 +427,7 @@ export async function buildApp(
     runnerRegistry,
     projectService,
     db: db.db,
-    serverVersion: "1.1.0",
+    serverVersion: SERVER_VERSION,
     heartbeatIntervalMs: 15000,
   });
 
