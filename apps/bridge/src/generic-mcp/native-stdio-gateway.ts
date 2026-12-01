@@ -19,6 +19,7 @@ import child_process from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { evaluateRequest, configuredAllowedHosts } from "../http-guard.js";
 
 export interface StdioGatewayOptions {
   serviceId: string;
@@ -260,11 +261,28 @@ export class NativeStdioGateway {
   }
 
   private async handleHttpRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
-    // Standard CORS
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept, Mcp-Session-Id, Mcp-Protocol-Version, Authorization");
-    res.setHeader("Access-Control-Expose-Headers", "Mcp-Session-Id, Mcp-Protocol-Version, Content-Type");
+    // Request guard + CORS for trusted origins only (see ../http-guard.ts)
+    const guard = evaluateRequest({
+      method: req.method || "GET",
+      host: req.headers["host"] as string | undefined,
+      origin: req.headers["origin"] as string | undefined,
+      referer: req.headers["referer"] as string | undefined,
+      secFetchSite: req.headers["sec-fetch-site"] as string | undefined,
+      secFetchMode: req.headers["sec-fetch-mode"] as string | undefined,
+      allowedHosts: configuredAllowedHosts(),
+    });
+    res.setHeader("Vary", "Origin");
+    if (!guard.allow) {
+      res.writeHead(guard.status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: guard.message, code: guard.code }));
+      return;
+    }
+    if (guard.corsOrigin) {
+      res.setHeader("Access-Control-Allow-Origin", guard.corsOrigin);
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept, Mcp-Session-Id, Mcp-Protocol-Version, Authorization");
+      res.setHeader("Access-Control-Expose-Headers", "Mcp-Session-Id, Mcp-Protocol-Version, Content-Type");
+    }
 
     if (req.method === "OPTIONS") {
       res.writeHead(204);

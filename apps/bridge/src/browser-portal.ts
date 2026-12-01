@@ -408,7 +408,6 @@ export function handleNexusProxyRequest(
         const nextUrl = new URL(upstreamRes.headers.location, targetUrl).toString();
         res.writeHead(302, {
           Location: `/proxy?url=${encodeURIComponent(nextUrl)}`,
-          "Access-Control-Allow-Origin": "*",
         });
         res.end();
         return;

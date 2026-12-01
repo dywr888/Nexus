@@ -1,8 +1,8 @@
 # Nexus HTTP Routes and Access Control
 
-This lists every HTTP route the local services expose and what protects it. It reflects the code as of v1.4.7.
+This lists every HTTP route the local services expose and what protects it. It reflects the code as of v1.4.8.
 
-## Global rules (all three listeners)
+## Global rules (every listener)
 
 Every request first goes through the request guard (`apps/bridge/src/http-guard.ts`, mirrored in `apps/server/src/security/http-guard.ts`):
 
@@ -58,6 +58,14 @@ Only used when the bundled bridge is not running.
 | `/health`, `/api/health` | GET | public metadata (project count) |
 | `/mcp` | GET, POST | Bearer (always required) |
 
+## Managed stdio MCP gateways — `127.0.0.1:<configured port>` (`apps/bridge/src/generic-mcp/native-stdio-gateway.ts`)
+
+One listener per managed stdio MCP service, started on the port set in that service's config. It forwards MCP requests (`initialize`, `tools/list`, `tools/call`) to the child process.
+
+| Route | Methods | Protection |
+|---|---|---|
+| any path | GET, POST, DELETE | local / trusted origin (request guard since v1.4.8; wildcard CORS and no guard before) |
+
 ## Unity service listener (`apps/server/src/routes/unity-service-manager.ts`)
 
-Request guard as above; no wildcard CORS.
+Request guard as above on HTTP requests and on WebSocket upgrades (since v1.4.8); no wildcard CORS.

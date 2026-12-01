@@ -426,7 +426,20 @@ export class UnityBuilderServiceManager {
       const wss = new WebSocketServer({ noServer: true });
 
       httpServer.on("upgrade", (req, socket, head) => {
-        // Upgrade request validation
+        // Upgrade request validation: WebSocket upgrades bypass CORS, so apply the same guard.
+        const guard = evaluateRequest({
+          method: "GET",
+          host: req.headers["host"] as string | undefined,
+          origin: req.headers["origin"] as string | undefined,
+          referer: req.headers["referer"] as string | undefined,
+          secFetchSite: req.headers["sec-fetch-site"] as string | undefined,
+          allowedHosts: configuredAllowedHosts(),
+        });
+        if (!guard.allow) {
+          socket.write(`HTTP/1.1 ${guard.status} Forbidden\r\nConnection: close\r\n\r\n`);
+          socket.destroy();
+          return;
+        }
         wss.handleUpgrade(req, socket, head, (ws) => {
           wss.emit("connection", ws, req);
         });

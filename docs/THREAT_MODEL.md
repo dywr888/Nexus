@@ -120,7 +120,7 @@ The system consists of four primary components:
   - **No Wildcard CORS**: CORS headers are returned only to a trusted origin, echoing that origin.
   - **Host Header Validation**: A browser request whose `Host` is not a loopback name, an IP literal, the `PUBLIC_BASE_URL` host or a host in `NEXUS_ALLOWED_HOSTS` is rejected with HTTP 403 `HOST_NOT_ALLOWED` unless its origin is trusted, so a rebound attacker hostname cannot reach the API.
   - **Scope**: Non-browser local processes are not restricted by these rules; Nexus treats processes running as your user as trusted. See [HTTP_ROUTES.md](HTTP_ROUTES.md) for each route's protection.
-  - **History**: Before v1.4.7 the bridge on port 8787 sent `Access-Control-Allow-Origin: *` and only checked the origin of state-changing requests, so any web page could read its unauthenticated GET routes (project-builder state, managed MCP service lists and logs, remote MCP service lists). Fixed in v1.4.7.
+  - **History**: Before v1.4.7 the bridge on port 8787 sent `Access-Control-Allow-Origin: *` and only checked the origin of state-changing requests, so any web page could read its unauthenticated GET routes (project-builder state, managed MCP service lists and logs, remote MCP service lists). Fixed in v1.4.7. v1.4.7 missed two listeners: the per-service managed stdio MCP gateways (wildcard CORS, no origin check, could forward `tools/call` from any web page) and WebSocket upgrades on the Unity service listener. Both are covered from v1.4.8.
   - **Management Secret Required**: Management routes require the local secret (`lm_...`).
 
 ### Vector 7: Malicious Web Content & XSS in Desktop Activity/Audit
