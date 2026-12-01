@@ -366,12 +366,14 @@ export class NativeStdioGateway {
           res.writeHead(202, { "Content-Type": "application/json" });
           res.end(JSON.stringify({ jsonrpc: "2.0", result: {} }));
         } catch (err: any) {
+          const errorId = crypto.randomUUID();
+          console.error(`[NativeStdioGateway] Internal error (errorId: ${errorId}):`, err?.stack ?? err?.message ?? err);
           if (!res.headersSent) {
             res.writeHead(500, { "Content-Type": "application/json" });
             res.end(JSON.stringify({
               jsonrpc: "2.0",
               id: null,
-              error: { code: -32603, message: err.message || "Internal Gateway Error" }
+              error: { code: -32603, message: `Internal error (errorId: ${errorId})` }
             }));
           }
         }

@@ -309,7 +309,7 @@ export class RpcRouter {
       const errMsg =
         isKnownLocalBridgeError && typeof errObj["message"] === "string"
           ? errObj["message"]
-          : (err instanceof Error ? err.message : "Internal error");
+          : "Internal error";
 
       return {
         jsonrpc: "2.0",

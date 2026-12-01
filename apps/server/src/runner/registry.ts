@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import type { WebSocket } from "ws";
 import {
   RunnerCapabilities,
@@ -400,6 +401,7 @@ export class ActiveRunnerConnection implements RunnerConnection {
       const errObj = parsed.error as { code?: unknown; message?: unknown; data?: unknown };
       const code = typeof errObj.code === "number" ? errObj.code : -32603;
       const message = typeof errObj.message === "string" ? errObj.message : "Remote RPC error";
+      const errorId = code === -32603 ? crypto.randomUUID() : undefined;
       this.metrics.errors++;
 
       this.logger?.warn(
@@ -411,8 +413,9 @@ export class ActiveRunnerConnection implements RunnerConnection {
           duration_ms: duration,
           result_status: "error",
           error_code: code,
+          ...(errorId ? { error_id: errorId } : {}),
         },
-        `Remote RPC error for "${pending.method}": [${code}] ${message}`
+        `Remote RPC error for "${pending.method}": [${code}] ${message}${errorId ? ` (errorId: ${errorId})` : ""}`
       );
 
       const dataObj =
@@ -434,7 +437,8 @@ export class ActiveRunnerConnection implements RunnerConnection {
           )
         );
       } else {
-        pending.reject(new RemoteRpcError(code, message, errObj.data));
+        const safeMessage = code === -32603 ? `Internal error (errorId: ${errorId})` : message;
+        pending.reject(new RemoteRpcError(code, safeMessage, errObj.data));
       }
       return;
     }

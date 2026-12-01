@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import http from "node:http";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -218,6 +219,8 @@ export function createGatewayHttpServer(
           const parsedBody = rawBody.trim() ? JSON.parse(rawBody) : undefined;
           await handleGatewayMcpRequest(req, res, parsedBody, nexusClient);
         } catch (err: any) {
+          const errorId = crypto.randomUUID();
+          console.error(`[McpGatewayServer] Internal error (errorId: ${errorId}):`, err?.stack ?? err?.message ?? err);
           if (!res.headersSent) {
             res.writeHead(500, { "Content-Type": "application/json" });
             res.end(
@@ -225,7 +228,7 @@ export function createGatewayHttpServer(
                 jsonrpc: "2.0",
                 error: {
                   code: -32603,
-                  message: `Internal gateway error: ${err.message}`,
+                  message: `Internal error (errorId: ${errorId})`,
                 },
               })
             );

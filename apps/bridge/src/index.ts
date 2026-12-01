@@ -2828,12 +2828,13 @@ const server = http.createServer(async (req, res) => {
         success: true,
       });
     } catch (err: any) {
+      const errorId = crypto.randomUUID();
       if (!res.headersSent) {
         res.writeHead(500, { "Content-Type": "application/json" });
         res.end(
           JSON.stringify({
             jsonrpc: "2.0",
-            error: { code: -32603, message: `Internal server error: ${err.message}` },
+            error: { code: -32603, message: `Internal error (errorId: ${errorId})` },
             id: parsedBody?.id ?? null,
           })
         );
@@ -2843,7 +2844,7 @@ const server = http.createServer(async (req, res) => {
         ip: req.socket.remoteAddress,
         durationMs: Date.now() - startTime,
         success: false,
-        error: err.message,
+        error: `[errorId: ${errorId}] ${err?.message ?? String(err)}${err?.stack ? `\n${err.stack}` : ""}`,
       });
     }
     return;

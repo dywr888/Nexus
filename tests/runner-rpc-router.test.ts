@@ -199,7 +199,8 @@ describe("Runner RpcRouter & Handlers", () => {
     if ("error" in res!) {
       expect(res.error.code).toBe(JsonRpcStandardErrorCode.InternalError);
       expect(res.error.message).toBe("Internal error");
-      // Must NOT leak stack or file paths
+      // Must NOT leak original error message, stack or file paths
+      expect(JSON.stringify(res.error)).not.toContain("Sensitive internal error");
       expect(JSON.stringify(res.error)).not.toContain("/private/secret");
     } else {
       throw new Error("Expected error in response");
