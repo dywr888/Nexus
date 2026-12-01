@@ -221,22 +221,31 @@ describe("Phase 10 - MCP Protocol Compliance & Transport Hardening", () => {
 
   it("enforces the /mcp body size limit (MAX_MCP_BODY_BYTES)", async () => {
     const largePadding = "x".repeat(MAX_MCP_BODY_BYTES + 100);
-    const res = await fetch(`http://127.0.0.1:${serverPort}/mcp`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${mcpToken}`,
-      },
-      body: JSON.stringify({
-        jsonrpc: "2.0",
-        id: "oversized",
-        method: "tools/list",
-        params: { padding: largePadding },
-      }),
-    });
-
-    // Fastify returns 413 on payload too large
-    expect([413]).toContain(res.status);
-    await res.text();
+    // The server answers 413 from Content-Length before reading the body. On Windows it can
+    // close the socket while the client is still sending, so the client sees a reset instead
+    // of the 413. Either way the request is refused; anything else fails the test.
+    let status: number | undefined;
+    try {
+      const res = await fetch(`http://127.0.0.1:${serverPort}/mcp`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${mcpToken}`,
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: "oversized",
+          method: "tools/list",
+          params: { padding: largePadding },
+        }),
+      });
+      status = res.status;
+      await res.text();
+    } catch (err: any) {
+      const code = err?.cause?.code ?? err?.code;
+      expect(["ECONNRESET", "EPIPE", "UND_ERR_SOCKET"], `fetch failed with ${code}`).toContain(code);
+      return;
+    }
+    expect(status).toBe(413);
   });
 });
