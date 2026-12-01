@@ -1,9 +1,7 @@
-name: Release Windows
+name: Release Windows (legacy, manual only; tags use release.yml)
 
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write

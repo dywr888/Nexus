@@ -1,0 +1,238 @@
+name: Release
+
+# Push a tag like v1.4.5 to build Windows, macOS (Apple Silicon + Intel) and Linux,
+# sign the updater payloads, publish a GitHub Release, and update the in-app
+# update feed (latest.json) on Cloudflare R2.
+#
+# Required repository secrets:
+#   TAURI_SIGNING_PRIVATE_KEY, TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY
+# Optional repository variables:
+#   R2_BUCKET (default nexus-releases)
+#   UPDATE_PUBLIC_BASE_URLS  space-separated public bases; the first one is used in
+#                            latest.json URLs (default: the r2.dev URL baked into old clients)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build, e.g. v1.4.5"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  UPDATER_CONFIG: '{"bundle":{"createUpdaterArtifacts":true}}'
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          clean: true
+      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.14.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.21.0
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --frozen-lockfile
+      - name: Download and verify pinned Windows tunnel runtime
+        shell: pwsh
+        run: ./scripts/prepare-windows-tunnel-runtime.ps1
+      - run: pnpm run bundle:runtime
+      - run: pnpm vitest run tests/production-runtime-resolution.test.ts
+      - run: pnpm run typecheck
+      - run: pnpm run build
+      - name: Build signed installer
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm --filter=@localbridge/desktop exec tauri build --bundles nsis --config '${{ env.UPDATER_CONFIG }}'
+      - name: Collect
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe* out/
+          Get-ChildItem out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-windows
+          path: out/*
+          if-no-files-found: error
+
+  macos:
+    name: macOS ${{ matrix.arch }}
+    runs-on: macos-15
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: aarch64
+            target: aarch64-apple-darwin
+          - arch: x64
+            target: x86_64-apple-darwin
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.14.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --filter=./packages/* run build
+      - run: brew install cloudflared || true
+      - name: Build signed app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm --filter=@localbridge/desktop exec tauri build --target ${{ matrix.target }} --bundles app,dmg --config '${{ env.UPDATER_CONFIG }}'
+      - name: Collect
+        run: |
+          set -euo pipefail
+          V="${RELEASE_TAG#v}"
+          B="apps/desktop/src-tauri/target/${{ matrix.target }}/release/bundle"
+          mkdir -p out
+          cp "$B"/dmg/*.dmg out/
+          # Nexus.app.tar.gz has the same name on both arches; give it an arch suffix
+          cp "$B/macos/Nexus.app.tar.gz"     "out/Nexus_${V}_${{ matrix.arch }}.app.tar.gz"
+          cp "$B/macos/Nexus.app.tar.gz.sig" "out/Nexus_${V}_${{ matrix.arch }}.app.tar.gz.sig"
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-macos-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error
+
+  linux:
+    name: Linux x64
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev patchelf zsync libfuse2 squashfs-tools desktop-file-utils build-essential \
+            curl wget file libxdo-dev libssl-dev
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.14.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --filter=./packages/* run build
+      - name: Install cloudflared
+        run: |
+          sudo curl -fsSL -o /usr/local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 || true
+          sudo chmod +x /usr/local/bin/cloudflared || true
+      - name: Build signed packages
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          NO_STRIP: "true"
+        run: pnpm --filter=@localbridge/desktop exec tauri build --bundles deb,appimage --config '${{ env.UPDATER_CONFIG }}'
+      - name: Collect
+        run: |
+          set -euo pipefail
+          B=apps/desktop/src-tauri/target/release/bundle
+          mkdir -p out
+          cp "$B"/deb/*.deb out/
+          cp "$B"/appimage/*.AppImage "$B"/appimage/*.AppImage.sig out/
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-linux
+          path: out/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish (GitHub Release + R2 update feed)
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    env:
+      R2_BUCKET: ${{ vars.R2_BUCKET || 'nexus-releases' }}
+      PUBLIC_BASES: ${{ vars.UPDATE_PUBLIC_BASE_URLS || 'https://pub-207ec818f386485fba5801236723f946.r2.dev' }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+      - name: Checksums and manifest
+        run: |
+          set -euo pipefail
+          V="${RELEASE_TAG#v}"
+          CONF_V=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
+          [ "$V" = "$CONF_V" ] || { echo "Tag $RELEASE_TAG does not match tauri.conf.json $CONF_V"; exit 1; }
+          FIRST_BASE="${PUBLIC_BASES%% *}"
+          NEXUS_RELEASE_VERSION="$V" \
+          NEXUS_UPDATE_BASE_URL="$FIRST_BASE/releases/$RELEASE_TAG" \
+          NEXUS_RELEASE_NOTES="https://github.com/${GITHUB_REPOSITORY}/releases/tag/$RELEASE_TAG" \
+            node scripts/build-updater-manifest.mjs dist latest.json
+          (cd dist && sha256sum $(ls | grep -v '\.sig$') > ../SHA256SUMS.txt)
+          cat latest.json SHA256SUMS.txt
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Nexus ${{ env.RELEASE_TAG }}
+          files: |
+            dist/*
+            SHA256SUMS.txt
+            latest.json
+          fail_on_unmatched_files: true
+      - name: Upload to R2 (payloads first, latest.json last)
+        run: |
+          set -euo pipefail
+          aws s3 cp dist/ "s3://$R2_BUCKET/releases/$RELEASE_TAG/" --recursive --endpoint-url "$R2_ENDPOINT"
+          aws s3 cp SHA256SUMS.txt "s3://$R2_BUCKET/releases/$RELEASE_TAG/SHA256SUMS.txt" --endpoint-url "$R2_ENDPOINT"
+          # keep a versioned copy, then flip the live feed
+          aws s3 cp latest.json "s3://$R2_BUCKET/releases/$RELEASE_TAG/latest.json" --endpoint-url "$R2_ENDPOINT" --content-type application/json
+          aws s3 cp latest.json "s3://$R2_BUCKET/latest.json" --endpoint-url "$R2_ENDPOINT" \
+            --content-type application/json --cache-control "no-cache, max-age=0"
+      - name: Verify public feed
+        run: |
+          set -euo pipefail
+          for base in $PUBLIC_BASES; do
+            got=$(curl -fsSL "$base/latest.json?t=$(date +%s)" | node -p "JSON.parse(require('fs').readFileSync(0)).version")
+            echo "$base -> $got"
+            [ "$got" = "${RELEASE_TAG#v}" ]
+          done
