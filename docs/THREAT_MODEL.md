@@ -128,6 +128,7 @@ The system consists of four primary components:
 - **Who can still call them**: (1) scripts on any page of a trusted AI site, if that site were compromised (e.g. XSS), from the user's browser while Nexus runs; (2) any program running locally as the user.
 - **Notable**: `POST /api/mcp/security-policy/unrestricted` takes no token and turns on Unrestricted Execution Mode for external MCP tools (their calls run without approval). `POST /api/mcp/security-policy/trust` marks an external MCP server as trusted. Both are reachable by the two callers above.
 - **Why not fixed yet**: the desktop app and WebAgent call these routes without a token; requiring one needs coordinated changes in both. Planned as separate work.
+- **What users can do now**: open AI sites only while using them with Nexus and close unneeded tabs while Nexus runs; in the desktop app, check that MCP Servers → Global MCP Safety shows PROTECTED and review which external MCP servers are trusted. Local processes running as the user are out of scope by design.
 - **Not affected**: management routes that require the per-install management token.
 
 ### Vector 7: Malicious Web Content & XSS in Desktop Activity/Audit
