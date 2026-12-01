@@ -28,7 +28,7 @@ triggers:
   - thesis format
   - paper format
 tools:
-  - localbridge_run_script
+  - localbridge_command_run
   - localbridge_file_read
   - localbridge_file_stat
 workflow:
