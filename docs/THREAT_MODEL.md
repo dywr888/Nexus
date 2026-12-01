@@ -1,20 +1,17 @@
-# LocalBridge Threat Model (STRIDE & Defense-in-Depth Analysis)
+# Nexus Threat Model (STRIDE & Defense-in-Depth Analysis)
 
-**Document Version**: 1.0.0  
-**Target Release**: LocalBridge v1.0.0  
-**Security Baseline**: Phase 12 Security Hardening  
-**Date**: September 19, 2026  
+**Applies to**: Nexus — current releases.
 
 ---
 
 ## 1. Scope, System Architecture & Trust Boundaries
 
-LocalBridge connects autonomous AI developer agents (such as DeepSeek, ChatGPT, Codex, Cursor) to local software repositories on a user's computer via the Model Context Protocol (MCP 2026-07-28).
+Nexus connects autonomous AI developer agents (such as DeepSeek, ChatGPT, Codex, Cursor) to local software repositories on a user's computer via the Model Context Protocol (MCP 2026-07-28).
 
 The system consists of four primary components:
 1. **AI Client**: External or local process connecting via `POST /mcp` using a Bearer token (`lb_...`).
-2. **LocalBridge Server**: Fastify-based HTTP server managing tokens, projects, audit records, and loopback routes.
-3. **LocalBridge Runner**: Daemon executing verified filesystem, Git, and structured command operations inside authorized project sandboxes.
+2. **Nexus Server**: Fastify-based HTTP server managing tokens, projects, audit records, and loopback routes.
+3. **Nexus Runner**: Daemon executing verified filesystem, Git, and structured command operations inside authorized project sandboxes.
 4. **Desktop Control Center**: Tauri 2 + React 19 UI providing user-in-the-loop oversight, token generation, and approval management.
 
 ```text
@@ -28,7 +25,7 @@ The system consists of four primary components:
                                       │
                                       ▼
              ┌─────────────────────────────────────────────────┐
-             │            LocalBridge Server (Node.js)         │
+             │            Nexus Server (Node.js)               │
              │  - SQLite (WAL Mode, Pre-migration Backups)     │
              │  - Loopback Enforcer (127.0.0.1, ::1 only)      │
              │  - DNS Rebinding / Browser Pivot Defense        │
@@ -39,7 +36,7 @@ The system consists of four primary components:
   TRUST BOUNDARY 2 │                  TRUST BOUNDARY 3   │
                    ▼                                     ▼
 ┌──────────────────────────────────────┐     ┌───────────────────────────────┐
-│     LocalBridge Runner Daemon        │     │  Desktop Control Center (GUI) │
+│     Nexus Runner Daemon              │     │  Desktop Control Center (GUI) │
 │ - Canonical Path Sandboxing          │     │ - Tauri 2 Webview (No shell)  │
 │ - Zero Raw Shell / Structured Specs  │     │ - Human Approval Center       │
 │ - Git Command Hijack Defense         │     │ - Emergency Kill Switch       │
@@ -161,7 +158,7 @@ The system consists of four primary components:
 - **Impact**: Privilege escalation to the desktop user.
 - **Mitigation & Countermeasures**:
   - **Zero Shell Plugin**: `tauri-plugin-shell` is completely omitted from desktop capabilities.
-  - **Zero FS Plugin**: `tauri-plugin-fs` is disabled for webview; file operations must route through verified LocalBridge server APIs.
+  - **Zero FS Plugin**: `tauri-plugin-fs` is disabled for webview; file operations must route through verified Nexus server APIs.
   - **Scoped Dialog Plugin**: `@tauri-apps/plugin-dialog` is restricted strictly to folder selection (`open` directory picker).
 
 ### Vector 13: Runner-Server MitM & Desynchronization
@@ -184,6 +181,6 @@ The system consists of four primary components:
 
 ## 3. Residual Risk & User Responsibilities
 
-1. **User Approvals**: LocalBridge cannot protect against users blindly approving high-risk actions in the Approval Center without reading the prompt details.
+1. **User Approvals**: Nexus cannot protect against users blindly approving high-risk actions in the Approval Center without reading the prompt details.
 2. **Authorized Project Contents**: Granting access to a folder containing pre-existing malicious code allows that code to be executed when the user runs project scripts.
-3. **Local Machine Security**: If the host machine is already compromised with rootkit or malware, LocalBridge's local security boundaries can be bypassed by processes with equivalent or higher privileges.
+3. **Local Machine Security**: If the host machine is already compromised with rootkit or malware, Nexus's local security boundaries can be bypassed by processes with equivalent or higher privileges.
