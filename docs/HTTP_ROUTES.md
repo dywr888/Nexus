@@ -11,6 +11,17 @@ Every request first goes through the request guard (`apps/bridge/src/http-guard.
 - **Host header (DNS rebinding)**: accepted hosts are loopback names, IP literals, the host of `PUBLIC_BASE_URL`, and hosts listed in `NEXUS_ALLOWED_HOSTS` (comma-separated). A browser request with any other `Host` and an untrusted origin gets `403 HOST_NOT_ALLOWED`. Set `NEXUS_ALLOWED_HOSTS` if you expose Nexus through a tunnel hostname that browsers open directly.
 - **Non-browser clients** (CLI tools, MCP agents, tunnel connectors) send neither `Origin` nor `Sec-Fetch-*` and are not affected by the two browser rules. Any local process can therefore reach the routes marked "local / trusted origin" below. Nexus treats local processes running as your user as trusted; it does not defend against malware already on the machine.
 
+Rejections are HTTP 403 with these `code` values:
+
+| Listener | Untrusted browser origin | Unknown `Host` | Remote host / tunnel, origin not allowed |
+|---|---|---|---|
+| Bridge, managed stdio MCP gateways, fallback gateway, Unity listener | `ORIGIN_NOT_TRUSTED` | `HOST_NOT_ALLOWED` | `ORIGIN_NOT_ALLOWED` (bridge only) |
+| Core Server | `BROWSER_CROSS_ORIGIN_FORBIDDEN` | `HOST_NOT_ALLOWED` | `ORIGIN_NOT_ALLOWED` |
+
+Requests through a remote host or tunnel (forwarding headers or a non-loopback `Host`) are further limited to ChatGPT, OpenAI, Google AI Studio and DeepSeek origins (hostname equal to or a subdomain of the allowed domain).
+
+See [THREAT_MODEL.md](THREAT_MODEL.md) for the residual risk of token-free routes.
+
 Legend:
 
 - **lm_ token**: loopback connection, no proxy headers, loopback `Host`, plus the management token.

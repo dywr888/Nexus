@@ -124,6 +124,7 @@ This exercises local scripting, filesystem operations, command execution, SHA-25
 
 - **Unauthorized / `403` / scope errors (`lb_...` token)**: Confirm the bearer token is active in the Desktop Control Center and that its authorized workspace and capability scopes include the target folder or action.
 - **Port `8787` or `18080` already in use**: `8787` is the external MCP Gateway / WebAgent port and `18080` is the internal Core Server port. Stop any lingering instance or override `NEXUS_BRIDGE_PORT` / `CORE_URL` before launching.
+- **WebAgent settings show `18080` as the default**: the label in WebAgent 2.0.2 and earlier is wrong. The default Nexus address is `http://127.0.0.1:8787`; keep it. (`18080` is the internal Core Server.)
 - **Client cannot reach `http://127.0.0.1:8787/mcp`**: Verify the Nexus desktop app or local runner is running, and ensure local firewall rules or proxy settings are not blocking `127.0.0.1` loopback traffic.
 - **macOS says Nexus can't be opened on first launch**: The macOS builds are not notarized yet. Right-click (or Control-click) **Nexus** in Applications and choose **Open**, then confirm. You only need to do this once.
 - **Blank window on Linux (AppImage)**: Fixed for the reported Wayland setup ([#7](https://github.com/ysunyang4/Nexus/issues/7)). If you still see it, open an issue with your distro, desktop session and startup log.

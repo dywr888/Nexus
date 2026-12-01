@@ -123,6 +123,13 @@ The system consists of four primary components:
   - **History**: Before v1.4.7 the bridge on port 8787 sent `Access-Control-Allow-Origin: *` and only checked the origin of state-changing requests, so any web page could read its unauthenticated GET routes (project-builder state, managed MCP service lists and logs, remote MCP service lists). Fixed in v1.4.7. v1.4.7 missed two listeners: the per-service managed stdio MCP gateways (wildcard CORS, no origin check, could forward `tools/call` from any web page) and WebSocket upgrades on the Unity service listener. Both are covered from v1.4.8.
   - **Management Secret Required**: Management routes require the local secret (`lm_...`).
 
+### Known Residual Risk: Token-Free Bridge Routes
+- **What**: Many bridge routes on `8787` take no token (Project Builder, managed MCP services and logs, remote MCP list, `/api/mcp/execute`, `/api/mcp/execute-script`, and the external-MCP security policy routes). They are protected only by the request guard (trusted browser origin, allowed `Host`).
+- **Who can still call them**: (1) scripts on any page of a trusted AI site, if that site were compromised (e.g. XSS), from the user's browser while Nexus runs; (2) any program running locally as the user.
+- **Notable**: `POST /api/mcp/security-policy/unrestricted` takes no token and turns on Unrestricted Execution Mode for external MCP tools (their calls run without approval). `POST /api/mcp/security-policy/trust` marks an external MCP server as trusted. Both are reachable by the two callers above.
+- **Why not fixed yet**: the desktop app and WebAgent call these routes without a token; requiring one needs coordinated changes in both. Planned as separate work.
+- **Not affected**: management routes that require the per-install management token.
+
 ### Vector 7: Malicious Web Content & XSS in Desktop Activity/Audit
 - **Threat**: Project filenames, file contents, or error messages containing HTML/JavaScript tags (`<script>alert(1)</script>`) executed within the Desktop UI webview.
 - **Impact**: Local webview compromise, session hijacking, or unauthorized approval clicks.
