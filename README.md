@@ -49,10 +49,10 @@ Nexus brings together four complementary layers:
 
 | AI / Client | Integration Method | Notes |
 | :--- | :--- | :--- |
-| **ChatGPT** | WebAgent / MCP Connector | Streamable HTTP & OAuth 2.0 |
+| **ChatGPT** | MCP Tunnel (built into Nexus) | OpenAI tunnel, outbound only; see [ChatGPT setup](#chatgpt-mcp-tunnel) |
 | **Google AI Studio** | WebAgent | Direct local workspace & script execution |
-| **Gemini** | WebAgent | Supported browser workflows |
-| **DeepSeek / Kimi / Qwen** | WebAgent | Browser-to-local execution |
+| **Gemini** | WebAgent | Supported browser workflows; turn Thinking mode off (not supported yet) |
+| **DeepSeek / Kimi / Qwen / Z.ai / Duck.ai** | WebAgent | Browser-to-local execution |
 | **OpenCode** | Streamable HTTP MCP | Cloud models and local Ollama / LM Studio models |
 | **Claude Code** | Streamable HTTP MCP | One-line `claude mcp add` setup |
 | **Cursor / Windsurf / Antigravity / Codex CLI** | Streamable HTTP MCP | Standard `mcpServers` JSON or CLI setup |
@@ -64,7 +64,7 @@ Integration notes are based on each client's documented MCP support; not every c
 
 ## 3. Quick Start
 
-**First, pick your way in** — the options below are three doors into the same local runtime: **Option A** installs the desktop app (Nexus Control Center), **Option B** connects your AI client (web AI via WebAgent, or MCP clients such as OpenCode and Claude Code), and **Option C** builds from source. Choose the one that matches how you work, then follow its steps.
+**First, pick your way in** — the options below are three doors into the same local runtime: **Option A** installs the desktop app (Nexus Control Center), **Option B** connects your AI client (ChatGPT via the built-in MCP tunnel, other web AIs via WebAgent, or MCP clients such as OpenCode and Claude Code), and **Option C** builds from source. Choose the one that matches how you work, then follow its steps.
 
 ### Option A: Desktop Installer
 1. Download the latest installer from **[GitHub Releases](https://github.com/ysunyang4/Nexus/releases/latest)** (`.exe` for Windows, `.dmg` for macOS, `.deb` / `.AppImage` for Linux).
@@ -106,11 +106,23 @@ claude mcp list
 
 **WebAgent 2.0 (Browser AI)**:
 
-**WebAgent** is the companion browser extension that connects web AI chats to Nexus. Install it in Chrome / Edge, open a supported web AI — ChatGPT, AI Studio, DeepSeek, Kimi, Qwen, and more — and the extension links that chat to your local Nexus runtime at `http://127.0.0.1:8787`, so the AI can work in the workspace you authorized. Nexus runs on your machine and does not upload your files itself; WebAgent is only the bridge between the chat and the runtime. The AI service you chat with still receives whatever content the model reads or returns. The full, up-to-date list of supported sites lives in the [WebAgent repository](https://github.com/ysunyang4/webagent).
+**WebAgent** is the companion browser extension that connects web AI chats to Nexus. Install it in Chrome / Edge, open a supported web AI — DeepSeek, Gemini, AI Studio, Kimi, Qwen, Z.ai or Duck.ai — and the extension links that chat to your local Nexus runtime at `http://127.0.0.1:8787`, so the AI can work in the workspace you authorized. Nexus runs on your machine and does not upload your files itself; WebAgent is only the bridge between the chat and the runtime. The AI service you chat with still receives whatever content the model reads or returns. The full, up-to-date list of supported sites lives in the [WebAgent repository](https://github.com/ysunyang4/webagent). ChatGPT does not use WebAgent; see below.
 
 1. Install **[WebAgent](https://github.com/ysunyang4/webagent/releases/latest)** in Chrome / Edge.
 2. Confirm the endpoint in WebAgent settings is `http://127.0.0.1:8787`, then open your web AI tab.
 3. **Verify the connection**: ask the web AI to list the files in your authorized workspace folder. If it answers with the real listing, you are connected.
+
+<a id="chatgpt-mcp-tunnel"></a>
+**ChatGPT (MCP Tunnel)**:
+
+ChatGPT connects to Nexus directly, without WebAgent. The desktop app ships OpenAI's tunnel client, which makes only outbound connections to OpenAI's tunnel service; you do not expose a port to the internet and do not need ngrok or cloudflared. Full guide with screenshots: [Tutorial 05, section 6](https://blog.ycu.de5.net/2026/11/30/nexus-tutorial-05-pro-clients/).
+
+1. At OpenAI, create an API key at [platform.openai.com/api-keys](https://platform.openai.com/api-keys) and a tunnel at [platform.openai.com/settings/organization/tunnels](https://platform.openai.com/settings/organization/tunnels) (you get a Tunnel ID starting with `tunnel_`).
+2. In Nexus, open **Settings → AI Connections → ChatGPT & Tunnel**, pick token scopes (start with **Read-Only**), and click **Auto-Generate Token & Save to DPAPI**.
+3. Click **Configure Tunnel**, enter the Tunnel ID and the API key as **Runtime API Key**, click **Save & Connect**, then **Test Readiness** until it shows **ChatGPT Ready**. If you need a proxy, pick **System Proxy** or **Custom Proxy** under Outbound Network.
+4. In ChatGPT, open **Plugins → Add → Add custom MCP server**, name it `Nexus`, choose **Tunnel** and your tunnel, set **Authentication** to **No authentication**, accept the warning and click **Create as a plugin**.
+
+Security: ChatGPT can reach Nexus only through the tunnel in your own OpenAI organization. Nexus adds `Authorization: Bearer lb_…` to every request the tunnel client forwards to the local MCP endpoint, then validates that token and enforces its scopes; an invalid token gets `401`. ChatGPT can do no more than the token allows, except while a **Full Control** session is active, which temporarily grants full permissions. Anyone who can use your ChatGPT account can call these tools within the token's scopes. The Runtime API Key and the token are stored with Windows DPAPI and passed only to the tunnel client. **Stop Tunnel** stops it on its own; closing the Nexus main window shuts down Nexus and the tunnel. Tested on Windows 11 with Nexus 1.4.8 on December 1, 2026.
 
 ### Try Your First Nexus Task
 
@@ -127,6 +139,7 @@ This exercises local scripting, filesystem operations, command execution, SHA-25
 - **Unauthorized / `403` / scope errors (`lb_...` token)**: Confirm the bearer token is active in the Desktop Control Center and that its authorized workspace and capability scopes include the target folder or action.
 - **Port `8787` or `18080` already in use**: `8787` is the external MCP Gateway / WebAgent port and `18080` is the internal Core Server port. Stop any lingering instance or override `NEXUS_BRIDGE_PORT` / `CORE_URL` before launching.
 - **WebAgent settings show `18080` as the default**: the label in WebAgent 2.0.2 and earlier is wrong. The default Nexus address is `http://127.0.0.1:8787`; keep it. (`18080` is the internal Core Server.)
+- **The ChatGPT tunnel page shows a Local Endpoint on `18080`**: that is the address the tunnel client uses inside your machine. All other clients keep using `http://127.0.0.1:8787/mcp`.
 - **Client cannot reach `http://127.0.0.1:8787/mcp`**: Verify the Nexus desktop app or local runner is running, and ensure local firewall rules or proxy settings are not blocking `127.0.0.1` loopback traffic.
 - **macOS says Nexus can't be opened on first launch**: The macOS builds are not notarized yet. Right-click (or Control-click) **Nexus** in Applications and choose **Open**, then confirm. You only need to do this once.
 - **Blank window on Linux (AppImage)**: Fixed for the reported Wayland setup ([#7](https://github.com/ysunyang4/Nexus/issues/7)). If you still see it, open an issue with your distro, desktop session and startup log.
@@ -149,7 +162,7 @@ pnpm --filter @localbridge/desktop dev
 
 https://github.com/user-attachments/assets/cc99a4f3-3c26-4562-b285-9a2b3e52339e
 
-- **ChatGPT Web → Live Local VS Code Workspace**:
+- **ChatGPT Web → Live Local VS Code Workspace** *(recorded with the WebAgent extension, before ChatGPT moved to the MCP tunnel)*:
 
 https://github.com/user-attachments/assets/98ad56b1-cb68-4e2f-99e4-72da59f9c7ba
 
@@ -181,7 +194,7 @@ https://github.com/user-attachments/assets/03b8ed20-e98a-4847-a789-442e8bcc199a
     <tr>
       <td width="50%">
         <img src="docs/assets/showcase/ai-connections-webagent.png" alt="WebAgent Browser Extension Bridge" />
-        <p align="center"><b>WebAgent Browser Bridge</b><br>Connect ChatGPT, AI Studio, and DeepSeek web tabs to your local workstation.</p>
+        <p align="center"><b>WebAgent Browser Bridge</b><br>Connect Gemini, AI Studio, and DeepSeek web tabs to your local workstation.</p>
       </td>
       <td width="50%">
         <img src="docs/assets/showcase/mcp-plugin-center.png" alt="MCP Plugin Center & Ecosystem" />
