@@ -540,6 +540,7 @@ export class LocalBridgeRunner {
       this.filesystemService,
       this.computerUseService
     );
+    this.actionLedger.setWorkspaceResolver(this.workspaceResolver);
     this.agentTaskManager.setActionLedger(this.actionLedger);
     this.agentPlanService.attachEventBus(this.eventBus);
     this.discoveryService = new DiscoveryService(
@@ -647,7 +648,6 @@ export class LocalBridgeRunner {
         delete cleanParams.taskId;
         delete cleanParams.executionId;
         delete cleanParams.idempotencyKey;
-        delete cleanParams.sessionId;
         delete cleanParams._executionContext;
         delete cleanParams._toolName;
       }

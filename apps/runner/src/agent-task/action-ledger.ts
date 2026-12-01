@@ -13,6 +13,7 @@ import type { InternalAgentTaskRecord } from "./agent-task-manager.js";
 import { resolveProjectPath } from "@localbridge/security";
 import type { FilesystemService } from "../filesystem/service.js";
 import type { WindowsComputerUseService } from "../computer-use/computer-use-service.js";
+import type { WorkspaceResolver } from "../worktree/resolver.js";
 import { ActionLedgerWal, type WalEventType } from "./action-ledger-wal.js";
 
 export function toDurableAction(entry: DurableActionLedgerEntry): DurableAction {
@@ -72,6 +73,7 @@ export class ActionLedger {
   private readonly wal?: ActionLedgerWal;
   private readonly debounceTimers = new Map<string, NodeJS.Timeout>();
   private snapshotEveryEvents: number;
+  private workspaceResolver?: WorkspaceResolver;
 
   constructor(
     private readonly runnerStateDir?: string,
@@ -95,6 +97,10 @@ export class ActionLedger {
       this.wal = new ActionLedgerWal(this.ledgerDir);
       this.loadAllLedgers();
     }
+  }
+
+  public setWorkspaceResolver(resolver: WorkspaceResolver): void {
+    this.workspaceResolver = resolver;
   }
 
   public setSnapshotEveryEvents(count: number): void {
@@ -848,7 +854,7 @@ export class ActionLedger {
   public async computePreStateHash(method: string, params: Record<string, any>): Promise<string> {
     try {
       if (params.projectId && params.path) {
-        const fullPath = this.resolveFullPath(params.projectId, params.path);
+        const fullPath = this.resolveFullPath(params.projectId, params.path, params.sessionId);
         if (fullPath && fs.existsSync(fullPath)) {
           const content = fs.readFileSync(fullPath);
           return "sha256:" + crypto.createHash("sha256").update(content).digest("hex");
@@ -877,7 +883,7 @@ export class ActionLedger {
   ): Promise<string> {
     try {
       if (params.projectId && params.path) {
-        const fullPath = this.resolveFullPath(params.projectId, params.path);
+        const fullPath = this.resolveFullPath(params.projectId, params.path, params.sessionId);
         if (fullPath && fs.existsSync(fullPath)) {
           const content = fs.readFileSync(fullPath);
           return "sha256:" + crypto.createHash("sha256").update(content).digest("hex");
@@ -912,7 +918,7 @@ export class ActionLedger {
     postStateHash?: string
   ): Promise<{ verified: boolean; details?: any }> {
     if (method === "file.create" || method === "file.write") {
-      const fullPath = this.resolveFullPath(params.projectId, params.path);
+      const fullPath = this.resolveFullPath(params.projectId, params.path, params.sessionId);
       if (!fullPath || !fs.existsSync(fullPath)) {
         return { verified: false, details: { error: `File not found on disk: ${params.path}` } };
       }
@@ -935,7 +941,7 @@ export class ActionLedger {
     }
 
     if (method === "file.delete") {
-      const fullPath = this.resolveFullPath(params.projectId, params.path);
+      const fullPath = this.resolveFullPath(params.projectId, params.path, params.sessionId);
       if (fullPath && fs.existsSync(fullPath)) {
         return { verified: false, details: { error: "File still exists on disk" } };
       }
@@ -1025,23 +1031,31 @@ export class ActionLedger {
     return sideEffects;
   }
 
-  private resolveFullPath(projectId?: string, relativePath?: string): string | null {
+  private resolveFullPath(projectId?: string, relativePath?: string, sessionId?: string): string | null {
     if (!projectId || !relativePath) return null;
-    if (this.projectRegistry) {
+    let root: string | undefined;
+    if (sessionId && this.workspaceResolver) {
+      try {
+        root = this.workspaceResolver.resolve(projectId, sessionId).workspaceRoot;
+      } catch {
+        // fall back to projectRegistry
+      }
+    }
+    if (!root && this.projectRegistry) {
       const proj = this.projectRegistry.get(projectId);
       if (proj) {
-        const root = proj.canonicalRoot || (proj as any).root;
-        if (root) {
-          try {
-            const resolved = resolveProjectPath(root, relativePath, {
-              mustExist: false,
-              allowSensitive: true,
-            });
-            return resolved.absolutePath;
-          } catch {
-            return path.resolve(root, relativePath.replace(/^[/\\]+/, ""));
-          }
-        }
+        root = proj.canonicalRoot || (proj as any).root;
+      }
+    }
+    if (root) {
+      try {
+        const resolved = resolveProjectPath(root, relativePath, {
+          mustExist: false,
+          allowSensitive: true,
+        });
+        return resolved.absolutePath;
+      } catch {
+        return path.resolve(root, relativePath.replace(/^[/\\]+/, ""));
       }
     }
     return null;
