@@ -86,8 +86,9 @@ enabled: true
   });
 
   it("loads multiple markdown files from raw docs and repo directories as individual skills", () => {
-    const awesomeDir = "D:\\Geek_AI\\skills\\awesome-agent-skills-main";
-    if (fs.existsSync(awesomeDir)) {
+    // Optional local fixture: a checkout of awesome-agent-skills. Set NEXUS_TEST_AWESOME_SKILLS_DIR to run it.
+    const awesomeDir = process.env.NEXUS_TEST_AWESOME_SKILLS_DIR || "";
+    if (awesomeDir && fs.existsSync(awesomeDir)) {
       const loader = new SkillLoader(validator);
       const skillsFromRepo = loader.loadFromDirectory(awesomeDir, "external", undefined, "custom-1", "awesome-agent-skills-main");
       console.log("skillsFromRepo length:", skillsFromRepo.length);

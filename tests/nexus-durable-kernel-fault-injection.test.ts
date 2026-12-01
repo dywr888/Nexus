@@ -11,6 +11,7 @@ import { RunnerDaemonConfigSchema } from "../apps/runner/src/config/schema.js";
 import { AppConfigSchema, createLogger } from "@localbridge/shared";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { McpRateLimiter } from "../apps/server/src/mcp/rate-limiter.js";
+import { IS_WINDOWS, needs } from "./helpers/env.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -542,7 +543,7 @@ describe("Nexus Durable Kernel Fault Injection & Comprehensive E2E Suite", () =>
   // -----------------------------------------------------------------------------------------
   // Test E: Computer Use Verification Failure (Tool Success != World State Success)
   // -----------------------------------------------------------------------------------------
-  it("Test E: Computer Use Verification Failure: Tool success with unchanged screen", async () => {
+  it.skipIf(!IS_WINDOWS)("Test E: Computer Use Verification Failure: Tool success with unchanged screen" + needs("Windows desktop, PowerShell"), async () => {
     const taskRes = parseToolResult(
       await client.callTool({
         name: "localbridge_agent_task_create",

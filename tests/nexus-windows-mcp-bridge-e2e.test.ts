@@ -8,12 +8,13 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../apps/server/src/app.js";
 import { LocalBridgeRunner } from "../apps/runner/src/runner.js";
 import { AppConfigSchema, createLogger } from "@localbridge/shared";
+import { IS_WINDOWS, needs } from "./helpers/env.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const migrationsDir = path.resolve(__dirname, "../apps/server/src/db/migrations");
 
-describe("Nexus Windows MCP Execution Bridge E2E Suite (8 Scenarios)", () => {
+describe.skipIf(!IS_WINDOWS)("Nexus Windows MCP Execution Bridge E2E Suite (8 Scenarios)" + needs("Windows desktop, PowerShell"), () => {
   let app: FastifyInstance;
   let tmpDir: string;
   let dbFilePath: string;

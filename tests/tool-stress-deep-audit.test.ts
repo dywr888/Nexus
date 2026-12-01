@@ -20,6 +20,7 @@ import { WorkflowOrchestrator } from "../apps/server/src/workflow/workflow-orche
 import { searchProjectFiles } from "../apps/runner/src/filesystem/fs-search.js";
 import { grepProjectFiles } from "../apps/runner/src/filesystem/fs-grep.js";
 import { readFileStreamChunk } from "../apps/runner/src/filesystem/fs-stream.js";
+import { IS_WINDOWS, needs } from "./helpers/env.js";
 
 describe("Nexus / LocalBridge 156 Tool Deep Stress & Capability Audit Suite", () => {
   let tempBaseDir: string;
@@ -340,7 +341,7 @@ describe("Nexus / LocalBridge 156 Tool Deep Stress & Capability Audit Suite", ()
   // ========================================================
   // 5. Windows Computer Use Comprehensive Pipeline (Requirement 12)
   // ========================================================
-  describe("Windows Computer Use Real OS Automation", () => {
+  describe.skipIf(!IS_WINDOWS)("Windows Computer Use Real OS Automation" + needs("Windows desktop, PowerShell"), () => {
     it("safely handles multi-line Unicode and Chinese clipboard roundtrip", async () => {
       const specialClip = `Nexus-测试剪贴板-🚀\nLine 2 with "quotes" and symbols: @#$%^&*()\nTimestamp: ${Date.now()}`;
       const writeRes = await computerUseService.clipboardWrite({ text: specialClip });

@@ -3,8 +3,9 @@ import { BrowserAutomationService } from "../apps/runner/src/browser/browser-ser
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { HAS_CHROMIUM, needs } from "./helpers/env.js";
 
-describe("Browser Automation Navigation and Targeting Guardrails", () => {
+describe.skipIf(!HAS_CHROMIUM)("Browser Automation Navigation and Targeting Guardrails" + needs("Edge or Chrome"), () => {
   let tmpDir: string;
   let browserService: BrowserAutomationService;
 

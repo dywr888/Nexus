@@ -9,6 +9,7 @@ import { LocalBridgeEventBus } from "../apps/runner/src/events/event-bus-service
 import { LocalBridgeObservabilityService } from "../apps/runner/src/trace/trace-service.js";
 import { ProjectRegistry } from "../apps/runner/src/projects/registry.js";
 import { createLogger } from "@localbridge/shared";
+import { HAS_CHROMIUM, needs } from "./helpers/env.js";
 
 describe("Nexus Four Core Infrastructure End-to-End Suite", () => {
   let testServer: http.Server;
@@ -133,7 +134,7 @@ describe("Nexus Four Core Infrastructure End-to-End Suite", () => {
   // ==========================================
   // 1. Browser Automation Infrastructure E2E
   // ==========================================
-  describe("1. Browser Automation Infrastructure", () => {
+  describe.skipIf(!HAS_CHROMIUM)("1. Browser Automation Infrastructure" + needs("Edge or Chrome"), () => {
     let browserSessionId: string;
 
     it("launches real Chromium/Edge instance with persistent session and CDP", async () => {

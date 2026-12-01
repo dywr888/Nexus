@@ -4,8 +4,9 @@ import { PortInspector } from "../apps/runner/src/process/port-inspector.js";
 import { ProcessOwnershipTracker } from "../apps/runner/src/process/ownership-tracker.js";
 import { createPortListHandler } from "../apps/runner/src/rpc/handlers/port-list.js";
 import { createPortKillHandler } from "../apps/runner/src/rpc/handlers/port-kill.js";
+import { HAS_PORT_TOOL, needs } from "./helpers/env.js";
 
-describe("Nexus 2.0 Port Management Pillar", () => {
+describe.skipIf(!HAS_PORT_TOOL)("Nexus 2.0 Port Management Pillar" + needs("netstat.exe on Windows or ss on Linux"), () => {
   it("discovers active ports and maps them to PIDs", async () => {
     // Start an in-memory TCP server on an arbitrary port
     const server = net.createServer();

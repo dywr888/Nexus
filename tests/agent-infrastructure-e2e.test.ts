@@ -19,6 +19,7 @@ import { AgentCommunicationService } from "../apps/server/src/agent-comm/communi
 import { searchProjectFiles } from "../apps/runner/src/filesystem/fs-search.js";
 import { grepProjectFiles } from "../apps/runner/src/filesystem/fs-grep.js";
 import { readFileStreamChunk } from "../apps/runner/src/filesystem/fs-stream.js";
+import { IS_WINDOWS, needs } from "./helpers/env.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -100,6 +101,8 @@ describe("LocalBridge / Nexus Agent Infrastructure Layer Comprehensive E2E", () 
     checkpointService = new WorkspaceCheckpointService(runnerStateDir, projectRegistry);
     hygieneService = new WorkspaceHygieneService(projectRegistry);
     computerUseService = new WindowsComputerUseService(runnerStateDir);
+    // Computer Use defaults to SAFE mode; these cases exercise Universal Mode like tool-stress-deep-audit.
+    computerUseService.setSecurityMode("universal");
     codePatchService = new CodePatchService(projectRegistry, checkpointService);
     memoryService = new AgentMemoryService(runnerStateDir);
     validationService = new UnifiedValidationService(projectRegistry);
@@ -665,7 +668,7 @@ describe("LocalBridge / Nexus Agent Infrastructure Layer Comprehensive E2E", () 
   // ==========================================
   // 9. Windows Computer Use
   // ==========================================
-  describe("Windows Computer Use (Clipboard and Window/Display Diagnostics)", () => {
+  describe.skipIf(!IS_WINDOWS)("Windows Computer Use (Clipboard and Window/Display Diagnostics)" + needs("Windows desktop, PowerShell"), () => {
     it("writes and reads Windows system clipboard safely", async () => {
       const testClipText = `Nexus-Test-Clipboard-${Date.now()}`;
       const writeRes = await computerUseService.clipboardWrite({ text: testClipText });

@@ -5,6 +5,7 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import child_process from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { IS_WINDOWS, HAS_BUNDLED_RUNTIME, RELEASE_CHECKS, needs } from "./helpers/env.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,7 +18,7 @@ const bundledRunnerEntry = path.resolve(rootDir, "apps/desktop/src-tauri/resourc
 // Clean environment PATH that excludes any Node, npm, pnpm, cargo, or nvm directories
 const cleanWindowsPath = "C:\\Windows\\System32;C:\\Windows;C:\\Windows\\System32\\Wbem";
 
-describe("Production Runtime Resolution & Negative PATH Verification", () => {
+describe.skipIf(!RELEASE_CHECKS && !(IS_WINDOWS && HAS_BUNDLED_RUNTIME))("Production Runtime Resolution & Negative PATH Verification" + needs("Windows", "bundled desktop runtime in src-tauri/resources"), () => {
   let tmpDir: string;
   let projectDir: string;
   let serverProcess: child_process.ChildProcess | null = null;

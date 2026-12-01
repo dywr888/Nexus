@@ -11,6 +11,7 @@ import { LocalBridgeRunner } from "../apps/runner/src/runner.js";
 import { RunnerDaemonConfigSchema } from "../apps/runner/src/config/schema.js";
 import { AppConfigSchema } from "@localbridge/shared";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { IS_WINDOWS, HAS_BUNDLED_LSP, RELEASE_CHECKS, needs } from "./helpers/env.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,7 +19,7 @@ const rootDir = path.resolve(__dirname, "..");
 const resourcesDir = path.resolve(rootDir, "apps/desktop/src-tauri/resources");
 const mywebDir = path.resolve(rootDir, "../Myweb");
 
-describe("Production Bundled LSP Packaging & Runtime Verification", () => {
+describe.skipIf(!RELEASE_CHECKS && !(IS_WINDOWS && HAS_BUNDLED_LSP))("Production Bundled LSP Packaging & Runtime Verification" + needs("Windows", "bundled LSP in src-tauri/resources/lsp"), () => {
   const lspDir = path.join(resourcesDir, "lsp");
   const cliPath = path.join(lspDir, "node_modules/typescript-language-server/lib/cli.mjs");
   const tsserverPath = path.join(lspDir, "node_modules/typescript/lib/tsserver.js");

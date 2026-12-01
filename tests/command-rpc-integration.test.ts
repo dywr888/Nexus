@@ -13,6 +13,7 @@ import {
   type CommandRunResult,
   type CommandSpec,
 } from "@localbridge/protocol";
+import { HAS_SUPPORTED_NODE, needs } from "./helpers/env.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -143,7 +144,7 @@ describe("Command RPC End-to-End WebSocket Integration (Phase 8)", () => {
     expect(classifyResult.executesProjectCode).toBe(false);
   });
 
-  it("routes command.run RPC for tool-version in safe-only mode", async () => {
+  it.skipIf(!HAS_SUPPORTED_NODE)("routes command.run RPC for tool-version in safe-only mode" + needs("Node 24 on PATH (engines.node >=24)"), async () => {
     // Configure project executionMode to safe-only
     runner.projectRegistry.setExecutionMode(sampleProjectId, "safe-only");
 

@@ -9,6 +9,7 @@ import {
   ProcessRunner,
   CommandExecutionService,
 } from "../apps/runner/src/process/index.js";
+import { HAS_SUPPORTED_NODE, needs } from "./helpers/env.js";
 
 describe("Phase 8 - Command Execution Engine Integration", () => {
   let tempDir: string;
@@ -66,7 +67,7 @@ describe("Phase 8 - Command Execution Engine Integration", () => {
     }
   });
 
-  it("allows tool-version but blocks scripts in 'safe-only' mode", async () => {
+  it.skipIf(!HAS_SUPPORTED_NODE)("allows tool-version but blocks scripts in 'safe-only' mode" + needs("Node 24 on PATH (engines.node >=24)"), async () => {
     projectRegistry.setExecutionMode(projectId, "safe-only");
 
     // 1. tool-version should succeed

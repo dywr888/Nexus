@@ -19,6 +19,7 @@ import { RunnerRegistry } from "../apps/server/src/runner/registry.js";
 import { RunnerRpcService } from "../apps/server/src/runner/rpc-service.js";
 import { McpContext } from "../apps/server/src/mcp/context.js";
 import { initDatabase } from "../apps/server/src/db/index.js";
+import { IS_WINDOWS, needs } from "./helpers/env.js";
 
 function isPidAlive(pid: number): boolean {
   if (!Number.isInteger(pid) || pid <= 0) return false;
@@ -843,7 +844,7 @@ describe("P1-C Job & Runtime Reliability E2E (20 Matrix Scenarios)", () => {
   // =========================================================================
   // Scenario 20: Real child process tree termination on Windows (parent spawns child process)
   // =========================================================================
-  it("Scenario 20: real child process tree termination recursively kills child processes", async () => {
+  it.skipIf(!IS_WINDOWS)("Scenario 20: real child process tree termination recursively kills child processes" + needs("Windows (taskkill process tree)"), async () => {
     const childPidFile = path.join(tempDir, "child.pid");
     const parentPidFile = path.join(tempDir, "parent.pid");
 
