@@ -55,8 +55,42 @@ if (!process.env.PUBLIC_BASE_URL) {
 
 const HOST = process.env.NEXUS_BRIDGE_HOST || "127.0.0.1";
 const PORT = parseInt(process.env.PORT || process.env.NEXUS_BRIDGE_PORT || "8787", 10);
-const BRIDGE_TOKEN = process.env.NEXUS_BRIDGE_TOKEN || "nexus-bridge-secure-token-2026";
+// Internal bridge token. Never fall back to a hard-coded value: the desktop app passes its
+// per-install management token, and a standalone run gets a random per-process token.
+const BRIDGE_TOKEN =
+  process.env.NEXUS_BRIDGE_TOKEN ||
+  process.env.LOCALBRIDGE_MANAGEMENT_TOKEN ||
+  process.env.NEXUS_MANAGEMENT_TOKEN ||
+  crypto.randomBytes(32).toString("hex");
 const CORE_URL = process.env.NEXUS_CORE_URL || "http://127.0.0.1:18080";
+
+const TRUSTED_AI_ORIGIN_SUFFIXES = [
+  // Keep in sync with the WebAgent extension's content-script hosts.
+  "chatgpt.com", "openai.com", "deepseek.com", "kimi.ai", "kimi.com", "moonshot.cn",
+  "doubao.com", "dola.com", "duck.ai", "duckduckgo.com", "qwen.ai", "tongyi.aliyun.com",
+  "aistudio.google.com", "gemini.google.com", "perplexity.ai", "copilot.microsoft.com",
+  "copilot.cloud.microsoft", "dangbei.com", "z.ai", "claude.ai", "grok.com",
+];
+
+/** Origins allowed to make unauthenticated state-changing requests to the bridge. */
+export function isTrustedBrowserOrigin(origin: string): boolean {
+  const o = origin.trim().toLowerCase();
+  if (!o || o === "null") return false;
+  if (o.startsWith("chrome-extension://") || o.startsWith("moz-extension://") || o.startsWith("edge-extension://")) return true;
+  if (o === "tauri://localhost" || o === "http://tauri.localhost" || o === "https://tauri.localhost") return true;
+  let host: string;
+  let protocol: string;
+  try {
+    const u = new URL(o);
+    host = u.hostname;
+    protocol = u.protocol;
+  } catch {
+    return false;
+  }
+  if (host === "127.0.0.1" || host === "localhost" || host === "[::1]" || host === "::1") return true;
+  if (protocol !== "https:") return false;
+  return TRUSTED_AI_ORIGIN_SUFFIXES.some((d) => host === d || host.endsWith("." + d));
+}
 
 const isResourceVerification =
   process.env.PORT === "0" && process.env.NEXUS_BRIDGE_PORT === "0";
@@ -447,6 +481,24 @@ const server = http.createServer(async (req, res) => {
         JSON.stringify({
           error: "Forbidden: Unsupported transport origin",
           code: "ORIGIN_NOT_ALLOWED",
+        })
+      );
+      return;
+    }
+  }
+
+  // 0.9 Drive-by protection: a web page the user happens to visit must not be able to
+  // drive local tools. Unauthenticated state-changing requests that carry a browser
+  // Origin are only accepted from the WebAgent extension, the desktop app, loopback
+  // pages, or the supported AI chat sites. CLI/MCP clients send no Origin and are unaffected.
+  if (req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS" && !req.headers.authorization) {
+    const rawOrigin = req.headers["origin"];
+    if (rawOrigin !== undefined && !isTrustedBrowserOrigin(String(rawOrigin))) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          error: "Forbidden: requests from this web origin need a Nexus access token",
+          code: "ORIGIN_NOT_TRUSTED",
         })
       );
       return;

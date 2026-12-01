@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const BRIDGE_URL = "http://127.0.0.1:8787";
-const VALID_TOKEN = process.env.NEXUS_BRIDGE_TOKEN || "gemini-spark-nexus-secure-token-2026";
+const VALID_TOKEN = process.env.NEXUS_BRIDGE_TOKEN || process.env.LOCALBRIDGE_MANAGEMENT_TOKEN || "";
 const INVALID_TOKEN = "wrong-token-12345";
 
 interface TestResult {

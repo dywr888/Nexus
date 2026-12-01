@@ -4,7 +4,7 @@
 import crypto from "node:crypto";
 
 const BASE_URL = process.argv[2] || process.env.TEST_BASE_URL || "http://127.0.0.1:8787";
-const BRIDGE_TOKEN = process.env.NEXUS_BRIDGE_TOKEN || "gemini-spark-nexus-secure-token-2026";
+const BRIDGE_TOKEN = process.env.NEXUS_BRIDGE_TOKEN || process.env.LOCALBRIDGE_MANAGEMENT_TOKEN || "";
 
 interface TestResult {
   step: string;

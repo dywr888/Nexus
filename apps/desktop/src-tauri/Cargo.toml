@@ -1,6 +1,6 @@
 [package]
 name = "localbridge-desktop"
-version = "1.4.4"
+version = "1.4.6"
 description = "Nexus Desktop Control Center"
 authors = ["Nexus Team"]
 edition = "2021"

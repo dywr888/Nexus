@@ -47,10 +47,11 @@ export function validateBearerToken(
   const activeBridgeToken =
     configuredBridgeToken ||
     process.env.NEXUS_BRIDGE_TOKEN ||
-    "nexus-bridge-secure-token-2026";
+    process.env.LOCALBRIDGE_MANAGEMENT_TOKEN ||
+    "";
 
   // Check 1: Dedicated Bridge Token
-  if (token === activeBridgeToken) {
+  if (activeBridgeToken && token === activeBridgeToken) {
     return { valid: true, token };
   }
 

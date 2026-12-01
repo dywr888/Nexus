@@ -52,12 +52,8 @@ export function validateRequestAuth(
 
   const token = parts[1];
 
-  // 1. Check static token (and backward-compatible internal bridge tokens)
-  if (
-    (staticToken && token === staticToken) ||
-    token === "nexus-bridge-secure-token-2026" ||
-    token === "gemini-spark-nexus-secure-token-2026"
-  ) {
+  // 1. Check the configured static token (no hard-coded fallbacks)
+  if (staticToken && token === staticToken) {
     return { valid: true, authType: "bearer" };
   }
 

@@ -5,7 +5,7 @@ import { format } from "node:util";
 
 const GATEWAY_URL = process.env.NEXUS_GATEWAY_URL || "http://127.0.0.1:8787";
 const CORE_URL = process.env.NEXUS_CORE_URL || "http://127.0.0.1:18080";
-const BRIDGE_TOKEN = process.env.NEXUS_BRIDGE_TOKEN || "nexus-secure-token-2026";
+const BRIDGE_TOKEN = process.env.NEXUS_BRIDGE_TOKEN || process.env.LOCALBRIDGE_MANAGEMENT_TOKEN || "";
 
 interface TestResult {
   id: string;
