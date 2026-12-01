@@ -186,9 +186,9 @@ jobs:
       AWS_DEFAULT_REGION: auto
       R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
     steps:
+      # triggering ref: the tag on push, the default branch on manual re-runs
+      # (so older tags can be re-published with the current scripts)
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.RELEASE_TAG }}
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -200,8 +200,10 @@ jobs:
         run: |
           set -euo pipefail
           V="${RELEASE_TAG#v}"
-          CONF_V=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
-          [ "$V" = "$CONF_V" ] || { echo "Tag $RELEASE_TAG does not match tauri.conf.json $CONF_V"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            CONF_V=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
+            [ "$V" = "$CONF_V" ] || { echo "Tag $RELEASE_TAG does not match tauri.conf.json $CONF_V"; exit 1; }
+          fi
           FIRST_BASE="${PUBLIC_BASES%% *}"
           NEXUS_RELEASE_VERSION="$V" \
           NEXUS_UPDATE_BASE_URL="$FIRST_BASE/releases/$RELEASE_TAG" \
