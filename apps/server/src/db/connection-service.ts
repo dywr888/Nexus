@@ -11,16 +11,24 @@ import type {
 } from "@localbridge/protocol";
 import type { AiConnectionRow, TokenRow } from "./schema.js";
 import type { TokenService } from "./token-service.js";
+import { dpapiKey } from "./dpapi-key.js";
 
 const ALGORITHM = "aes-256-gcm";
+
+export interface SecureSecretStorageOptions {
+  platform?: NodeJS.Platform;
+  dpapi?: (operation: "Protect" | "Unprotect", data: Buffer) => Buffer;
+}
 
 export class SecureSecretStorage {
   private masterKey: Buffer;
 
-  constructor(secretDir?: string) {
+  constructor(secretDir?: string, options?: SecureSecretStorageOptions) {
+    const platform = options?.platform ?? process.platform;
+    const dpapi = options?.dpapi ?? dpapiKey;
     const baseDir =
       secretDir ||
-      (process.platform === "win32" && process.env.LOCALAPPDATA
+      (platform === "win32" && process.env.LOCALAPPDATA
         ? path.join(process.env.LOCALAPPDATA, "LocalBridge", "secrets")
         : path.join(os.homedir(), ".localbridge", "secrets"));
 
@@ -29,16 +37,112 @@ export class SecureSecretStorage {
         fs.mkdirSync(baseDir, { recursive: true });
       }
       const keyPath = path.join(baseDir, "master.key");
-      if (fs.existsSync(keyPath)) {
-        this.masterKey = fs.readFileSync(keyPath);
-      } else {
-        this.masterKey = crypto.randomBytes(32);
-        fs.writeFileSync(keyPath, this.masterKey, { mode: 0o600 });
-      }
-    } catch {
-      // Fallback in-memory key if disk write fails
-      this.masterKey = crypto.scryptSync("localbridge-secure-storage-salt", "salt", 32);
+      const dpapiKeyPath = path.join(baseDir, "master.key.dpapi");
+      this.masterKey = this.loadOrCreateMasterKey(platform, dpapi, keyPath, dpapiKeyPath);
+    } catch (err) {
+      this.masterKey = crypto.randomBytes(32);
+      console.warn(
+        "[SecureSecretStorage] Failed to initialize persistent secret storage; using ephemeral in-memory key. Saved secrets will not be decryptable after restart.",
+        err
+      );
     }
+  }
+
+  private loadOrCreateMasterKey(
+    platform: NodeJS.Platform,
+    dpapi: (operation: "Protect" | "Unprotect", data: Buffer) => Buffer,
+    keyPath: string,
+    dpapiKeyPath: string
+  ): Buffer {
+    if (platform === "win32") {
+      if (fs.existsSync(dpapiKeyPath)) {
+        try {
+          return dpapi("Unprotect", fs.readFileSync(dpapiKeyPath));
+        } catch (err) {
+          console.warn(
+            "[SecureSecretStorage] DPAPI Unprotect failed; falling back to unencrypted master key.",
+            err
+          );
+          return this.loadOrCreatePlaintextKey(keyPath);
+        }
+      }
+
+      if (fs.existsSync(keyPath)) {
+        const legacyKey = fs.readFileSync(keyPath);
+        try {
+          const sealed = dpapi("Protect", legacyKey);
+          fs.writeFileSync(dpapiKeyPath, sealed, { mode: 0o600 });
+          const roundTripped = dpapi("Unprotect", fs.readFileSync(dpapiKeyPath));
+          if (!this.verifyKeySelfCheck(legacyKey, roundTripped)) {
+            throw new Error("DPAPI migration self-check failed");
+          }
+          fs.unlinkSync(keyPath);
+          return roundTripped;
+        } catch (err) {
+          if (fs.existsSync(dpapiKeyPath)) {
+            try {
+              fs.unlinkSync(dpapiKeyPath);
+            } catch {
+              // ignore cleanup failure
+            }
+          }
+          console.warn(
+            "[SecureSecretStorage] Failed to migrate plaintext master.key to DPAPI; keeping existing master.key.",
+            err
+          );
+          return legacyKey;
+        }
+      }
+
+      const freshKey = crypto.randomBytes(32);
+      try {
+        const sealed = dpapi("Protect", freshKey);
+        fs.writeFileSync(dpapiKeyPath, sealed, { mode: 0o600 });
+        return freshKey;
+      } catch (err) {
+        console.warn(
+          "[SecureSecretStorage] DPAPI Protect unavailable; storing master.key unencrypted with mode 0o600.",
+          err
+        );
+        fs.writeFileSync(keyPath, freshKey, { mode: 0o600 });
+        return freshKey;
+      }
+    }
+
+    return this.loadOrCreatePlaintextKey(keyPath);
+  }
+
+  private loadOrCreatePlaintextKey(keyPath: string): Buffer {
+    if (fs.existsSync(keyPath)) {
+      console.warn(
+        "[SecureSecretStorage] DPAPI unavailable; loading unencrypted master.key from disk."
+      );
+      return fs.readFileSync(keyPath);
+    }
+    const freshKey = crypto.randomBytes(32);
+    fs.writeFileSync(keyPath, freshKey, { mode: 0o600 });
+    console.warn(
+      "[SecureSecretStorage] DPAPI unavailable; storing master.key unencrypted with mode 0o600."
+    );
+    return freshKey;
+  }
+
+  private verifyKeySelfCheck(expectedKey: Buffer, candidateKey: Buffer): boolean {
+    if (expectedKey.length !== candidateKey.length || Buffer.compare(expectedKey, candidateKey) !== 0) {
+      return false;
+    }
+    const probe = "dpapi-migration-self-check";
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv(ALGORITHM, candidateKey, iv);
+    let encrypted = cipher.update(probe, "utf8", "hex");
+    encrypted += cipher.final("hex");
+    const authTag = cipher.getAuthTag();
+
+    const decipher = crypto.createDecipheriv(ALGORITHM, candidateKey, iv);
+    decipher.setAuthTag(authTag);
+    let decrypted = decipher.update(encrypted, "hex", "utf8");
+    decrypted += decipher.final("utf8");
+    return decrypted === probe;
   }
 
   encrypt(plaintext: string): string {
