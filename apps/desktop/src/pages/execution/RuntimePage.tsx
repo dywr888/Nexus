@@ -1,3 +1,4 @@
+import { APP_VERSION } from "../../version";
 import React from "react";
 import { Cpu } from "lucide-react";
 import type { ServerStatus } from "../../types.js";
@@ -53,7 +54,7 @@ export const RuntimePage: React.FC<RuntimePageProps> = ({ serverStatus }) => {
             <div className="flex justify-between py-1">
               <span className="text-theme-muted">Server Version</span>
               <span className="font-mono text-theme-secondary">
-                {serverStatus?.version || "1.4.4"}
+                {serverStatus?.version || APP_VERSION}
               </span>
             </div>
           </div>

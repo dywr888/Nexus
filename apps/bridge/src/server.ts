@@ -668,7 +668,7 @@ export function getCanonicalToolManifest(): CanonicalToolManifest {
     sortedToolNames,
     toolNamesHash,
     schemaHash,
-    surfaceVersion: "1.4.0",
+    surfaceVersion: BRIDGE_VERSION,
     protocolVersion: "2024-11-05",
     generatedAt: new Date().toISOString(),
   };

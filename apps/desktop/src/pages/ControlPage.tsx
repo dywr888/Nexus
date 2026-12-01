@@ -1,3 +1,4 @@
+import { APP_VERSION } from "../version";
 import React, { useState, useEffect } from "react";
 import {
   FolderLock,
@@ -434,7 +435,7 @@ export const ControlPage: React.FC<ControlPageProps> = ({
                 {serverStatus?.runners_connected || 0} {t.control?.runnerConnected || "Connected"}
               </div>
               <div className="text-[10px] font-mono text-theme-muted">
-                Node v{serverStatus?.version || "1.4.4"}
+                Node v{serverStatus?.version || APP_VERSION}
               </div>
             </div>
             <span
@@ -660,7 +661,7 @@ export const ControlPage: React.FC<ControlPageProps> = ({
           </div>
 
           <span className="text-theme-muted text-[11px]">
-            Nexus v{serverStatus?.version || "1.4.4"} · Standard Mode
+            Nexus v{serverStatus?.version || APP_VERSION} · Standard Mode
           </span>
         </section>
       )}

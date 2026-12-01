@@ -1,3 +1,4 @@
+import { APP_VERSION } from "../version";
 import React from "react";
 import nexusLogo from "../assets/nexus.png";
 import {
@@ -103,7 +104,7 @@ export const StartupScreen: React.FC<StartupScreenProps> = ({
               <div className="font-bold text-base tracking-wide flex items-center gap-2 text-[var(--text-primary)]">
                 NEXUS CONTROL CENTER
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--bg-surface-raised)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
-                  v1.4.4
+                  v{APP_VERSION}
                 </span>
               </div>
               <div className="text-xs text-[var(--text-secondary)]">Production Runtime Supervisor</div>

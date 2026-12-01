@@ -1,3 +1,4 @@
+import { APP_VERSION } from "../version";
 import React from "react";
 import { Server, Cpu, XCircle, RotateCw } from "lucide-react";
 import type { ServerStatus, RunnerInfo } from "../types.js";
@@ -54,7 +55,7 @@ export const ConnectionsPage: React.FC<ConnectionsPageProps> = ({
           <div className="p-3 bg-theme-card-muted rounded-lg border border-theme-subtle">
             <div className="text-theme-muted">{t.settings.versionLabel}</div>
             <div className="font-semibold text-theme-primary">
-              {serverStatus?.version || "1.4.4"}
+              {serverStatus?.version || APP_VERSION}
             </div>
           </div>
           <div className="p-3 bg-theme-card-muted rounded-lg border border-theme-subtle">
