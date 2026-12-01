@@ -16,6 +16,7 @@
    - MCP Client tokens (`lb_...`), Runner tokens (`lbr_...`), and Loopback Management tokens (`lm_...`) are strictly isolated by domain and verified using constant-time comparison (`crypto.timingSafeEqual`).
 
 For a STRIDE-based analysis of the threats these layers address, see the [Threat Model](docs/THREAT_MODEL.md).
+For every HTTP route and what protects it, see [HTTP Routes and Access Control](docs/HTTP_ROUTES.md).
 
 ---
 

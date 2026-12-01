@@ -11,6 +11,7 @@
  */
 
 import http from "node:http";
+import { evaluateRequest, configuredAllowedHosts } from "../security/http-guard.js";
 import net from "node:net";
 import crypto from "node:crypto";
 import { WebSocketServer, WebSocket } from "ws";
@@ -263,9 +264,26 @@ export class UnityBuilderServiceManager {
 
       // 2. Create HTTP Server
       const httpServer = http.createServer(async (req, res) => {
-        res.setHeader("Access-Control-Allow-Origin", "*");
-        res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        const guard = evaluateRequest({
+          method: req.method || "GET",
+          host: req.headers["host"] as string | undefined,
+          origin: req.headers["origin"] as string | undefined,
+          referer: req.headers["referer"] as string | undefined,
+          secFetchSite: req.headers["sec-fetch-site"] as string | undefined,
+          secFetchMode: req.headers["sec-fetch-mode"] as string | undefined,
+          allowedHosts: configuredAllowedHosts(),
+        });
+        res.setHeader("Vary", "Origin");
+        if (!guard.allow) {
+          res.writeHead(guard.status, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ error: guard.message, code: guard.code }));
+          return;
+        }
+        if (guard.corsOrigin) {
+          res.setHeader("Access-Control-Allow-Origin", guard.corsOrigin);
+          res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+          res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+        }
 
         if (req.method === "OPTIONS") {
           res.writeHead(204);

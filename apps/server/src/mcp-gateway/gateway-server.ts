@@ -8,6 +8,7 @@ import { registerGitTools } from "./tools/git.js";
 import { registerRuntimeTools } from "./tools/runtime.js";
 import { registerPromptTools } from "./tools/prompts.js";
 import { validateBearerToken } from "./security.js";
+import { evaluateRequest, configuredAllowedHosts } from "../security/http-guard.js";
 import type { ServerProjectService } from "../runner/project-service.js";
 import type { TokenService } from "../db/token-service.js";
 
@@ -95,13 +96,30 @@ export function createGatewayHttpServer(
     const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
     const pathname = url.pathname;
 
-    // CORS Headers
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "Authorization, Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id"
-    );
+    // Request guard + CORS for trusted origins only (see ../security/http-guard.ts)
+    const guard = evaluateRequest({
+      method: req.method || "GET",
+      host: req.headers["host"] as string | undefined,
+      origin: req.headers["origin"] as string | undefined,
+      referer: req.headers["referer"] as string | undefined,
+      secFetchSite: req.headers["sec-fetch-site"] as string | undefined,
+      secFetchMode: req.headers["sec-fetch-mode"] as string | undefined,
+      allowedHosts: configuredAllowedHosts(),
+    });
+    res.setHeader("Vary", "Origin");
+    if (!guard.allow) {
+      res.writeHead(guard.status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: guard.message, code: guard.code }));
+      return;
+    }
+    if (guard.corsOrigin) {
+      res.setHeader("Access-Control-Allow-Origin", guard.corsOrigin);
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      res.setHeader(
+        "Access-Control-Allow-Headers",
+        "Authorization, Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id"
+      );
+    }
 
     // 1. OPTIONS Preflight
     if (req.method === "OPTIONS") {

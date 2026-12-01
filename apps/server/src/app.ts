@@ -4,6 +4,7 @@ import Fastify, {
   type FastifyRequest,
 } from "fastify";
 import cors from "@fastify/cors";
+import { evaluateRequest, configuredAllowedHosts } from "./security/http-guard.js";
 import websocket from "@fastify/websocket";
 import { createLogger, generateManagementToken, type AppConfig } from "@localbridge/shared";
 import {
@@ -130,6 +131,23 @@ export async function buildApp(
   const ALLOWED_REMOTE_ORIGINS = ["chatgpt.com", "chat.openai.com", "aistudio.google.com", "deepseek.com"];
 
   app.addHook("onRequest", async (request, reply) => {
+    // Host (DNS rebinding) and browser-origin guard, every method. See ./security/http-guard.ts.
+    const guard = evaluateRequest({
+      method: request.method,
+      host: request.headers["host"] as string | undefined,
+      origin: request.headers["origin"] as string | undefined,
+      referer: request.headers["referer"] as string | undefined,
+      secFetchSite: request.headers["sec-fetch-site"] as string | undefined,
+      secFetchMode: request.headers["sec-fetch-mode"] as string | undefined,
+      allowedHosts: configuredAllowedHosts(),
+    });
+    if (!guard.allow) {
+      // Keep the Core Server's established error code for browser-origin rejections.
+      const code = guard.code === "ORIGIN_NOT_TRUSTED" ? "BROWSER_CROSS_ORIGIN_FORBIDDEN" : guard.code;
+      reply.status(guard.status).send({ error: guard.message, code });
+      return reply;
+    }
+
     const host = String(request.headers["host"] || "").toLowerCase();
     const isRemoteHost =
       Boolean(request.headers["cf-connecting-ip"] || request.headers["x-forwarded-host"] || request.headers["x-forwarded-for"]) ||
@@ -139,9 +157,16 @@ export async function buildApp(
       const userAgent = String(request.headers["user-agent"] || "").toLowerCase();
       const origin = String(request.headers["origin"] || "").toLowerCase();
       const referer = String(request.headers["referer"] || "").toLowerCase();
-      const isAllowedOrigin = ALLOWED_REMOTE_ORIGINS.some(
-        (domain) => origin.includes(domain) || referer.includes(domain)
-      );
+      const hostMatches = (raw: string) => {
+        if (!raw) return false;
+        try {
+          const h = new URL(raw).hostname;
+          return ALLOWED_REMOTE_ORIGINS.some((domain) => h === domain || h.endsWith("." + domain));
+        } catch {
+          return false;
+        }
+      };
+      const isAllowedOrigin = hostMatches(origin) || hostMatches(referer);
       const isAllowedConnector =
         origin === "" &&
         referer === "" &&

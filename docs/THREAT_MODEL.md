@@ -116,9 +116,11 @@ The system consists of four primary components:
 - **Threat**: A victim visits a malicious website in Chrome/Firefox/Edge. The attacker uses DNS rebinding or cross-origin `fetch` to pivot into `http://127.0.0.1:port/api/management` to steal tokens or alter projects.
 - **Impact**: Host takeover from the browser sandbox.
 - **Mitigation & Countermeasures**:
-  - **Host Header Validation**: All requests must present a Host header matching an approved loopback address (`127.0.0.1`, `localhost`, `[::1]`). External domain names (e.g. `rebind.attacker.com`) are rejected with HTTP 403 `HOST_NOT_ALLOWED`.
-  - **Browser Origin Check**: Non-loopback `Origin` headers are blocked.
-  - **Cross-Site Fetch Blocking**: Requests bearing `Sec-Fetch-Site: cross-site` are immediately rejected with HTTP 403 `CROSS_SITE_REQUEST_BLOCKED`.
+  - **Request Guard (all listeners, every method)**: Browser requests (those carrying `Origin` or `Sec-Fetch-*` headers) are accepted only from trusted origins: the WebAgent extension, the desktop app, loopback pages, and over HTTPS the AI sites WebAgent supports. Reads are covered as well as writes. When `Origin` is absent on a cross-site request, the `Referer` origin is checked. Others get HTTP 403 `ORIGIN_NOT_TRUSTED`.
+  - **No Wildcard CORS**: CORS headers are returned only to a trusted origin, echoing that origin.
+  - **Host Header Validation**: A browser request whose `Host` is not a loopback name, an IP literal, the `PUBLIC_BASE_URL` host or a host in `NEXUS_ALLOWED_HOSTS` is rejected with HTTP 403 `HOST_NOT_ALLOWED` unless its origin is trusted, so a rebound attacker hostname cannot reach the API.
+  - **Scope**: Non-browser local processes are not restricted by these rules; Nexus treats processes running as your user as trusted. See [HTTP_ROUTES.md](HTTP_ROUTES.md) for each route's protection.
+  - **History**: Before v1.4.7 the bridge on port 8787 sent `Access-Control-Allow-Origin: *` and only checked the origin of state-changing requests, so any web page could read its unauthenticated GET routes (project-builder state, managed MCP service lists and logs, remote MCP service lists). Fixed in v1.4.7.
   - **Management Secret Required**: Management routes require the local secret (`lm_...`).
 
 ### Vector 7: Malicious Web Content & XSS in Desktop Activity/Audit
