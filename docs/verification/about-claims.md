@@ -39,7 +39,7 @@ Scope: Verification of claims presented in the About page (Settings > About) and
 
 ---
 
-## 4. Local Processing & Zero Telemetry
+## 4. Local Processing & No Telemetry
 
 > **Claim**: Local Processing: Requests and tool executions are processed on-device. ChatGPT traffic travels to OpenAI over the secure tunnel. No telemetry or analytics are sent to the Nexus project or third parties.
 

@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Checkpoint-Rollback-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="Checkpoint Rollback">
   <img src="https://img.shields.io/badge/MCP_Tools-332_Canonical-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="332 MCP Tools">
   <img src="https://img.shields.io/badge/Meta--Tools-3_Universal-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="3 Universal Meta-Tools">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="License AGPL-3.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="License AGPL-3.0"></a>
 </p>
 <p align="center">
   <a href="https://trendshift.io/repositories/358532?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-358532" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/358532/daily?language=TypeScript" alt="ysunyang4%2FNexus | Trendshift" width="250" height="55"/></a>
@@ -343,14 +343,14 @@ Nexus/
 
 | Capability | Windows | macOS | Linux |
 | :--- | :---: | :---: | :---: |
-| **MCP Gateway & 3 Meta-Tools** | Supported | Supported | Supported |
-| **Local Runner & Filesystem / Git / LSP** | Supported | Supported | Supported |
-| **Persistent Memory & Session Handoff** | Supported | Supported | Supported |
+| **MCP Gateway & 3 Meta-Tools** | Supported | Builds published (reported working by users) | Builds published (reported working by users) |
+| **Local Runner & Filesystem / Git / LSP** | Supported | Builds published (reported working by users) | Builds published (reported working by users) |
+| **Persistent Memory & Session Handoff** | Supported | Builds published (reported working by users) | Builds published (reported working by users) |
 | **Windows UI Automation & WinRT OCR** | Supported | N/A | N/A |
 | **DPAPI Credential Vault** | Supported | N/A | N/A |
 | **Blender / Unity MCP** | Plugin-dependent | Plugin-dependent | Plugin-dependent |
 
-macOS and Linux builds are published on the Releases page and are in community use — issues reported by community users have been fixed. The author's own end-to-end verification is on Windows 11, as noted above.
+macOS and Linux builds are published on the Releases page and are in community use. Reported issues are tracked on [GitHub Issues](https://github.com/ysunyang4/Nexus/issues). The author's own end-to-end verification is on Windows 11, as noted above.
 
 ---
 
@@ -400,6 +400,7 @@ If **Nexus** has accelerated your workflow, voluntary donations help sustain ope
 ## 12. License & Security Disclaimer
 
 - **License ([GNU AGPL-3.0](LICENSE))**: Nexus is distributed under the GNU Affero General Public License v3.0 (`AGPL-3.0-only`). See [Brand Guidelines](BRAND_GUIDELINES.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for branding and dependency notices.
+- **WebAgent ([GPL-3.0](https://github.com/ysunyang4/webagent/blob/main/LICENSE))**: WebAgent, the browser extension, is a separate project licensed under GPL-3.0; see [its repository](https://github.com/ysunyang4/webagent).
 - **Security ([SECURITY.md](SECURITY.md))**: Nexus defaults to `read-only` sandboxing and `safe-only` command filtering. If you explicitly enable `read-write`, `project-code`, or Unrestricted Mode, you assume responsibility for commands executed and files modified.
 
 <p align="center">
