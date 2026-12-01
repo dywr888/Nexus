@@ -10,6 +10,9 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { execSync } from "node:child_process";
+import { requireE2eToken } from "../scripts/e2e-token.mjs";
+
+const BRIDGE_TOKEN = requireE2eToken();
 
 // Import compiled generic-mcp runtime
 import {
@@ -845,7 +848,7 @@ async function runAllTests() {
         params: {},
       },
       {
-        Authorization: "Bearer gemini-spark-nexus-secure-token-2026",
+        Authorization: `Bearer ${BRIDGE_TOKEN}`,
         Accept: "application/json, text/event-stream",
       }
     );
@@ -889,7 +892,7 @@ async function runAllTests() {
         },
       },
       {
-        Authorization: "Bearer gemini-spark-nexus-secure-token-2026",
+        Authorization: `Bearer ${BRIDGE_TOKEN}`,
         Accept: "application/json, text/event-stream",
       }
     );
@@ -1032,7 +1035,7 @@ async function runAllTests() {
       `${BRIDGE_ENDPOINT}/mcp`,
       { jsonrpc: "2.0", id: 103, method: "tools/list", params: {} },
       {
-        Authorization: "Bearer gemini-spark-nexus-secure-token-2026",
+        Authorization: `Bearer ${BRIDGE_TOKEN}`,
         Accept: "application/json, text/event-stream",
       }
     );

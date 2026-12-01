@@ -1,7 +1,8 @@
 import fs from "node:fs";
+import { requireE2eToken } from "./e2e-token.mjs";
 
 const PUBLIC_MCP_URL = "https://mcp.example.com/mcp";
-const BRIDGE_TOKEN = "gemini-spark-nexus-secure-token-2026";
+const BRIDGE_TOKEN = requireE2eToken();
 const LOCAL_BASE_URL = "http://127.0.0.1:8787";
 
 async function main() {

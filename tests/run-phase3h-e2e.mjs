@@ -14,9 +14,10 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { requireE2eToken } from "../scripts/e2e-token.mjs";
 
 const BRIDGE_BASE = "http://127.0.0.1:8787";
-const BRIDGE_TOKEN = "gemini-spark-nexus-secure-token-2026";
+const BRIDGE_TOKEN = requireE2eToken();
 const DOWNSTREAM_ENDPOINT = "http://127.0.0.1:20705/p/6106087c";
 const GOLDEN_CANONICAL_HASH = "28C1C7F4459BDAE61C41A2511FD225A0E4C987101FCDA14B6B50AF85ED859796";
 

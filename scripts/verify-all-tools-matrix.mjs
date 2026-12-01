@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import { CANONICAL_TOOL_DEFINITIONS } from "../packages/protocol/dist/index.js";
+import { requireE2eToken } from "./e2e-token.mjs";
 
 const BRIDGE_URL = "http://127.0.0.1:8787";
-const BRIDGE_TOKEN = "gemini-spark-nexus-secure-token-2026";
+const BRIDGE_TOKEN = requireE2eToken();
 const TEST_PROJECT_ID = "proj_e67c0ab5-1382-46a5-bec0-68d02e899971"; // git-p1b-test
 
 async function postMcp(method, params = {}) {
