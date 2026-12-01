@@ -60,11 +60,17 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run build
       - name: Build signed installer
-        shell: bash
+        # pwsh, not bash: Git Bash puts coreutils `link` ahead of MSVC link.exe.
+        # The config goes through a file because PowerShell strips quotes from inline JSON.
+        shell: pwsh
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: pnpm --filter=@localbridge/desktop exec tauri build --bundles nsis --config '${{ env.UPDATER_CONFIG }}'
+        run: |
+          $cfg = Join-Path $env:RUNNER_TEMP "updater.conf.json"
+          Set-Content -LiteralPath $cfg -Value $env:UPDATER_CONFIG -Encoding utf8NoBOM
+          pnpm --filter=@localbridge/desktop exec tauri build --bundles nsis --config $cfg
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Collect
         shell: pwsh
         run: |
