@@ -125,6 +125,8 @@ This exercises local scripting, filesystem operations, command execution, SHA-25
 - **Unauthorized / `403` / scope errors (`lb_...` token)**: Confirm the bearer token is active in the Desktop Control Center and that its authorized workspace and capability scopes include the target folder or action.
 - **Port `8787` or `18080` already in use**: `8787` is the external MCP Gateway / WebAgent port and `18080` is the internal Core Server port. Stop any lingering instance or override `NEXUS_BRIDGE_PORT` / `CORE_URL` before launching.
 - **Client cannot reach `http://127.0.0.1:8787/mcp`**: Verify the Nexus desktop app or local runner is running, and ensure local firewall rules or proxy settings are not blocking `127.0.0.1` loopback traffic.
+- **macOS says Nexus can't be opened on first launch**: The macOS builds are not notarized yet. Right-click (or Control-click) **Nexus** in Applications and choose **Open**, then confirm. You only need to do this once.
+- **Blank window on Linux (AppImage)**: Fixed for the reported Wayland setup in v1.4.3 ([#7](https://github.com/ysunyang4/Nexus/issues/7)). If you still see it, open an issue with your distro, desktop session and startup log.
 
 ### Option C: Build & Run from Source
 Prerequisites: **Node.js >= 24**, **pnpm >= 10**, **Rust stable**.
@@ -216,7 +218,7 @@ AI evaluates result
 ```
 
 ### Observed Single-Task Example (with Scope & Conditions)
-- **T13 paired comparison (Antigravity + Gemini 4 Hydrogen Medium, Windows 11)**: Same model, run against Nexus v1.4.3 in two separate clean sandbox subdirectories (`t13_native` vs `t13_nex`).
+- **T13 paired comparison (Antigravity + Gemini 4 Hydrogen Medium, Windows 11)**: Same model, run against Nexus v1.4.3 in two separate clean sandbox subdirectories (`t13_native` vs `t13_nex`). Measured on v1.4.3; v1.4.4 changed how `nexus_run_script` locates the Node runtime (#10) and has not been re-measured.
   - **Task (T13)**: Create 5 files (`f1.txt`–`f5.txt`) with 1 line each, read all 5 files, count total lines, and write `summary.txt`.
   - **Native mode (`t13_native`)**: 11 tool calls, 252 returned characters.
   - **Nexus mode (`t13_nex`, `nexus_run_script`)**: 1 tool call, 19 returned characters.
