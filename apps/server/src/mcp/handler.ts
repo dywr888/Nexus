@@ -11,6 +11,8 @@ import {
   type McpPrincipal,
 } from "./types.js";
 import { hasToolScope, requiredScopeForTool } from "./scope-policy.js";
+import { checkGatewayScopes } from "./gateway-scope.js";
+import { evaluateTokenlessAccess } from "../security/http-guard.js";
 import { checkLoopbackAndSecurity } from "../routes/management.js";
 import { readActiveTunnelHostFromDisk } from "../auth/origin-resolver.js";
 
@@ -241,6 +243,108 @@ export const mcpRoutes: FastifyPluginAsync<McpRoutesOptions> = async (
     sendProxy(4);
   }
 
+  type IngressResult =
+    | { ok: true; passOriginalAuth: boolean; scopes: string[] | null }
+    | { ok: false; status: number; code: string; error: string; description: string };
+
+  function effectiveScopesFor(tokenRecord: { id: string; scopes?: string | null }): string[] {
+    let scopes: string[] = [];
+    try {
+      scopes = JSON.parse(tokenRecord.scopes || "[]");
+    } catch {
+      scopes = [];
+    }
+    let session = mcpContext.fullControlService.getActiveSession(tokenRecord.id);
+    if (!session && mcpContext.db) {
+      try {
+        const conn = mcpContext.db
+          .prepare("SELECT id, client_type FROM ai_connections WHERE token_id = ?")
+          .get(tokenRecord.id) as { id: string; client_type: string } | undefined;
+        if (conn) {
+          session =
+            mcpContext.fullControlService.getActiveSession(conn.id) ||
+            mcpContext.fullControlService.getActiveSession(conn.client_type);
+        }
+      } catch {}
+    }
+    if (session) {
+      scopes = Array.from(new Set([...scopes, "read", "write", "execute", "delete", "filesystem-full"]));
+    }
+    return scopes;
+  }
+
+  /**
+   * Nexus 1.4.9 ingress rule for /mcp on :18080.
+   *  - No Authorization: allowed only for local requests (evaluateTokenlessAccess), else 401.
+   *  - Bridge / management token: forwarded with full gateway access.
+   *  - mcp_oa_ OAuth token: forwarded as-is; the gateway validates it.
+   *  - Any other token must be a valid lb_ MCP token; its scopes are returned for enforcement.
+   */
+  function authorizeIngress(request: FastifyRequest): IngressResult {
+    const authHeader = request.headers.authorization;
+    const bridgeToken = process.env.NEXUS_BRIDGE_TOKEN || process.env.LOCALBRIDGE_MANAGEMENT_TOKEN || "";
+
+    if (!authHeader || authHeader.trim() === "") {
+      const verdict = evaluateTokenlessAccess({
+        remoteAddress: request.raw.socket.remoteAddress,
+        headers: request.headers as Record<string, string | string[] | undefined>,
+      });
+      if (verdict.allow) return { ok: true, passOriginalAuth: false, scopes: null };
+      return {
+        ok: false,
+        status: 401,
+        code: "MISSING_TOKEN",
+        error: "Unauthorized: a Bearer token is required for non-local requests",
+        description: `Bearer token required (${verdict.reason})`,
+      };
+    }
+
+    const rawToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : authHeader.trim();
+    if (rawToken === "") {
+      return {
+        ok: false,
+        status: 401,
+        code: "MISSING_TOKEN",
+        error: "Unauthorized: empty Bearer token",
+        description: "Bearer token required",
+      };
+    }
+    if (rawToken.startsWith("mcp_oa_")) {
+      return { ok: true, passOriginalAuth: true, scopes: null };
+    }
+    if (
+      (bridgeToken !== "" && rawToken === bridgeToken) ||
+      (!!options.managementSecret && rawToken === options.managementSecret) ||
+      (tokenService.validateManagementToken && tokenService.validateManagementToken(rawToken).valid)
+    ) {
+      return { ok: true, passOriginalAuth: false, scopes: null };
+    }
+
+    const validation = tokenService.validateMcpToken(rawToken);
+    if (!validation.valid || !validation.tokenRecord) {
+      let code = "TOKEN_NOT_FOUND";
+      if (validation.reason === "INVALID_TOKEN_TYPE") code = "INVALID_TOKEN_TYPE";
+      else if (validation.reason === "TOKEN_REVOKED") code = "TOKEN_REVOKED";
+      else if (validation.reason === "TOKEN_EXPIRED") code = "TOKEN_EXPIRED";
+      return {
+        ok: false,
+        status: 401,
+        code,
+        error: `Unauthorized: ${validation.reason ?? "Invalid token"}`,
+        description: validation.reason || "Invalid token",
+      };
+    }
+    return { ok: true, passOriginalAuth: false, scopes: effectiveScopesFor(validation.tokenRecord) };
+  }
+
+  function sendIngressDenied(reply: FastifyReply, r: Extract<IngressResult, { ok: false }>) {
+    reply.header(
+      "WWW-Authenticate",
+      `Bearer realm="Nexus", error="invalid_token", error_description="${r.description}"`
+    );
+    return reply.status(r.status).send({ error: r.error, code: r.code });
+  }
+
   // 2. Handle /mcp probes, SSE streamable connections, and ingress GET/OPTIONS
   fastify.route({
     method: ["GET", "OPTIONS", "DELETE", "PUT", "PATCH"],
@@ -261,37 +365,12 @@ export const mcpRoutes: FastifyPluginAsync<McpRoutesOptions> = async (
         });
       }
 
-      // Ingress Token Authentication Gate for GET:
-      const authHeader = request.headers.authorization;
-      let passOriginalAuth = false;
-      const bridgeToken = (process.env.NEXUS_BRIDGE_TOKEN || process.env.LOCALBRIDGE_MANAGEMENT_TOKEN || "");
-
-      if (authHeader) {
-        const rawToken = authHeader.startsWith("Bearer ")
-          ? authHeader.slice(7).trim()
-          : authHeader.trim();
-        if (rawToken.startsWith("mcp_oa_")) {
-          passOriginalAuth = true;
-        } else if (
-          rawToken === bridgeToken ||
-          rawToken === options.managementSecret ||
-          (tokenService.validateManagementToken && tokenService.validateManagementToken(rawToken).valid)
-        ) {
-          passOriginalAuth = false;
-        } else {
-          const validation = tokenService.validateMcpToken(rawToken);
-          if (!validation.valid) {
-            reply.header(
-              "WWW-Authenticate",
-              `Bearer realm="Nexus", error="invalid_token", error_description="${validation.reason || "Invalid token"}"`
-            );
-            return reply.status(401).send({
-              error: `Unauthorized: ${validation.reason ?? "Invalid token"}`,
-              code: "INVALID_TOKEN",
-            });
-          }
-        }
+      // Ingress Token Authentication Gate for GET (Nexus 1.4.9): same rule as POST.
+      const ingress = authorizeIngress(request);
+      if (!ingress.ok) {
+        return sendIngressDenied(reply, ingress);
       }
+      const passOriginalAuth = ingress.passOriginalAuth;
 
       if (
         request.headers["x-nexus-internal"] === "true" ||
@@ -358,45 +437,30 @@ export const mcpRoutes: FastifyPluginAsync<McpRoutesOptions> = async (
         process.env.NEXUS_DIRECT_MCP === "true";
 
       if (!isDownstreamCoreExecution) {
-        // Ingress Authentication Gate: Validate token via 18080's TokenService
-        const authHeader = request.headers.authorization;
-        let passOriginalAuth = false;
-        const bridgeToken = (process.env.NEXUS_BRIDGE_TOKEN || process.env.LOCALBRIDGE_MANAGEMENT_TOKEN || "");
-
-        if (authHeader) {
-          const rawToken = authHeader.startsWith("Bearer ")
-            ? authHeader.slice(7).trim()
-            : authHeader.trim();
-          if (rawToken.startsWith("mcp_oa_")) {
-            passOriginalAuth = true;
-          } else if (
-            rawToken === bridgeToken ||
-            rawToken === options.managementSecret ||
-            (tokenService.validateManagementToken && tokenService.validateManagementToken(rawToken).valid)
-          ) {
-            passOriginalAuth = false;
-          } else {
-            const validation = tokenService.validateMcpToken(rawToken);
-            if (!validation.valid) {
-              let code = "TOKEN_NOT_FOUND";
-              if (validation.reason === "INVALID_TOKEN_TYPE") {
-                code = "INVALID_TOKEN_TYPE";
-              } else if (validation.reason === "TOKEN_REVOKED") {
-                code = "TOKEN_REVOKED";
-              } else if (validation.reason === "TOKEN_EXPIRED") {
-                code = "TOKEN_EXPIRED";
-              }
-              reply.header(
-                "WWW-Authenticate",
-                `Bearer realm="Nexus", error="invalid_token", error_description="${validation.reason || "Invalid token"}"`
-              );
-              return reply.status(401).send({
-                error: `Unauthorized: ${validation.reason ?? "Invalid token"}`,
-                code,
-              });
-            }
+        // Ingress Authentication Gate (Nexus 1.4.9): token required unless the request is
+        // local per evaluateTokenlessAccess; lb_ scopes are enforced before forwarding.
+        const ingress = authorizeIngress(request);
+        if (!ingress.ok) {
+          return sendIngressDenied(reply, ingress);
+        }
+        if (ingress.scopes) {
+          const decision = checkGatewayScopes(request.body, ingress.scopes);
+          if (!decision.allow) {
+            return reply.status(403).send({
+              jsonrpc: "2.0",
+              error: {
+                code: -32003,
+                message:
+                  decision.requiredScope === "full"
+                    ? `Forbidden: tool "${decision.tool}" requires a token with read, write and execute scopes`
+                    : `Forbidden: tool "${decision.tool}" requires scope "${decision.requiredScope}"`,
+                data: { code: "MCP_SCOPE_DENIED", requiredScope: decision.requiredScope, tool: decision.tool },
+              },
+              id: decision.id ?? null,
+            });
           }
         }
+        const passOriginalAuth = ingress.passOriginalAuth;
 
         // Forward ingress request to Nexus MCP Gateway (:8787)
         return proxyToGateway(request, reply, passOriginalAuth, request.url);

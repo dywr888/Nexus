@@ -155,3 +155,66 @@ export function evaluateRequest(input: GuardInput): GuardResult {
   const corsOrigin = trustedOrigin && input.origin !== undefined ? input.origin : null;
   return { allow: true, corsOrigin, browser: isBrowser };
 }
+
+/**
+ * Token-free access rule (Nexus 1.4.9).
+ *
+ * A request may skip the Authorization header only when ALL of these hold:
+ *  - the TCP peer is a loopback address (127.0.0.1, ::1, ::ffff:127.0.0.1);
+ *  - it carries no proxy/tunnel forwarding header (CF-Connecting-IP, CF-Ray,
+ *    X-Forwarded-*, X-Real-IP, Forwarded and similar; see FORWARDING_HEADERS), so traffic that a
+ *    local tunnel process relays from the internet is not treated as local;
+ *  - its Host header, when present, is a loopback name;
+ *  - its Origin is absent or a trusted browser origin (see isTrustedBrowserOrigin).
+ * Everything else must present a valid token or receive 401.
+ */
+export const FORWARDING_HEADERS = [
+  "cf-connecting-ip",
+  "cf-ray",
+  "x-forwarded-for",
+  "x-forwarded-host",
+  "x-forwarded-proto",
+  "x-real-ip",
+  "x-original-host",
+  "true-client-ip",
+  "fastly-client-ip",
+  "forwarded",
+] as const;
+
+export interface TokenlessInput {
+  remoteAddress: string | undefined;
+  headers: Record<string, string | string[] | undefined>;
+}
+
+export type TokenlessVerdict = { allow: true } | { allow: false; reason: string };
+
+const LOOPBACK_PEERS = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
+
+function headerValue(v: string | string[] | undefined): string | undefined {
+  if (v === undefined) return undefined;
+  return Array.isArray(v) ? v[0] : v;
+}
+
+export function evaluateTokenlessAccess(input: TokenlessInput): TokenlessVerdict {
+  const peer = (input.remoteAddress || "").trim();
+  if (!LOOPBACK_PEERS.has(peer)) return { allow: false, reason: "NOT_LOOPBACK_PEER" };
+
+  for (const h of FORWARDING_HEADERS) {
+    if (input.headers[h] !== undefined) return { allow: false, reason: "FORWARDED_REQUEST" };
+  }
+
+  const host = headerValue(input.headers["host"]);
+  if (host !== undefined && host.trim() !== "") {
+    const name = hostnameOf(host);
+    if (name !== "127.0.0.1" && name !== "localhost" && name !== "::1") {
+      return { allow: false, reason: "NON_LOOPBACK_HOST" };
+    }
+  }
+
+  const origin = headerValue(input.headers["origin"]);
+  if (origin !== undefined && origin.trim() !== "" && !isTrustedBrowserOrigin(origin)) {
+    return { allow: false, reason: "ORIGIN_NOT_TRUSTED" };
+  }
+
+  return { allow: true };
+}

@@ -113,3 +113,40 @@ describe("isTrustedBrowserOrigin", () => {
     expect(isTrustedBrowserOrigin("http://kimi.com")).toBe(false);
   });
 });
+
+import { evaluateTokenlessAccess } from "../src/http-guard.js";
+
+describe("bridge tokenless access rule (1.4.9)", () => {
+  const local = { host: "127.0.0.1:8787" };
+  it("allows a plain loopback request with no Origin", () => {
+    expect(evaluateTokenlessAccess({ remoteAddress: "127.0.0.1", headers: local }).allow).toBe(true);
+    expect(evaluateTokenlessAccess({ remoteAddress: "::1", headers: { host: "localhost:8787" } }).allow).toBe(true);
+    expect(evaluateTokenlessAccess({ remoteAddress: "::ffff:127.0.0.1", headers: local }).allow).toBe(true);
+  });
+  it("allows loopback with a trusted Origin (WebAgent on an allowlisted chat site or extension)", () => {
+    for (const origin of ["https://chat.deepseek.com", "chrome-extension://abcdef"]) {
+      expect(evaluateTokenlessAccess({ remoteAddress: "127.0.0.1", headers: { ...local, origin } }).allow).toBe(true);
+    }
+  });
+  it("rejects non-loopback peers", () => {
+    const r = evaluateTokenlessAccess({ remoteAddress: "192.168.1.5", headers: local });
+    expect(r).toEqual({ allow: false, reason: "NOT_LOOPBACK_PEER" });
+    expect(evaluateTokenlessAccess({ remoteAddress: undefined, headers: local }).allow).toBe(false);
+  });
+  it("rejects loopback requests relayed by a tunnel or proxy", () => {
+    for (const h of ["cf-connecting-ip", "cf-ray", "x-forwarded-for", "x-forwarded-host", "x-real-ip", "forwarded"]) {
+      const r = evaluateTokenlessAccess({ remoteAddress: "127.0.0.1", headers: { ...local, [h]: "203.0.113.9" } });
+      expect(r).toEqual({ allow: false, reason: "FORWARDED_REQUEST" });
+    }
+  });
+  it("rejects a non-loopback Host", () => {
+    const r = evaluateTokenlessAccess({ remoteAddress: "127.0.0.1", headers: { host: "abc.trycloudflare.com" } });
+    expect(r).toEqual({ allow: false, reason: "NON_LOOPBACK_HOST" });
+  });
+  it("rejects untrusted and look-alike origins", () => {
+    for (const origin of ["https://evil.example", "https://deepseek.com.evil.io", "null", "http://chatgpt.com"]) {
+      const r = evaluateTokenlessAccess({ remoteAddress: "127.0.0.1", headers: { ...local, origin } });
+      expect(r).toEqual({ allow: false, reason: "ORIGIN_NOT_TRUSTED" });
+    }
+  });
+});

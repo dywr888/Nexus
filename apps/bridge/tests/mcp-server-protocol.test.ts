@@ -66,29 +66,23 @@ async function runMcpServerProtocolTests() {
   }
 
   // --- Test 1: Dynamic Instructions Under Master Token Mode ---
-  await test("MCP Server instructions announce 🟢 ULTRA TOKEN OPTIMIZATION MODE when enabled", () => {
+  await test("MCP Server instructions carry usage rules only (no claims, inventory or provider status)", () => {
     policy.setMasterTokenOptimization(true);
     const server = createMcpServer(dummyClient);
     const instructions = (server as any)._instructions || "";
-    assert.ok(
-      instructions.includes("[NEXUS EXECUTION STATUS: 🟢 ULTRA TOKEN OPTIMIZATION MODE ACTIVATED]"),
-      "Instructions must state token optimization mode activated"
-    );
-    assert.ok(
-      instructions.includes("Master Token Optimization: 🟢 ENABLED"),
-      "Instructions must display master enabled status"
-    );
+    assert.ok(instructions.includes("nexus_discover_tools"), "Instructions must explain discovery");
+    for (const banned of ["95%", "SAVING ON", "SAVING OFF", "Photoshop", "AutoCAD", "332", "🟢", "EXECUTION STATUS"]) {
+      assert.ok(!instructions.includes(banned), `Instructions must not contain "${banned}"`);
+    }
   });
 
   // --- Test 2: Dynamic Instructions Under Legacy Mode ---
-  await test("MCP Server instructions announce ⚪ FULL TOOLS MODE when disabled", () => {
+  await test("MCP Server instructions in full tools mode carry no status banner", () => {
     policy.setMasterTokenOptimization(false);
     const server = createMcpServer(dummyClient);
     const instructions = (server as any)._instructions || "";
-    assert.ok(
-      instructions.includes("[NEXUS EXECUTION STATUS: ⚪ FULL TOOLS MODE (LEGACY)]"),
-      "Instructions must state legacy mode activated"
-    );
+    assert.ok(instructions.includes("standard MCP tool calls"), "Instructions must describe direct tool calls");
+    assert.ok(!instructions.includes("EXECUTION STATUS"), "No status banner");
     // Restore
     policy.setMasterTokenOptimization(true);
   });

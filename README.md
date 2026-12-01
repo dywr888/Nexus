@@ -73,6 +73,8 @@ Integration notes are based on each client's documented MCP support; not every c
 ### Option B: Connect Your AI Client
 
 > **Security Tip**: Start with **`Read-Only` (default)** when testing a new client or lightweight local model. Verify your workspace boundaries before enabling `Read & Write` or `Full Control`.
+>
+> **Access rules for `/mcp` (v1.4.9)**: a request may omit the token only when it comes from this machine (loopback address, no tunnel or proxy forwarding headers, loopback `Host`) and its browser origin, if any, is the WebAgent extension, the desktop app, a loopback page or a supported AI site. WebAgent uses this path. Everything else needs a token. `lb_` token scopes are enforced on both `8787` and `18080`: a Read-Only token cannot call write tools, and a Read & Write token cannot run scripts or commands. Requests without a token are not scope-limited, so any program on your machine, or a script on a supported AI site if that site were compromised, can use Nexus fully while it runs. Details: [HTTP_ROUTES.md](docs/HTTP_ROUTES.md#mcp-access-rules-v149).
 
 1. **Authorize a workspace**: In **Nexus Control Center → Workspace → Projects**, click **Authorize Project** and select your folder (start with `read-only` to test).
 2. **Copy your local token**: Go to **Settings → AI Connections**, select **`Read-Only (Default)`** (or `Read & Write` / `Full Control` once verified), and copy the `lb_...` token.
@@ -122,7 +124,7 @@ ChatGPT connects to Nexus directly, without WebAgent. The desktop app ships Open
 3. Click **Configure Tunnel**, enter the Tunnel ID and the API key as **Runtime API Key**, click **Save & Connect**, then **Test Readiness** until it shows **ChatGPT Ready**. If you need a proxy, pick **System Proxy** or **Custom Proxy** under Outbound Network.
 4. In ChatGPT, open **Plugins → Add → Add custom MCP server**, name it `Nexus`, choose **Tunnel** and your tunnel, set **Authentication** to **No authentication**, accept the warning and click **Create as a plugin**.
 
-Security: ChatGPT can reach Nexus only through the tunnel in your own OpenAI organization. Nexus adds `Authorization: Bearer lb_…` to every request the tunnel client forwards to the local MCP endpoint, then validates that token and enforces its scopes; an invalid token gets `401`. ChatGPT can do no more than the token allows, except while a **Full Control (Extended)** session is active (the session mode, not the Full Control token preset), which temporarily grants full permissions. Anyone who can use your ChatGPT account can call these tools within the token's scopes. The Runtime API Key and the token are stored with Windows DPAPI and passed only to the tunnel client. **Stop Tunnel** stops it on its own; closing the Nexus main window shuts down Nexus and the tunnel. Tested on Windows 11 with Nexus 1.4.8 on December 1, 2026.
+Security: ChatGPT can reach Nexus only through the tunnel in your own OpenAI organization. From v1.4.9, a request that arrives through a tunnel or proxy must carry a valid token: without one it gets `401 MISSING_TOKEN`, with an unknown one `401 TOKEN_NOT_FOUND`. A request with an `lb_` token is limited to that token's scopes; for example, a Read-Only token calling a write tool gets `403` with `MCP_SCOPE_DENIED`. **Not yet verified:** whether the bundled tunnel client attaches your `lb_` token to the requests it forwards. If it does not, ChatGPT over the tunnel is refused with `401` in v1.4.9 until a follow-up release fixes it. While a **Full Control (Extended)** session is active (the session mode, not the Full Control token preset), the token temporarily has full permissions. Anyone who can use your ChatGPT account can call these tools within the token's scopes. The Runtime API Key and the token are stored with Windows DPAPI and passed only to the tunnel client. **Stop Tunnel** stops it on its own; closing the Nexus main window shuts down Nexus and the tunnel. The tunnel connection was tested on Windows 11 with Nexus 1.4.8 on December 1, 2026; the v1.4.9 token rules are covered by automated tests and have not yet been tested over the tunnel.
 
 ### Try Your First Nexus Task
 
@@ -184,7 +186,7 @@ https://github.com/user-attachments/assets/03b8ed20-e98a-4847-a789-442e8bcc199a
     <tr>
       <td width="50%">
         <img src="docs/assets/showcase/ai-connections-chatgpt.png" alt="AI Connections & DPAPI Token Scopes" />
-        <p align="center"><b>AI Connections & Token Scopes</b><br>DPAPI-secured local tokens with Read-Only, Write-Only, and Full Control presets.</p>
+        <p align="center"><b>AI Connections & Token Scopes</b><br>DPAPI-secured local tokens with Read-Only, Read & Write, and Full Control presets.</p>
       </td>
       <td width="50%">
         <img src="docs/assets/showcase/skills-center.png" alt="Skills Center & Hot-Reload Engine" />

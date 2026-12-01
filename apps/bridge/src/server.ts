@@ -1477,42 +1477,27 @@ export function createMcpServer(nexusClient: NexusClient, targetProviderId?: str
   const cleanTargetId = targetProviderId?.trim().toLowerCase();
   const isMasterTokenMode = policyManager.isMasterTokenOptimization();
 
-  // Dynamic Instructions stating token mode status clearly
+  // Initialize instructions (Nexus 1.4.9): usage rules only. No performance claims,
+  // no host capability inventory and no external provider status are sent to clients.
   let instructionsText = "";
   if (isMasterTokenMode) {
     instructionsText = `
-[NEXUS EXECUTION STATUS: 🟢 ULTRA TOKEN OPTIMIZATION MODE ACTIVATED]
-- Master Token Optimization: 🟢 ENABLED (Tokens reduced by 95%+, context footprint < 400 Tokens).
-- Built-in Host Capabilities (332 Canonical Tools Always Ready on Local Host):
-  * Browser Automation  : 🟢 Active (Persistent Chromium/Edge session, tab control, CDP navigation, DOM inspection)
-  * System Command Exec : 🟢 Active (Direct PowerShell/Cmd/Bash terminal commands, background runner)
-  * Filesystem Control  : 🟢 Active (Protected workspace read/write, code search, AST modification)
-  * Computer Use / OCR  : 🟢 Active (Desktop UI mouse/keyboard actions, WinRT OCR visual capture)
-  * Document & Worktree : 🟢 Active (Office/PDF generators, Git branch worktree isolation)
-- External MCP Provider Status:
-  * Unity (:20705)     : ${policyManager.isProviderTokenOptimization("unity-gamedev") ? "🟢 SAVING ON (nexus.unity / discover)" : "⚪ SAVING OFF (Native tools exposed)"}
-  * Blender (:9099)    : ${policyManager.isProviderTokenOptimization("blender-mcp") ? "🟢 SAVING ON (nexus.blender / discover)" : "⚪ SAVING OFF (Native tools exposed)"}
-  * Photoshop (:9095)  : ${policyManager.isProviderTokenOptimization("photoshop-mcp") ? "🟢 SAVING ON (nexus.ps / discover)" : "⚪ SAVING OFF (Native tools exposed)"}
-  * AutoCAD (:9107)    : ${policyManager.isProviderTokenOptimization("autocad") ? "🟢 SAVING ON (nexus.cad / discover)" : "⚪ SAVING OFF (Native tools exposed)"}
-  * Playwright (:9100) : ${policyManager.isProviderTokenOptimization("playwright") ? "🟢 SAVING ON (nexus.browser / discover)" : "⚪ SAVING OFF (Native tools exposed)"}
-- Token Efficiency & Safety Rules (Strictly Follow):
-  1. Single-Turn Batching (Recommended): For complex or multi-step tasks (Unity scene setup, Blender modeling/rendering, CAD drafting, batch file operations, test automation), NEVER loop atomic tools step-by-step. ALWAYS write a cohesive Python script and invoke via 'nexus_run_script(script=...)'. This delivers full tasks in a single turn and cuts token usage by 95%+.
-  2. Targeted Discovery: Call 'nexus_discover_tools(query=...)' with clear intent keywords to get exact tool names and signatures. Avoid redundant or broad discovery queries.
-  3. Strict Atomic Action Protocol (nexus_execute_action Golden Rules):
-     Rule 1: Atomic Tools Only. NEVER forward top-level meta-tools (discover_tools, run_script, batch_execute, parallel_fanout, etc.) through execute_action; call them directly.
-     Rule 2: Exact Tool Names. Never guess aliases. Discover first if unsure.
-     Rule 3: Strict Schema Compliance. Never invent parameters or wrapper keys.
-     Rule 4: Explicit User Consent Required for: Vault/credentials, wiretaps/sniffing, process inspection, external AI relay, event traps, and destructive/modifying file writes.
-     Rule 5: Transparent Raw Errors. Report failure verbatim; do NOT switch tools silently.
-     Rule 6: Zero Credential Leakage. Never read, echo, or extrapolate keys, tokens, or auth headers.
-     Rule 7: Unreliable Result Warning. When encountering empty/abnormal responses, explicitly warn the user that results may be unreliable.
-     Rule 8: Two-Line Handoff Contract. After each action, provide a 1-2 sentence execution summary and explicitly state verification status.
+Nexus exposes a small set of meta-tools. Usage rules:
+1. Batching: for multi-step tasks, prefer one 'nexus_run_script(script=...)' call over many single-step calls.
+2. Discovery: call 'nexus_discover_tools(query=...)' with specific keywords to get exact tool names and parameters.
+3. nexus_execute_action:
+   - Atomic tools only. Call meta-tools (discover_tools, run_script, batch_execute, parallel_fanout) directly, not through execute_action.
+   - Use exact tool names; discover first if unsure.
+   - Follow the tool schema; do not invent parameters or wrapper keys.
+4. Ask the user before: vault or credential access, traffic capture, process inspection, relaying to another AI, event traps, and destructive or modifying file writes.
+5. Report errors verbatim; do not switch tools silently.
+6. Never read, echo or infer keys, tokens or auth headers.
+7. If a result is empty or unusual, tell the user it may be unreliable.
+8. After each action, give a 1-2 sentence summary and say whether it was verified.
 `.trim();
   } else {
     instructionsText = `
-[NEXUS EXECUTION STATUS: ⚪ FULL TOOLS MODE (LEGACY)]
-- Master Token Optimization: ⚪ DISABLED (All native tools exposed directly in tools list).
-- Call individual tools directly via standard Model Context Protocol function calling.
+Nexus exposes its tools directly. Call them with standard MCP tool calls.
 `.trim();
   }
 

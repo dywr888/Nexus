@@ -64,7 +64,7 @@ const BRIDGE_TOKEN =
   crypto.randomBytes(32).toString("hex");
 const CORE_URL = process.env.NEXUS_CORE_URL || "http://127.0.0.1:18080";
 
-import { isTrustedBrowserOrigin, evaluateRequest, configuredAllowedHosts } from "./http-guard.js";
+import { isTrustedBrowserOrigin, evaluateRequest, configuredAllowedHosts, evaluateTokenlessAccess } from "./http-guard.js";
 export { isTrustedBrowserOrigin } from "./http-guard.js";
 
 const isResourceVerification =
@@ -206,6 +206,50 @@ export function getTrustedClientIp(req: http.IncomingMessage): string {
     return String(raw).split(",")[0].trim();
   }
   return remoteAddr || "unknown";
+}
+
+/**
+ * Forwards an MCP request carrying an lb_ token to the Core Server's /mcp ingress
+ * (CORE_URL), streaming the response back unchanged. The Core Server validates the token
+ * and its scopes, then proxies allowed requests back to this bridge with the bridge token.
+ */
+function forwardToCoreIngress(req: http.IncomingMessage, res: http.ServerResponse, body: string): void {
+  let target: URL;
+  try {
+    target = new URL("/mcp" + (req.url && req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : ""), CORE_URL);
+  } catch {
+    res.writeHead(502, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ error: "Bad Gateway: invalid core URL", code: "CORE_UNREACHABLE" }));
+    return;
+  }
+  const headers: http.OutgoingHttpHeaders = { ...req.headers, host: target.host };
+  delete headers["connection"];
+  delete headers["keep-alive"];
+  delete headers["transfer-encoding"];
+  delete headers["upgrade"];
+  headers["content-length"] = Buffer.byteLength(body);
+  const upstream = http.request(
+    {
+      hostname: target.hostname,
+      port: target.port || 80,
+      path: target.pathname + target.search,
+      method: req.method || "POST",
+      headers,
+    },
+    (up) => {
+      res.writeHead(up.statusCode || 502, up.headers);
+      up.pipe(res);
+    }
+  );
+  upstream.on("error", (err) => {
+    if (!res.headersSent) {
+      res.writeHead(502, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: `Bad Gateway: Core Server not reachable: ${err.message}`, code: "CORE_UNREACHABLE" }));
+    } else {
+      res.end();
+    }
+  });
+  upstream.end(body);
 }
 
 export const authRateLimiter = new RateLimiter(5, 60 * 1000, 10000);
@@ -2687,13 +2731,60 @@ const server = http.createServer(async (req, res) => {
     const clientIp = getTrustedClientIp(req);
     const isLoopback = clientIp === "127.0.0.1" || clientIp === "::1" || clientIp === "::ffff:127.0.0.1";
 
-    // Authentication Gate:
-    // 1) If Authorization header is provided, validate strictly (Bearer or OAuth)
-    // 2) If no Authorization header is provided, permit unauthenticated access (supports
-    //    ChatGPT "无身份验证" mode, public tool discovery, and loopback clients)
+    // Authentication Gate (Nexus 1.4.9):
+    // 1) If an Authorization header is provided, validate it strictly (Bearer or OAuth);
+    //    an invalid token is rejected with 401, from loopback too.
+    // 2) Without an Authorization header, only local requests are accepted: loopback peer,
+    //    no tunnel/proxy forwarding headers, loopback Host, and an absent or trusted Origin
+    //    (see evaluateTokenlessAccess). Everything else gets 401, initialize included.
+    const tokenless = req.headers.authorization
+      ? null
+      : evaluateTokenlessAccess({
+          remoteAddress: req.socket.remoteAddress,
+          headers: req.headers as Record<string, string | string[] | undefined>,
+        });
+    if (tokenless && !tokenless.allow) {
+      const wwwAuth = buildWwwAuthenticateHeader(baseUrl, "invalid_token");
+      res.setHeader("WWW-Authenticate", wwwAuth);
+      res.setHeader("Link", `<${baseUrl}/.well-known/oauth-protected-resource>; rel="oauth-protected-resource"`);
+      res.writeHead(401, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          error: {
+            code: -32000,
+            message: "Unauthorized: a Bearer token is required for non-local requests",
+            data: { code: "MISSING_TOKEN", reason: tokenless.reason },
+          },
+          id: parsedBody?.id ?? null,
+        })
+      );
+      logMcpRequest({
+        method: parsedBody?.method || "POST",
+        ip: req.socket.remoteAddress,
+        durationMs: Date.now() - startTime,
+        success: false,
+        error: `MISSING_TOKEN (${tokenless.reason})`,
+      });
+      return;
+    }
     if (req.headers.authorization) {
       const authCheck = validateRequestAuth(req.headers.authorization, BRIDGE_TOKEN, oauthStore);
-      if (!authCheck.valid && !isLoopback) {
+      // lb_ access tokens are issued and validated by the Core Server. Hand the request to
+      // the Core Server's /mcp ingress, which validates the token, enforces its scopes and
+      // forwards allowed requests back here with the bridge token (Nexus 1.4.9).
+      if (!authCheck.valid && /^Bearer\s+lb_/i.test(String(req.headers.authorization).trim())) {
+        forwardToCoreIngress(req, res, bodyStr);
+        logMcpRequest({
+          method: parsedBody?.method || "POST",
+          ip: req.socket.remoteAddress,
+          durationMs: Date.now() - startTime,
+          success: true,
+          error: "forwarded lb_ token request to core ingress",
+        });
+        return;
+      }
+      if (!authCheck.valid) {
         const wwwAuth = buildWwwAuthenticateHeader(baseUrl, "invalid_token");
         res.setHeader("WWW-Authenticate", wwwAuth);
         res.setHeader("Link", `<${baseUrl}/.well-known/oauth-protected-resource>; rel="oauth-protected-resource"`);

@@ -131,6 +131,11 @@ The system consists of four primary components:
 - **What users can do now**: open AI sites only while using them with Nexus and close unneeded tabs while Nexus runs; in the desktop app, check that MCP Servers → Global MCP Safety shows PROTECTED and review which external MCP servers are trusted. Local processes running as the user are out of scope by design.
 - **Not affected**: management routes that require the per-install management token.
 
+### Token-Free `/mcp` Access (v1.4.9)
+- **Rule**: `/mcp` accepts a request without a token only from this machine (loopback peer, no forwarding headers, loopback `Host`) with no browser origin or a trusted one. Tunnel and proxy traffic needs a token. See [HTTP_ROUTES.md](HTTP_ROUTES.md#mcp-access-rules-v149).
+- **Residual risk**: requests without a token have full access. Two kinds of caller can make them: (1) any program running locally as the user; (2) scripts on a trusted AI site, if that site were compromised (e.g. XSS), from the user's browser while Nexus runs. Websites outside the trusted list cannot call `/mcp` from the browser.
+- **Scopes**: `lb_` token scopes are enforced on `8787` and `18080` from v1.4.9. Before v1.4.9 they were not applied to tool calls forwarded through the gateway.
+
 ### Vector 7: Malicious Web Content & XSS in Desktop Activity/Audit
 - **Threat**: Project filenames, file contents, or error messages containing HTML/JavaScript tags (`<script>alert(1)</script>`) executed within the Desktop UI webview.
 - **Impact**: Local webview compromise, session hijacking, or unauthorized approval clicks.
