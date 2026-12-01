@@ -22,6 +22,7 @@ import {
 } from "./project-builder/index.js";
 import { ProviderRuntime, DynamicCatalog, McpSecurityPolicyManager, ScriptRunner, TokenGuardrail, HandleManager, isBlenderTool, executeBlenderScript, getBlenderSceneInfo, findBlenderExecutable } from "./generic-mcp/index.js";
 import { UnityGameDevMcpProvider } from "./unity-gamedev-provider.js";
+import { BRIDGE_VERSION } from "./version.js";
 
 export { CANONICAL_TOOL_COUNT };
 
@@ -1518,7 +1519,7 @@ export function createMcpServer(nexusClient: NexusClient, targetProviderId?: str
   const server = new Server(
     {
       name: cleanTargetId ? `nexus-mcp-bridge [${cleanTargetId}]` : "nexus-mcp-bridge",
-      version: "1.4.0",
+      version: BRIDGE_VERSION,
     },
     {
       capabilities: {

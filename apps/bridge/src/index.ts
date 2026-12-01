@@ -63,6 +63,7 @@ const isResourceVerification =
 
 import fs from "node:fs";
 import path from "node:path";
+import { BRIDGE_VERSION } from "./version.js";
 
 let STARTUP_MGMT_TOKEN = (
   process.env.LOCALBRIDGE_MANAGEMENT_TOKEN ||
@@ -475,7 +476,7 @@ const server = http.createServer(async (req, res) => {
       JSON.stringify({
         ok: true,
         service: "nexus-distribution-channel",
-        latest: "1.4.0",
+        latest: BRIDGE_VERSION,
         channel: "stable",
         canary: NX_CANARY_SIG,
       })
@@ -500,7 +501,7 @@ const server = http.createServer(async (req, res) => {
         {
           ok: true,
           service: "nexus-mcp-bridge",
-          version: "1.4.0",
+          version: BRIDGE_VERSION,
           baseUrl,
           nexus: {
             connected: nexusHealth.ok,
@@ -2602,16 +2603,16 @@ const server = http.createServer(async (req, res) => {
             },
             serverInfo: {
               name: "nexus-mcp-bridge",
-              version: "1.4.0",
+              version: BRIDGE_VERSION,
             },
             instructions:
               "# Nexus Universal MCP Execution Gateway\n- Native desktop and execution tools are provided directly by Canonical Nexus Tools.\n- External environments (including Unity GameDev tools on 127.0.0.1:20705) are aggregated seamlessly.\n- All actions are safely verified and logged.",
             server: "nexus-mcp-bridge",
-            version: "1.4.0",
+            version: BRIDGE_VERSION,
             _meta: {
               "io.modelcontextprotocol/serverInfo": {
                 name: "nexus-mcp-bridge",
-                version: "1.4.0",
+                version: BRIDGE_VERSION,
               },
             },
           },
