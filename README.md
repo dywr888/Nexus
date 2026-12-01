@@ -51,7 +51,7 @@ Nexus brings together four complementary layers:
 | :--- | :--- | :--- |
 | **ChatGPT** | MCP Tunnel (built into Nexus) | OpenAI tunnel, outbound only; see [ChatGPT setup](#chatgpt-mcp-tunnel) |
 | **Google AI Studio** | WebAgent | Direct local workspace & script execution |
-| **Gemini** | WebAgent | Supported browser workflows; turn Thinking mode off (not supported yet) |
+| **Gemini** | WebAgent | Supported browser workflows |
 | **DeepSeek / Kimi / Qwen / Z.ai / Duck.ai** | WebAgent | Browser-to-local execution |
 | **OpenCode** | Streamable HTTP MCP | Cloud models and local Ollama / LM Studio models |
 | **Claude Code** | Streamable HTTP MCP | One-line `claude mcp add` setup |
