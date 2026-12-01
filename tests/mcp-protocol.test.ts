@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import { buildApp, type BuiltAppResult } from "../apps/server/src/app.js";
 import { AppConfigSchema } from "@localbridge/shared";
 import { MCP_PROTOCOL_VERSION } from "../apps/server/src/mcp/types.js";
+import { MAX_MCP_BODY_BYTES } from "../apps/server/src/mcp/types.js";
+import { EXPECTED_SERVER_TOOL_COUNT } from "./helpers/tool-inventory.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -79,7 +81,7 @@ describe("Phase 10 - MCP Protocol Compliance & Transport Hardening", () => {
       paused: false,
       version: "1.1.0",
       protocolVersion: "2026-07-28",
-      toolsCount: 332,
+      toolsCount: EXPECTED_SERVER_TOOL_COUNT,
     });
   });
 
@@ -137,7 +139,9 @@ describe("Phase 10 - MCP Protocol Compliance & Transport Hardening", () => {
 
     expect(res.statusCode).toBe(403);
     const data = JSON.parse(res.body);
-    expect(data.code).toBe("HOST_NOT_ALLOWED");
+    // No Origin header: not a browser request, so the remote-origin gate refuses it.
+    // Browser requests with a foreign Host get HOST_NOT_ALLOWED (tested in tunnel-exposure-security).
+    expect(data.code).toBe("ORIGIN_NOT_ALLOWED");
   });
 
   it("accepts valid MCP-Protocol-Version: 2026-07-28 header", async () => {
@@ -215,9 +219,8 @@ describe("Phase 10 - MCP Protocol Compliance & Transport Hardening", () => {
     expect(data.error.message).toContain('Header Mcp-Name "localbridge_file_read" does not match tool name');
   });
 
-  it("enforces 1 MiB body size limit", async () => {
-    // Large payload > 1 MiB
-    const largePadding = "x".repeat(1024 * 1024 + 100);
+  it("enforces the /mcp body size limit (MAX_MCP_BODY_BYTES)", async () => {
+    const largePadding = "x".repeat(MAX_MCP_BODY_BYTES + 100);
     const res = await fetch(`http://127.0.0.1:${serverPort}/mcp`, {
       method: "POST",
       headers: {

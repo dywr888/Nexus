@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { RunnerRpcMethods } from "@localbridge/protocol";
+import { EXPECTED_SERVER_TOOL_COUNT } from "./helpers/tool-inventory.js";
 
 describe("Nexus Four Core Infrastructure MCP Server Integration", () => {
   let tmpDir: string;
@@ -109,7 +110,7 @@ describe("Nexus Four Core Infrastructure MCP Server Integration", () => {
     expect(toolNames).toContain("localbridge_metrics_get");
     expect(toolNames).toContain("localbridge_observability_summary");
 
-    expect(toolNames.length).toBe(297);
+    expect(toolNames.length).toBe(EXPECTED_SERVER_TOOL_COUNT);
   });
 
   it("executes Plan & Todo MCP tool calls successfully", async () => {

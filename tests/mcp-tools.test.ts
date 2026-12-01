@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { buildApp, type BuiltAppResult } from "../apps/server/src/app.js";
 import { AppConfigSchema } from "@localbridge/shared";
 import { TOOL_ANNOTATIONS } from "../apps/server/src/mcp/annotations.js";
+import { EXPECTED_SERVER_TOOL_COUNT } from "./helpers/tool-inventory.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -192,7 +193,7 @@ describe("Phase 10 - MCP Tool Registry & Annotation Audit", () => {
   });
 
   it("registers all official tools on tools/list", () => {
-    expect(tools.length).toBe(332);
+    expect(tools.length).toBe(EXPECTED_SERVER_TOOL_COUNT);
 
     const registeredNames = new Set(tools.map((t: any) => t.name));
     for (const expected of EXPECTED_23_TOOLS) {

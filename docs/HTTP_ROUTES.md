@@ -76,6 +76,8 @@ These apply to `/mcp` on the bridge (`8787`) and on the Core Server (`18080`).
 
 Requests without a token are not scope-limited. This is the path WebAgent and other local tools use.
 
+**Order of checks for forwarded requests.** A request that carries a forwarding header, or a `Host` other than loopback, is first checked against the remote origin rule: it must come from an allowed origin (`Origin` or `Referer` host is ChatGPT, OpenAI, Google AI Studio or DeepSeek, exact hostname or subdomain) or, with no `Origin` and no `Referer`, have a `User-Agent` that contains `openai`, `chatgpt` or `oai-`. If it does not, it gets `403` with code `ORIGIN_NOT_ALLOWED` before the token is checked. If it does and has no token, it gets `401 MISSING_TOKEN`. Tested on Windows on 2026-12-01: a request with `X-Forwarded-For` or `CF-Connecting-IP`, no token and no allowed origin or user agent got `403 ORIGIN_NOT_ALLOWED` on both ports.
+
 **With a token.** An unknown, revoked or expired token gets `401` (`TOKEN_NOT_FOUND`, `TOKEN_REVOKED`, `TOKEN_EXPIRED`), from loopback too. An empty `Bearer` value gets `401 MISSING_TOKEN`.
 
 **`lb_` token scopes.** Checked before the request is forwarded. A `tools/call` the token's scopes do not cover gets HTTP `403` with JSON-RPC error `-32003` and `data.code` `MCP_SCOPE_DENIED`, `data.requiredScope` and `data.tool`; nothing is forwarded. A batch is refused as a whole if any call in it is refused.

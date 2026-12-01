@@ -64,7 +64,9 @@ describe("P1 Security: Tunnel Exposure & Management Route Hardening", () => {
       });
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
-      expect(body.error).toMatch(/代理/);
+      // X-Forwarded-For / CF-Connecting-IP mark the request as remote, so the remote-origin
+      // gate refuses it before the proxy-header rule is reached.
+      expect(body.code).toBe("ORIGIN_NOT_ALLOWED");
     });
 
     it("rejects request to /api/emergency-stop with CF-Connecting-IP even if from 127.0.0.1", async () => {
@@ -79,7 +81,7 @@ describe("P1 Security: Tunnel Exposure & Management Route Hardening", () => {
       });
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
-      expect(body.error).toMatch(/代理/);
+      expect(body.code).toBe("ORIGIN_NOT_ALLOWED");
     });
 
     it("rejects request to /api/pause with X-Real-IP even if from 127.0.0.1", async () => {
@@ -151,7 +153,25 @@ describe("P1 Security: Tunnel Exposure & Management Route Hardening", () => {
 
       expect(res.statusCode).toBe(403);
       const body = JSON.parse(res.body);
-      expect(body.code).toBe("HOST_NOT_ALLOWED");
+      // A non-browser request with a non-loopback Host is refused by the remote-origin gate
+      // (HOST_NOT_ALLOWED is reserved for browser requests; see apps/bridge/src/http-guard.ts).
+      expect(body.code).toBe("ORIGIN_NOT_ALLOWED");
+    });
+
+    it("rejects a browser request with an untrusted origin and a *.trycloudflare.com host (DNS rebinding)", async () => {
+      const res = await app.inject({
+        method: "POST",
+        url: "/mcp",
+        headers: {
+          host: "random-attacker.trycloudflare.com",
+          origin: "https://random-attacker.trycloudflare.com",
+          accept: "application/json",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+      });
+      expect(res.statusCode).toBe(403);
+      expect(JSON.parse(res.body).code).toBe("HOST_NOT_ALLOWED");
     });
   });
 });

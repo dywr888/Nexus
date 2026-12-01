@@ -172,7 +172,9 @@ describe("P3-B Workflow Session Contract Tightening", () => {
     });
 
     it("verifies zodToJsonSchema generates additionalProperties: false on all session schemas", () => {
-      const { zodToJsonSchema } = require("zod-to-json-schema");
+      // Same conversion the MCP server uses (apps/server/src/mcp/schema.ts): zod 4's own
+      // z.toJSONSchema. zod-to-json-schema only understands zod 3 schemas.
+      const { z } = require("zod");
       const schemas = [
         SessionStartParamsSchema,
         SessionListParamsSchema,
@@ -184,7 +186,7 @@ describe("P3-B Workflow Session Contract Tightening", () => {
       ];
 
       for (const zodSchema of schemas) {
-        const jsonSchema = zodToJsonSchema(zodSchema) as any;
+        const jsonSchema = z.toJSONSchema(zodSchema) as any;
         expect(jsonSchema.additionalProperties).toBe(false);
       }
     });
@@ -276,7 +278,8 @@ describe("P3-B Workflow Session Contract Tightening", () => {
       const migrationsDir = path.resolve(__dirname, "../apps/server/src/db/migrations");
       const files = fs
         .readdirSync(migrationsDir)
-        .filter((f) => f.endsWith(".sql") && !f.startsWith("0008_"))
+        // Up migrations 0001-0007 only; .down.sql files share a version number with their up file.
+        .filter((f) => f.endsWith(".sql") && !f.endsWith(".down.sql") && Number.parseInt(f.slice(0, 4), 10) < 8)
         .sort();
 
       legacyDb.exec(`

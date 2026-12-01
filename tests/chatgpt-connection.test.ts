@@ -11,6 +11,7 @@ import { ServerProjectService } from "../apps/server/src/runner/project-service.
 import { RunnerRegistry } from "../apps/server/src/runner/registry.js";
 import { RunnerRpcService } from "../apps/server/src/runner/rpc-service.js";
 import { createLogger } from "@localbridge/shared";
+import { EXPECTED_SERVER_TOOL_COUNT } from "./helpers/tool-inventory.js";
 
 describe("ChatGPT Dedicated Connection Suite", () => {
   let tmpDir: string;
@@ -89,7 +90,7 @@ describe("ChatGPT Dedicated Connection Suite", () => {
     expect(conn?.status).toBe("configured");
   });
 
-  it("exclusively registers ChatGPTConnectorAdapter in AdapterRegistry with 332 tools", async () => {
+  it("exclusively registers ChatGPTConnectorAdapter in AdapterRegistry with every MCP server tool", async () => {
     const adapters = adapterRegistry.getAll();
     expect(adapters.length).toBe(1);
     expect(adapters[0].id).toBe("conn_chatgpt");
@@ -105,12 +106,12 @@ describe("ChatGPT Dedicated Connection Suite", () => {
     expect(adapter).not.toBeNull();
     const health = await adapter!.getHealth();
     expect(health.id).toBe("conn_chatgpt");
-    expect(health.toolCount).toBe(332);
+    expect(health.toolCount).toBe(EXPECTED_SERVER_TOOL_COUNT);
 
     // Test connection
     const testRes = await adapter!.testConnection();
     expect(testRes.success).toBe(true);
-    expect(testRes.toolCount).toBe(332);
+    expect(testRes.toolCount).toBe(EXPECTED_SERVER_TOOL_COUNT);
   });
 
   it("tracks interaction and error states accurately", async () => {

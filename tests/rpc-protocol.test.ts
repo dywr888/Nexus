@@ -141,7 +141,8 @@ describe("RPC Protocol Definitions & Schemas", () => {
   });
 
   it("enforces constants for limits", () => {
-    expect(MAX_RPC_MESSAGE_SIZE).toBe(1048576);
+    // 32 MiB, matching the runner WebSocket maxPayload in apps/server/src/app.ts.
+    expect(MAX_RPC_MESSAGE_SIZE).toBe(32 * 1024 * 1024);
     expect(MAX_PENDING_REQUESTS).toBe(64);
   });
 });

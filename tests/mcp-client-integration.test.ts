@@ -9,6 +9,7 @@ import { LocalBridgeRunner } from "../apps/runner/src/runner.js";
 import { RunnerDaemonConfigSchema } from "../apps/runner/src/config/schema.js";
 import { AppConfigSchema, createLogger } from "@localbridge/shared";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+import { EXPECTED_SERVER_TOOL_COUNT } from "./helpers/tool-inventory.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -185,7 +186,7 @@ describe("Phase 10 - Official MCP Client Integration (@modelcontextprotocol/clie
   it("lists all available tools via official client", async () => {
     const listResult = await client.listTools();
     expect(listResult.tools).toBeDefined();
-    expect(listResult.tools.length).toBe(332);
+    expect(listResult.tools.length).toBe(EXPECTED_SERVER_TOOL_COUNT);
 
     const toolNames = listResult.tools.map((t) => t.name);
     expect(toolNames).toContain("localbridge_project_list");

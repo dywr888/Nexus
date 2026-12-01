@@ -7,6 +7,16 @@ import { LocalBridgeRunner } from "../apps/runner/src/runner.js";
 import { initDatabase } from "../apps/server/src/db/index.js";
 import { loadConfig } from "@localbridge/shared";
 
+/** Up migrations shipped in the server, and the next unused version number. */
+function upMigrationFiles(dir: string): string[] {
+  return fs.readdirSync(dir).filter((f) => /^\d{4}_.+\.sql$/.test(f) && !f.endsWith(".down.sql")).sort();
+}
+function nextMigrationPrefix(dir: string): string {
+  const max = Math.max(...upMigrationFiles(dir).map((f) => Number.parseInt(f.slice(0, 4), 10)));
+  return String(max + 1).padStart(4, "0");
+}
+
+
 describe("Phase 12 - Crash Recovery, Approvals Expiration & State Integrity", () => {
   let tmpDir: string;
 
@@ -68,7 +78,7 @@ describe("Phase 12 - Crash Recovery, Approvals Expiration & State Integrity", ()
     // 2. Second initialization with a newly available migration
     const futureMigrations = path.join(tmpDir, "future-migrations");
     fs.cpSync(path.resolve("apps/server/src/db/migrations"), futureMigrations, { recursive: true });
-    fs.writeFileSync(path.join(futureMigrations, "0016_backup_test.sql"), "CREATE TABLE migration_backup_test (id INTEGER PRIMARY KEY);");
+    fs.writeFileSync(path.join(futureMigrations, `${nextMigrationPrefix(path.resolve("apps/server/src/db/migrations"))}_backup_test.sql`), "CREATE TABLE migration_backup_test (id INTEGER PRIMARY KEY);");
     const secondConn = initDatabase(dbPath, futureMigrations);
     try {
       expect(secondConn.backupPath).toBeDefined();

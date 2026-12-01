@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 import { isRedirectUriAllowed, OAuthStore } from "../src/oauth.js";
+import { it } from "vitest";
+
+// Was a standalone node script; wrapped so vitest runs the same assertions.
+it("OAuth redirect URI allowlist regression", async () => {
 
 console.log("=== Testing OAuth Redirect URI Allowlist Regression ===");
 
@@ -182,3 +186,4 @@ assert.equal(
 console.log("[PASS] OAuthStore isClientRedirectUriAllowed rejected malicious URI");
 
 console.log("\n=== ALL REGRESSION TESTS PASSED (100%) ===");
+});

@@ -145,6 +145,9 @@ export class RpcRouter {
       };
     }
 
+    // Mark the ID in flight; every return below removes it (early returns and the finally block).
+    this.activeRequestIds.add(strId);
+
     let validatedParams = parsed.params ?? {};
     
     // Phase 1: Schema Validation (P0-1: Must happen BEFORE ActionLedger)
@@ -219,9 +222,12 @@ export class RpcRouter {
         return {
           jsonrpc: "2.0",
           id,
+          // JSON-RPC needs a numeric code; the LocalBridge code goes in data.code, which the
+          // server turns back into a LocalBridgeError (apps/server/src/runner/registry.ts).
           error: {
-            code: err.code || "PATH_TRAVERSAL",
+            code: JsonRpcStandardErrorCode.InvalidParams,
             message: err.message || "Security validation failed",
+            data: { code: typeof err.code === "string" ? err.code : LocalBridgeErrorCode.PATH_TRAVERSAL },
           },
         };
       }

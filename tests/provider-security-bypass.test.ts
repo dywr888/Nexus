@@ -19,6 +19,7 @@ import { FilesystemService } from "../apps/runner/src/filesystem/service.js";
 import { ProjectRegistry } from "../apps/runner/src/projects/registry.js";
 import { createFileReadHandler } from "../apps/runner/src/rpc/handlers/file-read.js";
 import { ActionLedger } from "../apps/runner/src/agent-task/action-ledger.js";
+import { EXPECTED_SERVER_TOOL_COUNT } from "./helpers/tool-inventory.js";
 
 describe("Nexus Provider Security & Zero-Bypass CI Regression Suite", () => {
   let tmpSandboxDir: string;
@@ -158,7 +159,7 @@ describe("Nexus Provider Security & Zero-Bypass CI Regression Suite", () => {
           providerBypasses++;
         }
       }
-      expect(registeredToolNames.length).toBe(CANONICAL_TOOL_COUNT);
+      expect(registeredToolNames.length).toBe(EXPECTED_SERVER_TOOL_COUNT);
       expect(providerBypasses).toBe(0);
     });
 

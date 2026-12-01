@@ -13,6 +13,7 @@ import {
 } from "../packages/security/src/path/survival-boundary.js";
 import { MCP_TOOL_SCOPE } from "../apps/server/src/mcp/scope-policy.js";
 import { TOOL_ANNOTATIONS } from "../apps/server/src/mcp/annotations.js";
+import { EXPECTED_SERVER_TOOL_COUNT } from "./helpers/tool-inventory.js";
 
 describe("Production Acceptance: Nexus Full Control Mode & Universal FileSystem Tools", () => {
   let tmpBase: string;
@@ -356,9 +357,9 @@ describe("Production Acceptance: Nexus Full Control Mode & Universal FileSystem 
   // =========================================================================
   // 10. MCP TOOLS EXPOSURE: 219 tools, 0 unmapped scopes
   // =========================================================================
-  it("Point 10: All 332 MCP production tools are registered with 0 unmapped scopes", () => {
+  it("Point 10: All MCP production tools are registered with 0 unmapped scopes", () => {
     const registeredTools = Object.keys(MCP_TOOL_SCOPE);
-    expect(registeredTools.length).toBe(332);
+    expect(registeredTools.length).toBe(EXPECTED_SERVER_TOOL_COUNT);
 
     // Every single tool in MCP_TOOL_SCOPE must have an assigned scope
     for (const toolName of registeredTools) {

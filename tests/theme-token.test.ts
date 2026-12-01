@@ -11,50 +11,49 @@ describe("Light Theme & Semantic Token Quality Suite", () => {
     expect(cssContent).toContain('[data-theme="dark"]');
   });
 
+  // Theme values live in theme.css (raw palette per theme); index.css maps the semantic
+  // tokens (--bg, --surface, --input-bg, ...) onto that palette once with var(), so they
+  // follow whichever theme is active.
+  const themePath = path.resolve(process.cwd(), "apps/desktop/src/theme.css");
+  const themeContent = fs.readFileSync(themePath, "utf-8");
+  const block = (css: string, selector: RegExp) => {
+    const m = css.match(selector);
+    expect(m, `block ${selector} missing`).not.toBeNull();
+    return m![1]!;
+  };
+  const declaredTokens = (css: string) => new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map((m) => m[1]));
+
   it("confirms complete token parity between light and dark themes", () => {
+    const darkPalette = declaredTokens(block(themeContent, /:root,\s*\[data-theme="dark"\]\s*\{([^}]+)\}/));
+    const lightPalette = declaredTokens(block(themeContent, /\[data-theme="light"\]\s*\{([^}]+)\}/));
+    expect(darkPalette.size).toBeGreaterThan(10);
+    expect([...lightPalette].sort()).toEqual([...darkPalette].sort());
+
+    const semantic = block(cssContent, /:root,\s*\[data-theme="dark"\]\s*\{([^}]+)\}/);
     const requiredTokens = [
-      "--bg",
-      "--surface",
-      "--surface-muted",
-      "--surface-elevated",
-      "--border",
-      "--border-strong",
-      "--text-primary",
-      "--text-secondary",
-      "--text-muted",
-      "--input-bg",
-      "--input-text",
-      "--input-placeholder",
-      "--input-border",
-      "--accent",
-      "--accent-hover",
+      "--bg", "--surface", "--surface-muted", "--surface-elevated", "--border",
+      "--text-muted", "--input-bg", "--input-text", "--input-placeholder", "--input-border",
+      "--accent", "--accent-hover",
     ];
-
-    // Extract dark block
-    const darkMatch = cssContent.match(/\[data-theme="dark"\]\s*\{([^}]+)\}/);
-    expect(darkMatch, "Dark theme token block missing").not.toBeNull();
-    const darkBlock = darkMatch![1];
-
-    // Extract light block
-    const lightMatch = cssContent.match(/\[data-theme="light"\]\s*\{([^}]+)\}/);
-    expect(lightMatch, "Light theme token block missing").not.toBeNull();
-    const lightBlock = lightMatch![1];
-
     for (const token of requiredTokens) {
-      expect(darkBlock).toContain(token);
-      expect(lightBlock).toContain(token);
+      const m = semantic.match(new RegExp(`${token}:\\s*var\\((--[a-z0-9-]+)\\)`));
+      expect(m, `${token} must map onto a palette token with var()`).not.toBeNull();
+      expect(darkPalette.has(m![1]!), `${token} -> ${m![1]} must exist in both palettes`).toBe(true);
+    }
+    // These come straight from the palette.
+    for (const token of ["--border-strong", "--text-primary", "--text-secondary"]) {
+      expect(darkPalette.has(token)).toBe(true);
     }
   });
 
   it("validates high contrast readability for light mode text and surfaces", () => {
-    // Light mode background must be light-tinted (#f6f8fc or similar)
-    expect(cssContent).toMatch(/\[data-theme="light"\][\s\S]*--bg:\s*#f[0-9a-f]{5}/i);
-
-    // Light mode text-primary must be dark (#0f172a or #111827 dark slate)
-    expect(cssContent).toMatch(/\[data-theme="light"\][\s\S]*--text-primary:\s*#(?:0[0-9a-f]{5}|111827)/i);
-
-    // Light mode input background must be bright (#ffffff or #f8fafc)
-    expect(cssContent).toMatch(/\[data-theme="light"\][\s\S]*--input-bg:\s*#(?:ffffff|f8fafc)/i);
+    const light = block(themeContent, /\[data-theme="light"\]\s*\{([^}]+)\}/);
+    // App background is light, primary text is dark, raised input surface is near white.
+    expect(light).toMatch(/--bg-app:\s*#f[0-9a-f]{5}/i);
+    expect(light).toMatch(/--text-primary:\s*#(?:0|1)[0-9a-f]{5}/i);
+    expect(light).toMatch(/--bg-surface-raised:\s*#f[0-9a-f]{5}/i);
+    // index.css points --input-bg at that surface.
+    expect(cssContent).toMatch(/--input-bg:\s*var\(--bg-surface-raised\)/);
   });
 
   it("verifies 2px solid accent focus outline rules exist in index.css", () => {

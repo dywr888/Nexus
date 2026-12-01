@@ -87,12 +87,22 @@ describe("Phase 12 - Security Management Hardening & Token Domain Isolation", ()
       url: "/api/tokens",
       headers: {
         host: "evil-dns-rebound-domain.com",
+        origin: "http://evil-dns-rebound-domain.com",
       },
     });
 
+    // A DNS-rebinding page is a browser request, so it carries its own Origin.
     expect(evilHostRes.statusCode).toBe(403);
     const hostBody = JSON.parse(evilHostRes.body);
     expect(hostBody.code).toBe("HOST_NOT_ALLOWED");
+
+    // Without an Origin (non-browser client) the same Host is still refused.
+    const evilHostNoOrigin = await serverInstance.app.inject({
+      method: "GET",
+      url: "/api/tokens",
+      headers: { host: "evil-dns-rebound-domain.com" },
+    });
+    expect(evilHostNoOrigin.statusCode).toBe(403);
 
     // 4. Legitimate Tauri desktop app origin allows access
     const tauriOriginRes = await serverInstance.app.inject({

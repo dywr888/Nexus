@@ -27,7 +27,9 @@ describe("Sidebar Responsive Layout & Quality Contract Suite", () => {
   });
 
   it("verifies strict display of product version", () => {
-    expect(sidebarCode).toMatch(/1\.(2|20)/);
-    expect(sidebarCode).not.toContain("v2.0.0");
+    // The sidebar must show APP_VERSION (apps/desktop/src/version.ts, read from package.json),
+    // not a hard-coded version string.
+    expect(sidebarCode).toContain("APP_VERSION");
+    expect(sidebarCode).not.toMatch(/["'`]v?\d+\.\d+\.\d+["'`]/);
   });
 });

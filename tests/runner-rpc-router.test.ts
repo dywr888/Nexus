@@ -236,9 +236,9 @@ describe("Runner RpcRouter & Handlers", () => {
 
   it("enforces byte-based check on multi-byte UTF-8 Unicode characters", async () => {
     const router = createRouter();
-    // 400,000 Chinese characters: length is 400,000 (< 1 MiB characters),
-    // but byteLength is 1,200,000 bytes (> 1 MiB limit)
-    const chineseString = "中".repeat(400000);
+    // Each "中" is 3 bytes in UTF-8: the string is shorter than the limit in characters
+    // but longer than it in bytes.
+    const chineseString = "中".repeat(Math.floor(MAX_RPC_MESSAGE_SIZE / 3) + 1000);
     expect(chineseString.length).toBeLessThan(MAX_RPC_MESSAGE_SIZE);
     expect(Buffer.byteLength(chineseString, "utf8")).toBeGreaterThan(MAX_RPC_MESSAGE_SIZE);
 

@@ -12,6 +12,16 @@ import {
 } from "../apps/server/src/db/index.js";
 import { generateMcpToken, hashToken } from "@localbridge/shared";
 
+/** Up migrations shipped in the server, and the next unused version number. */
+function upMigrationFiles(dir: string): string[] {
+  return fs.readdirSync(dir).filter((f) => /^\d{4}_.+\.sql$/.test(f) && !f.endsWith(".down.sql")).sort();
+}
+function nextMigrationPrefix(dir: string): string {
+  const max = Math.max(...upMigrationFiles(dir).map((f) => Number.parseInt(f.slice(0, 4), 10)));
+  return String(max + 1).padStart(4, "0");
+}
+
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const migrationsDir = path.resolve(__dirname, "../apps/server/src/db/migrations");
@@ -33,8 +43,8 @@ describe("Database Migrations & Persistence", () => {
     const conn = initDatabase(dbFilePath, migrationsDir);
 
     try {
-      expect(conn.migrationResult.appliedCount).toBe(15);
-      expect(conn.migrationResult.currentVersion).toBe(15);
+      expect(conn.migrationResult.appliedCount).toBe(upMigrationFiles(migrationsDir).length);
+      expect(conn.migrationResult.currentVersion).toBe(Number.parseInt(nextMigrationPrefix(migrationsDir), 10) - 1);
       expect(conn.migrationResult.appliedMigrations).toContain("0001_initial.sql");
       expect(conn.migrationResult.appliedMigrations).toContain("0002_projects_metadata.sql");
       expect(conn.migrationResult.appliedMigrations).toContain("0003_projects_access_mode.sql");
@@ -50,7 +60,7 @@ describe("Database Migrations & Persistence", () => {
       expect(conn.migrationResult.appliedMigrations).toContain("0013_tokens_purpose.sql");
       expect(conn.migrationResult.appliedMigrations).toContain("0014_terminal_and_agent_tasks.sql");
       expect(conn.migrationResult.appliedMigrations).toContain("0015_intelligence_runtime.sql");
-      expect(getCurrentSchemaVersion(conn.db)).toBe(15);
+      expect(getCurrentSchemaVersion(conn.db)).toBe(Number.parseInt(nextMigrationPrefix(migrationsDir), 10) - 1);
 
       // Verify tables exist
       const tables = (
@@ -94,7 +104,7 @@ describe("Database Migrations & Persistence", () => {
   it("is idempotent when running migrations multiple times", () => {
     const conn1 = initDatabase(dbFilePath, migrationsDir);
     try {
-      expect(conn1.migrationResult.appliedCount).toBe(15);
+      expect(conn1.migrationResult.appliedCount).toBe(upMigrationFiles(migrationsDir).length);
     } finally {
       conn1.close();
     }
@@ -102,7 +112,7 @@ describe("Database Migrations & Persistence", () => {
     const conn2 = initDatabase(dbFilePath, migrationsDir);
     try {
       expect(conn2.migrationResult.appliedCount).toBe(0);
-      expect(conn2.migrationResult.currentVersion).toBe(15);
+      expect(conn2.migrationResult.currentVersion).toBe(Number.parseInt(nextMigrationPrefix(migrationsDir), 10) - 1);
     } finally {
       conn2.close();
     }
@@ -158,7 +168,7 @@ describe("Database Migrations & Persistence", () => {
 
     const futureMigrations = path.join(tmpDir, "future-migrations");
     fs.cpSync(migrationsDir, futureMigrations, { recursive: true });
-    fs.writeFileSync(path.join(futureMigrations, "0016_wal_backup_test.sql"), "CREATE TABLE migration_nine (id INTEGER PRIMARY KEY);");
+    fs.writeFileSync(path.join(futureMigrations, `${nextMigrationPrefix(migrationsDir)}_wal_backup_test.sql`), "CREATE TABLE migration_nine (id INTEGER PRIMARY KEY);");
     const conn = initDatabase(dbFilePath, futureMigrations);
     try {
       expect(conn.backupPath).toBeDefined();

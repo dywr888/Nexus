@@ -3,7 +3,7 @@ import { SkillValidator } from "../apps/server/src/skills/skill-validator.js";
 import { SkillLoader } from "../apps/server/src/skills/skill-loader.js";
 import { MCP_TOOL_SCOPE } from "../apps/server/src/mcp/scope-policy.js";
 
-describe("Official Built-in Skills Compliance (All 8 Skills)", () => {
+describe("Official Built-in Skills Compliance (all skills in resources/skills)", () => {
   const activeTools = new Set(Object.keys(MCP_TOOL_SCOPE));
   const validator = new SkillValidator(activeTools);
   const loader = new SkillLoader(validator);
@@ -17,12 +17,13 @@ describe("Official Built-in Skills Compliance (All 8 Skills)", () => {
     "nexus.git-review",
     "nexus.start-dev-runtime",
     "nexus.project-cleanup",
+    "nexus.thesis-word-format",
   ];
 
-  it("loads exactly 8 built-in skills from resources/skills", () => {
+  it("loads exactly the expected built-in skills from resources/skills", () => {
     const builtinDir = loader.getBuiltinDir();
     const skills = loader.loadFromDirectory(builtinDir, "builtin");
-    expect(skills.length).toBe(8);
+    expect(skills.length).toBe(EXPECTED_BUILTIN_IDS.length);
 
     const loadedIds = skills.map((s) => s.id).sort();
     expect(loadedIds).toEqual([...EXPECTED_BUILTIN_IDS].sort());

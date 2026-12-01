@@ -1,232 +1,61 @@
-process.env.PORT = "28787";
-process.env.NEXUS_BRIDGE_PORT = "28787";
-process.env.NEXUS_BRIDGE_HOST = "127.0.0.1";
+/**
+ * Token-free access rule for /mcp (apps/bridge/src/http-guard.ts, Nexus 1.4.9).
+ *
+ * This file used to import isLoopbackHost / isDirectLocalhostRequest from the bridge entry
+ * point; both were replaced by evaluateTokenlessAccess in 1.4.9. The unit cases below are the
+ * same cases, run against the current function. The HTTP cases this file also had are covered,
+ * with the 1.4.9 status codes, in tests/mcp-ingress-auth-1.4.9.test.ts:
+ *   1. local request without a token is allowed   -> "forwards a plain local request without a token"
+ *   2. cf-connecting-ip without a token is refused  -> "rejects a tokenless initialize relayed with cf-connecting-ip"
+ *   2b. x-forwarded-for without a token is refused  -> "rejects a tokenless initialize relayed with x-forwarded-for"
+ *   3. valid token over a tunnel is allowed         -> "accepts a valid token over a tunnel"
+ *   4. invalid token is refused with 401            -> "rejects an unknown token with 401 TOKEN_NOT_FOUND"
+ */
+import { describe, it, expect } from "vitest";
+import { evaluateTokenlessAccess, FORWARDING_HEADERS } from "../apps/bridge/src/http-guard.js";
 
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import type http from "node:http";
+const allow = (remoteAddress: string, headers: Record<string, string>) =>
+  evaluateTokenlessAccess({ remoteAddress, headers });
 
-const TEST_PORT = 28787;
-const BRIDGE_URL = `http://127.0.0.1:${TEST_PORT}`;
+describe("MCP ingress: token-free access is limited to direct loopback requests", () => {
+  it("accepts direct loopback requests with a loopback Host and no proxy headers", () => {
+    for (const host of ["localhost", "localhost:20705", "127.0.0.1", "127.0.0.1:8787", "[::1]:8787"]) {
+      expect(allow("127.0.0.1", { host }).allow, host).toBe(true);
+    }
+    expect(allow("::1", { host: "localhost:8787" }).allow).toBe(true);
+    expect(allow("::ffff:127.0.0.1", { host: "127.0.0.1:8787" }).allow).toBe(true);
+    // No Host header at all (raw HTTP/1.0 clients) is still a local request.
+    expect(allow("127.0.0.1", {}).allow).toBe(true);
+  });
 
-describe("MCP Ingress Loopback & Bearer Token Authentication Gate", () => {
-  let isLoopbackHost: (hostHeader?: string) => boolean;
-  let isDirectLocalhostRequest: (req: http.IncomingMessage) => boolean;
-  let bridgeToken: string;
-  let bridgeServer: any;
-
-  beforeAll(async () => {
-    const bridgeModule = await import("../apps/bridge/src/index.js");
-    isLoopbackHost = bridgeModule.isLoopbackHost;
-    isDirectLocalhostRequest = bridgeModule.isDirectLocalhostRequest;
-    bridgeToken = bridgeModule.BRIDGE_TOKEN;
-    bridgeServer = bridgeModule.server;
-
-    // Wait for bridge HTTP server to become ready
-    for (let i = 0; i < 40; i++) {
-      try {
-        const res = await fetch(`${BRIDGE_URL}/health`);
-        if (res.ok) break;
-      } catch {
-        await new Promise((r) => setTimeout(r, 100));
-      }
+  it("rejects a loopback request that carries any proxy forwarding header", () => {
+    expect(FORWARDING_HEADERS).toEqual(
+      expect.arrayContaining(["cf-connecting-ip", "x-forwarded-for", "x-real-ip", "forwarded"])
+    );
+    for (const header of FORWARDING_HEADERS) {
+      const verdict = allow("127.0.0.1", { host: "127.0.0.1:8787", [header]: "203.0.113.1" });
+      expect(verdict.allow, header).toBe(false);
+      expect(verdict.reason, header).toBe("FORWARDED_REQUEST");
     }
   });
 
-  afterAll(async () => {
-    if (bridgeServer) {
-      await new Promise<void>((resolve) => {
-        bridgeServer.close(() => resolve());
-      });
+  it("rejects a request whose peer is not a loopback address", () => {
+    const verdict = allow("192.168.1.50", { host: "127.0.0.1:8787" });
+    expect(verdict.allow).toBe(false);
+    expect(verdict.reason).toBe("NOT_LOOPBACK_PEER");
+  });
+
+  it("rejects a non-loopback Host even from a loopback socket", () => {
+    for (const host of ["nexus-tunnel.trycloudflare.com", "tunnel.example.com", "localbridge.dev", "192.168.1.10:8787"]) {
+      const verdict = allow("127.0.0.1", { host });
+      expect(verdict.allow, host).toBe(false);
+      expect(verdict.reason, host).toBe("NON_LOOPBACK_HOST");
     }
   });
 
-  describe("Unit: isDirectLocalhostRequest & isLoopbackHost", () => {
-    it("recognizes loopback hosts correctly", () => {
-      expect(isLoopbackHost("localhost")).toBe(true);
-      expect(isLoopbackHost("localhost:20705")).toBe(true);
-      expect(isLoopbackHost("127.0.0.1")).toBe(true);
-      expect(isLoopbackHost("127.0.0.1:8787")).toBe(true);
-      expect(isLoopbackHost("[::1]:8787")).toBe(true);
-      expect(isLoopbackHost("::1")).toBe(true);
-
-      expect(isLoopbackHost("tunnel.example.com")).toBe(false);
-      expect(isLoopbackHost("localbridge.dev")).toBe(false);
-      expect(isLoopbackHost("192.168.1.10:8787")).toBe(false);
-      expect(isLoopbackHost(undefined)).toBe(false);
-    });
-
-    it("accepts direct loopback requests without proxy headers", () => {
-      const mockReq = {
-        socket: { remoteAddress: "127.0.0.1" },
-        headers: { host: "127.0.0.1:8787" },
-      } as unknown as http.IncomingMessage;
-
-      expect(isDirectLocalhostRequest(mockReq)).toBe(true);
-    });
-
-    it("rejects loopback request if proxy forwarding headers are present", () => {
-      const headersWithCf = {
-        socket: { remoteAddress: "127.0.0.1" },
-        headers: { host: "127.0.0.1:8787", "cf-connecting-ip": "203.0.113.1" },
-      } as unknown as http.IncomingMessage;
-      expect(isDirectLocalhostRequest(headersWithCf)).toBe(false);
-
-      const headersWithXff = {
-        socket: { remoteAddress: "127.0.0.1" },
-        headers: { host: "127.0.0.1:8787", "x-forwarded-for": "198.51.100.2" },
-      } as unknown as http.IncomingMessage;
-      expect(isDirectLocalhostRequest(headersWithXff)).toBe(false);
-
-      const headersWithXRealIp = {
-        socket: { remoteAddress: "::1" },
-        headers: { host: "localhost:8787", "x-real-ip": "198.51.100.3" },
-      } as unknown as http.IncomingMessage;
-      expect(isDirectLocalhostRequest(headersWithXRealIp)).toBe(false);
-
-      const headersWithForwarded = {
-        socket: { remoteAddress: "127.0.0.1" },
-        headers: { host: "127.0.0.1:8787", forwarded: "for=198.51.100.4" },
-      } as unknown as http.IncomingMessage;
-      expect(isDirectLocalhostRequest(headersWithForwarded)).toBe(false);
-    });
-
-    it("rejects request if remote address is non-loopback", () => {
-      const externalReq = {
-        socket: { remoteAddress: "192.168.1.50" },
-        headers: { host: "127.0.0.1:8787" },
-      } as unknown as http.IncomingMessage;
-      expect(isDirectLocalhostRequest(externalReq)).toBe(false);
-    });
-
-    it("rejects request if host header is non-loopback even from loopback socket", () => {
-      const tunnelReq = {
-        socket: { remoteAddress: "127.0.0.1" },
-        headers: { host: "nexus-tunnel.trycloudflare.com" },
-      } as unknown as http.IncomingMessage;
-      expect(isDirectLocalhostRequest(tunnelReq)).toBe(false);
-    });
-  });
-
-  describe("Integration: HTTP POST /mcp Ingress Authentication", () => {
-    it("1. 本机无头放行 (Direct localhost request without Authorization header is allowed)", async () => {
-      const res = await fetch(`${BRIDGE_URL}/mcp`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: "local_no_auth",
-          method: "tools/list",
-          params: {},
-        }),
-      });
-
-      expect(res.status).toBe(200);
-      const data = await res.json() as any;
-      expect(data.jsonrpc).toBe("2.0");
-      expect(data.result).toBeDefined();
-      expect(data.result.tools).toBeInstanceOf(Array);
-    });
-
-    it("2. 带 cf-connecting-ip 头的无令牌请求被拒 (Request with cf-connecting-ip without token is rejected with 401)", async () => {
-      const res = await fetch(`${BRIDGE_URL}/mcp`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "cf-connecting-ip": "203.0.113.195",
-        },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: "cf_no_auth",
-          method: "tools/list",
-          params: {},
-        }),
-      });
-
-      expect(res.status).toBe(401);
-      const authHeader = res.headers.get("www-authenticate");
-      expect(authHeader).toContain('Bearer realm="LocalBridge MCP"');
-
-      const data = await res.json() as any;
-      expect(data.error).toBeDefined();
-      expect(data.error.code).toBe(-32000);
-      expect(data.error.message).toMatch(/Unauthorized: Missing Bearer token/i);
-    });
-
-    it("2b. 带 x-forwarded-for 头的无令牌请求被拒 (Request with x-forwarded-for without token is rejected with 401)", async () => {
-      const res = await fetch(`${BRIDGE_URL}/mcp`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "x-forwarded-for": "198.51.100.5",
-        },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: "xff_no_auth",
-          method: "tools/list",
-          params: {},
-        }),
-      });
-
-      expect(res.status).toBe(401);
-      expect(res.headers.get("www-authenticate")).toContain("Bearer");
-    });
-
-    it("3. 带有效令牌的远程请求放行 (Remote / proxied request with valid Bearer token is allowed)", async () => {
-      expect(bridgeToken).toBeDefined();
-      expect(bridgeToken.length).toBeGreaterThan(0);
-
-      const res = await fetch(`${BRIDGE_URL}/mcp`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          "cf-connecting-ip": "203.0.113.195",
-          Authorization: `Bearer ${bridgeToken}`,
-        },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: "remote_valid_auth",
-          method: "tools/list",
-          params: {},
-        }),
-      });
-
-      expect(res.status).toBe(200);
-      const data = await res.json() as any;
-      expect(data.jsonrpc).toBe("2.0");
-      expect(data.result).toBeDefined();
-      expect(data.result.tools).toBeInstanceOf(Array);
-    });
-
-    it("4. 错误令牌被拒 (Request with invalid Bearer token is rejected with 401)", async () => {
-      const res = await fetch(`${BRIDGE_URL}/mcp`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-          Authorization: "Bearer incorrect-token-123456",
-        },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: "wrong_auth",
-          method: "tools/list",
-          params: {},
-        }),
-      });
-
-      expect(res.status).toBe(401);
-      const authHeader = res.headers.get("www-authenticate");
-      expect(authHeader).toContain('Bearer realm="LocalBridge MCP"');
-
-      const data = await res.json() as any;
-      expect(data.error).toBeDefined();
-      expect(data.error.code).toBe(-32000);
-      expect(data.error.message).toMatch(/Unauthorized/i);
-    });
+  it("rejects an untrusted browser Origin on an otherwise local request", () => {
+    const verdict = allow("127.0.0.1", { host: "127.0.0.1:8787", origin: "https://evil.example" });
+    expect(verdict.allow).toBe(false);
+    expect(verdict.reason).toBe("ORIGIN_NOT_TRUSTED");
   });
 });

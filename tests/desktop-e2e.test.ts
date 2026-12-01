@@ -7,6 +7,7 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../apps/server/src/app.js";
 import { LocalBridgeRunner } from "../apps/runner/src/runner.js";
 import { AppConfigSchema, createLogger } from "@localbridge/shared";
+import { EXPECTED_SERVER_TOOL_COUNT } from "./helpers/tool-inventory.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -134,7 +135,7 @@ describe("Phase 11: End-to-End Desktop Management & AI Access Lifecycle", () => 
       params: {},
     });
     expect(toolsListRes.status).toBe(200);
-    expect(toolsListRes.data.result.tools.length).toBe(332);
+    expect(toolsListRes.data.result.tools.length).toBe(EXPECTED_SERVER_TOOL_COUNT);
 
     // 4. AI Client lists projects via MCP tool
     const projectListRes = await postMcp({

@@ -8,9 +8,10 @@ import { ServerProjectService } from "../apps/server/src/runner/project-service.
 import { RunnerRegistry } from "../apps/server/src/runner/registry.js";
 import { RunnerRpcService } from "../apps/server/src/runner/rpc-service.js";
 import { ToolRegistryService } from "../apps/runner/src/tools/tool-registry.js";
+import { EXPECTED_SERVER_TOOL_COUNT, NON_CANONICAL_SERVER_TOOLS } from "./helpers/tool-inventory.js";
 
 describe("Laya Tool Registry & Scope Parity Suite", () => {
-  it("verifies Canonical Registry, Unified Registry, MCP_TOOL_SCOPE, and TOOL_ANNOTATIONS all have 332 tools in 1:1 parity", () => {
+  it("verifies Canonical Registry, Unified Registry, MCP_TOOL_SCOPE, and TOOL_ANNOTATIONS agree on the tool set", () => {
     const scopeTools = Object.keys(MCP_TOOL_SCOPE);
     const annotationTools = Object.keys(TOOL_ANNOTATIONS);
     const unifiedRegistry = new ToolRegistryService();
@@ -18,8 +19,12 @@ describe("Laya Tool Registry & Scope Parity Suite", () => {
     expect(CANONICAL_TOOL_COUNT).toBe(332);
     expect(CANONICAL_TOOL_DEFINITIONS.length).toBe(332);
     expect(unifiedRegistry.listTools().length).toBe(332);
-    expect(scopeTools.length).toBe(332);
-    expect(annotationTools.length).toBe(332);
+    expect(scopeTools.length).toBe(EXPECTED_SERVER_TOOL_COUNT);
+    expect(annotationTools.length).toBe(EXPECTED_SERVER_TOOL_COUNT);
+    for (const name of NON_CANONICAL_SERVER_TOOLS) {
+      expect(scopeTools).toContain(name);
+      expect(annotationTools).toContain(name);
+    }
   });
 
   it("verifies both Laya tools are registered with 'read' scope", () => {
@@ -37,7 +42,7 @@ describe("Laya Tool Registry & Scope Parity Suite", () => {
     expect(TOOL_ANNOTATIONS["localbridge_laya_assess"].readOnlyHint).toBe(true);
   });
 
-  it("verifies McpServer tools list registers all 332 tools", () => {
+  it("verifies McpServer tools list registers every canonical and server tool", () => {
     const mockDb = {
       prepare: () => ({
         run: () => {},
@@ -57,7 +62,7 @@ describe("Laya Tool Registry & Scope Parity Suite", () => {
     const server = createLocalBridgeMcpServer(context);
     const registeredTools = (server as any)._registeredTools || (server as any).registeredTools || {};
     const toolNames = Object.keys(registeredTools);
-    expect(toolNames.length).toBe(332);
+    expect(toolNames.length).toBe(EXPECTED_SERVER_TOOL_COUNT);
     expect(toolNames).toContain("localbridge_laya_status");
     expect(toolNames).toContain("localbridge_laya_assess");
   });

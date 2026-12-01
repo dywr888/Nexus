@@ -187,8 +187,14 @@ describe("Phase 12 - Security Audit Redaction & Parameter Policy", () => {
     const serializedAuditEvents = JSON.stringify(auditEvents);
     expect(serializedAuditEvents).not.toContain(CANARY_MARKER);
 
-    // 4. Verify each audit record conforms strictly to SafeAuditMetadata whitelist
-    for (const event of auditEvents) {
+    // 4. Verify each recorded audit entry conforms strictly to the SafeAuditMetadata whitelist.
+    // getAuditEvents() is the Activity read model built from the audit_logs table; it adds
+    // display fields (tool, arguments_summary, ...), so the whitelist is checked on what
+    // logAudit() records, and the read model is checked for forbidden fields below.
+    const recordedAudit = serverInstance.mcpContext.getAuditLogs();
+    expect(recordedAudit.length).toBeGreaterThan(0);
+    expect(JSON.stringify(recordedAudit)).not.toContain(CANARY_MARKER);
+    for (const event of recordedAudit) {
       const allowedKeys = new Set([
         "id",
         "timestamp",
@@ -210,8 +216,10 @@ describe("Phase 12 - Security Audit Redaction & Parameter Policy", () => {
         "clientName",
       ]);
       for (const key of Object.keys(event)) {
-        expect(allowedKeys.has(key)).toBe(true);
+        expect(allowedKeys.has(key), `unexpected audit key ${key}`).toBe(true);
       }
+    }
+    for (const event of auditEvents) {
       // Ensure no raw params or patch or stdout field is attached
       expect((event as any).patch).toBeUndefined();
       expect((event as any).arguments).toBeUndefined();
