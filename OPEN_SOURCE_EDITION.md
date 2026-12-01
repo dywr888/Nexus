@@ -1,6 +1,6 @@
 # Nexus v1.3.2 — Open-source Cloud + Local edition
 
-> **Note**: This describes the experimental Open Cloud edition, which is versioned and released separately from the Nexus desktop app. Version numbers and paths below belong to that edition; for the desktop app, see the [main README](README.md).
+> **Note**: This describes the experimental Open Cloud edition. The version numbers and paths below refer to that edition and may not match the current Nexus desktop release; for the desktop app, see the [main README](README.md).
 
 **Scope**: This document describes the publicly released Nexus v1.3.2 codebase. It does not describe or authorize changes to any other version.
 

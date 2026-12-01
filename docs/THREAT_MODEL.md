@@ -81,7 +81,7 @@ The system consists of four primary components:
 - **Threat**: AI models attempting to pass shell command separators (`&`, `|`, `;`, `` ` ``, `$()`) or arbitrary shell strings.
 - **Impact**: Remote Code Execution (RCE) on the host workstation.
 - **Mitigation & Countermeasures**:
-  - **Default Shell Restriction**: In the default configuration the AI client is not given a raw shell (`exec`, `system`, `sh -c`, `cmd.exe /c`, `powershell.exe`). When command execution is enabled for a project, commands are classified as `SAFE`, `CAUTION` or `DANGEROUS`; dangerous commands are blocked or require human approval.
+  - **Default Execution Restriction**: New projects start with command execution `disabled`, so no commands run. In `safe-only` mode, only commands the risk engine classifies as `SAFE` run; `CAUTION` and `DANGEROUS` commands are blocked or require explicit approval. `project-code` mode must be enabled per project: it lets allowlisted toolchain executables run after classification, and that allowlist includes interpreters and shells (`node`, `python`, `bash`, `sh`, `cmd`, `powershell`, `pwsh`), which the engine classifies as `CAUTION`. Enable it only for workspaces you trust.
   - **Structured Command Specifications**: Commands can only be executed via strongly typed `CommandSpec` schemas: `tool-version`, `node-script`, `python-script`, or `package-script`.
   - Process arguments are passed as discrete string arrays (`spawn(executable, args, { shell: false })`), so arguments are not subject to shell expansion.
 
@@ -91,7 +91,7 @@ The system consists of four primary components:
 - **Mitigation & Countermeasures**:
   - All Git invocations explicitly override dangerous configuration settings via command-line flags:
     `-c core.fsmonitor= -c diff.external= -c core.pager=cat -c core.hooksPath=/dev/null`.
-  - Git operations are exposed as structured tools (`status`, `diff`, `log`, branch list/create/switch, `stage`/`unstage`, `commit`) that run only inside authorized projects. No `push` tool is exposed; a `git push` attempted through command execution is classified as network-accessing.
+  - Git operations are exposed as structured tools (`status`, `diff`, `log`, branch list/create/switch, `stage`/`unstage`, `commit`) that run only inside authorized projects. There is no structured push tool. A `git push` issued through command execution is classified by the risk engine: a regular push is `CAUTION` and a force push is `DANGEROUS` (see T7 in [BENCHMARKS](BENCHMARKS.md)).
 
 ### Vector 5: Token Theft, Forgery, and Domain Cross-Contamination
 - **Threat**: An attacker acquiring an MCP token tries to authenticate as a Runner or access administrative management endpoints, or vice versa.
