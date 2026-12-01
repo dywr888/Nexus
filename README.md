@@ -122,7 +122,7 @@ ChatGPT connects to Nexus directly, without WebAgent. The desktop app ships Open
 3. Click **Configure Tunnel**, enter the Tunnel ID and the API key as **Runtime API Key**, click **Save & Connect**, then **Test Readiness** until it shows **ChatGPT Ready**. If you need a proxy, pick **System Proxy** or **Custom Proxy** under Outbound Network.
 4. In ChatGPT, open **Plugins → Add → Add custom MCP server**, name it `Nexus`, choose **Tunnel** and your tunnel, set **Authentication** to **No authentication**, accept the warning and click **Create as a plugin**.
 
-Security: ChatGPT can reach Nexus only through the tunnel in your own OpenAI organization. Nexus adds `Authorization: Bearer lb_…` to every request the tunnel client forwards to the local MCP endpoint, then validates that token and enforces its scopes; an invalid token gets `401`. ChatGPT can do no more than the token allows, except while a **Full Control** session is active, which temporarily grants full permissions. Anyone who can use your ChatGPT account can call these tools within the token's scopes. The Runtime API Key and the token are stored with Windows DPAPI and passed only to the tunnel client. **Stop Tunnel** stops it on its own; closing the Nexus main window shuts down Nexus and the tunnel. Tested on Windows 11 with Nexus 1.4.8 on December 1, 2026.
+Security: ChatGPT can reach Nexus only through the tunnel in your own OpenAI organization. Nexus adds `Authorization: Bearer lb_…` to every request the tunnel client forwards to the local MCP endpoint, then validates that token and enforces its scopes; an invalid token gets `401`. ChatGPT can do no more than the token allows, except while a **Full Control (Extended)** session is active (the session mode, not the Full Control token preset), which temporarily grants full permissions. Anyone who can use your ChatGPT account can call these tools within the token's scopes. The Runtime API Key and the token are stored with Windows DPAPI and passed only to the tunnel client. **Stop Tunnel** stops it on its own; closing the Nexus main window shuts down Nexus and the tunnel. Tested on Windows 11 with Nexus 1.4.8 on December 1, 2026.
 
 ### Try Your First Nexus Task
 
@@ -315,6 +315,8 @@ AI evaluates result
   Web AI (WebAgent)   |   Local Open-Source LLMs   |   Native MCP Clients (OpenCode / Claude Code / Cursor)
                                           │
                                           │ Streamable HTTP (http://127.0.0.1:8787/mcp)
+                                          │
+                                          │      ChatGPT ── OpenAI tunnel (outbound only) ──► 127.0.0.1:18080/mcp
                                           ▼
 ┌────────────────────────────────────────────────────────────────────────┐
 │                   Nexus Desktop Control Center (Tauri 2)               │
