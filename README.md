@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://m8ven.ai/mcp/ysunyang4-nexus-9j6zw4?s=readme"><img src="https://img.shields.io/badge/M8ven-Verified-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="M8ven Verified"></a>
+  <a href="https://m8ven.ai/mcp/ysunyang4-nexus-9j6zw4?s=readme"><img src="https://m8ven.ai/badge/mcp/ysunyang4-nexus-9j6zw4?variant=verified&v=1e0eb455a089a7be305d42fcbb972652" alt="M8ven Verified" height="20"></a>
   <img src="https://img.shields.io/badge/Action_Ledger-WAL-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="Action Ledger WAL">
   <img src="https://img.shields.io/badge/Checkpoint-Rollback-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="Checkpoint Rollback">
   <img src="https://img.shields.io/badge/MCP_Tools-332_Canonical-2563EB?labelColor=1E40AF&amp;style=flat-square" height="20" alt="332 MCP Tools">
@@ -57,6 +57,8 @@ Nexus brings together four complementary layers:
 | **Claude Code** | Streamable HTTP MCP | One-line `claude mcp add` setup |
 | **Cursor / Windsurf / Antigravity / Codex CLI** | Streamable HTTP MCP | Standard `mcpServers` JSON or CLI setup |
 | **Local Open-Source LLMs** | Compatible MCP Clients | Connect Ollama, LM Studio, or vLLM via OpenCode, Cline, or Roo Code |
+
+Integration notes are based on each client's documented MCP support; not every client listed has been tested end to end.
 
 ---
 
@@ -219,7 +221,7 @@ AI evaluates result
 ```
 
 ### Observed Single-Task Example (with Scope & Conditions)
-- **T13 paired comparison (Antigravity + Gemini 4 Hydrogen Medium, Windows 11)**: Same model, run against Nexus v1.4.3 in two separate clean sandbox subdirectories (`t13_native` vs `t13_nex`). Measured on v1.4.3; v1.4.4 changed how `nexus_run_script` locates the Node runtime (#10) and has not been re-measured.
+- **T13 paired comparison (Antigravity + Gemini 4 Hydrogen Medium, Windows 11)**: Same model, run against Nexus v1.4.3 in two separate clean sandbox subdirectories (`t13_native` vs `t13_nex`). Measured on v1.4.3. Later releases changed the script runner; these numbers have not been re-measured on the latest version.
   - **Task (T13)**: Create 5 files (`f1.txt`–`f5.txt`) with 1 line each, read all 5 files, count total lines, and write `summary.txt`.
   - **Native mode (`t13_native`)**: 11 tool calls, 252 returned characters.
   - **Nexus mode (`t13_nex`, `nexus_run_script`)**: 1 tool call, 19 returned characters.
@@ -292,6 +294,7 @@ AI evaluates result
 - **WAL-Based Action Ledger & Recovery**: Pre-execution logging for crash recovery, idempotent replay, `localbridge_file_restore`, and checkpoints.
 - **Persistent Intelligence & Secret Redaction**: SQLite memory with automatic, pattern-based credential redaction before disk persistence (pattern matching does not guarantee detection of every credential format), plus `nx-xxxxxxxx` handoff handles.
 - **Command Risk & Path Sandboxing**: AST command classification (`SAFE`, `CAUTION`, `DANGEROUS`), Windows Job Objects, `fs.realpathSync.native` canonical containment, symlink/junction escape prevention, and sensitive file masking (`.env*`, `*.pem`, `*.key`).
+- **Local HTTP Routes**: Some local routes do not require a token and are protected by origin and Host checks instead. See [HTTP_ROUTES.md](docs/HTTP_ROUTES.md) and [THREAT_MODEL.md](docs/THREAT_MODEL.md), and check that **Global MCP Safety** shows **PROTECTED** on the **MCP Servers** page of the desktop app.
 
 ### Architecture
 
@@ -403,7 +406,3 @@ If **Nexus** has accelerated your workflow, voluntary donations help sustain ope
 - **License ([GNU AGPL-3.0](LICENSE))**: Nexus is distributed under the GNU Affero General Public License v3.0 (`AGPL-3.0-only`). See [Brand Guidelines](BRAND_GUIDELINES.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for branding and dependency notices.
 - **WebAgent ([GPL-3.0](https://github.com/ysunyang4/webagent/blob/main/LICENSE))**: WebAgent, the browser extension, is a separate project licensed under GPL-3.0; see [its repository](https://github.com/ysunyang4/webagent).
 - **Security ([SECURITY.md](SECURITY.md))**: Nexus defaults to `read-only` access with command execution `disabled`; `safe-only` mode runs only inspection commands and SAFE tests, and `project-code` runs most toolchain commands, including shells, without per-command approval (see [THREAT_MODEL](docs/THREAT_MODEL.md)). If you explicitly enable `read-write`, `project-code`, or Unrestricted Mode, you assume responsibility for commands executed and files modified.
-
-<p align="center">
-  <a href="https://m8ven.ai/mcp/ysunyang4-nexus-9j6zw4?s=readme"><img src="https://m8ven.ai/badge/mcp/ysunyang4-nexus-9j6zw4?variant=verified&v=1e0eb455a089a7be305d42fcbb972652" alt="M8ven Verified" height="20"></a>
-</p>
