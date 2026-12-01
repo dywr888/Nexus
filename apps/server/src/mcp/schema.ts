@@ -182,7 +182,12 @@ export function toMcpSchema<T extends z.ZodTypeAny>(
     return cached;
   }
 
-  const rawSchema = (z as any).toJSONSchema ? (z as any).toJSONSchema(zodSchema) : zodToJsonSchema(zodSchema as any);
+  // io: "input" describes what a caller may send: fields with a default are optional at every
+  // nesting level (the default "output" view marks them required, so e.g. a job_start call
+  // without command.cwd was refused).
+  const rawSchema = (z as any).toJSONSchema
+    ? (z as any).toJSONSchema(zodSchema, { io: "input" })
+    : zodToJsonSchema(zodSchema as any);
   const jsonSchema = JSON.parse(JSON.stringify(rawSchema)) as Record<string, unknown>;
   delete jsonSchema["$schema"];
 
