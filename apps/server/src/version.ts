@@ -1,8 +1,4 @@
-import fs from "node:fs";
-
-const pkg = JSON.parse(
-  fs.readFileSync(new URL("../package.json", import.meta.url), "utf8")
-) as { version: string };
+import pkg from "../package.json" with { type: "json" };
 
 /** Single source of truth for the server version (apps/server/package.json). */
 export const SERVER_VERSION: string = pkg.version;
