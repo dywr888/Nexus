@@ -38,7 +38,7 @@ The system consists of four primary components:
 ┌──────────────────────────────────────┐     ┌───────────────────────────────┐
 │     Nexus Runner Daemon              │     │  Desktop Control Center (GUI) │
 │ - Canonical Path Sandboxing          │     │ - Tauri 2 Webview (No shell)  │
-│ - Structured Specs, Risk-Gated Exec  │     │ - Human Approval Center       │
+│ - Structured Specs, Policy Checks    │     │ - Human Approval Center       │
 │ - Git Command Hijack Defense         │     │ - Emergency Kill Switch       │
 │ - Process Tree Termination           │     │ - Activity & Audit Viewer     │
 └──────────────────────────────────────┘     └───────────────────────────────┘
@@ -81,7 +81,13 @@ The system consists of four primary components:
 - **Threat**: AI models attempting to pass shell command separators (`&`, `|`, `;`, `` ` ``, `$()`) or arbitrary shell strings.
 - **Impact**: Remote Code Execution (RCE) on the host workstation.
 - **Mitigation & Countermeasures**:
-  - **Default Execution Restriction**: New projects start with command execution `disabled`, so no commands run. In `safe-only` mode, only commands the risk engine classifies as `SAFE` run; `CAUTION` and `DANGEROUS` commands are blocked or require explicit approval. `project-code` mode must be enabled per project: it lets allowlisted toolchain executables run after classification, and that allowlist includes interpreters and shells (`node`, `python`, `bash`, `sh`, `cmd`, `powershell`, `pwsh`), which the engine classifies as `CAUTION`. Enable it only for workspaces you trust.
+  - **Command Execution Modes** (per project, set by the user):
+    - `disabled` (default for new projects): no commands run.
+    - `safe-only`: only inspection commands and tests classified as `SAFE` run. Everything else is denied outright; there is no approval prompt in this mode.
+    - `project-code` (requires `read-write`): inspection, test, lint, typecheck, git-read, build and package-script commands run **without per-command approval**; dev-server and package-install commands require approval. The executable allowlist includes interpreters and shells (`node`, `python`, `bash`, `sh`, `cmd`, `powershell`, `pwsh`), and commands such as `bash -c` or `powershell -Command` are classified `CAUTION` and fall in the package-script category, so they run without a prompt. Enable this mode only for workspaces you trust.
+    - Commands classified `DANGEROUS` (e.g. `git push --force`, `rm -rf /`) are denied in every mode while the safety layer is on.
+    - A per-project trust policy can tighten this (`ask` or `deny` for commands, or per-category rules).
+    - **Unrestricted Mode** turns the command safety layer off: policy denials are bypassed. It is off by default and must be enabled explicitly.
   - **Structured Command Specifications**: Commands can only be executed via strongly typed `CommandSpec` schemas: `tool-version`, `node-script`, `python-script`, or `package-script`.
   - Process arguments are passed as discrete string arrays (`spawn(executable, args, { shell: false })`), so arguments are not subject to shell expansion.
 

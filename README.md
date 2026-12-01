@@ -401,7 +401,7 @@ If **Nexus** has accelerated your workflow, voluntary donations help sustain ope
 
 - **License ([GNU AGPL-3.0](LICENSE))**: Nexus is distributed under the GNU Affero General Public License v3.0 (`AGPL-3.0-only`). See [Brand Guidelines](BRAND_GUIDELINES.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for branding and dependency notices.
 - **WebAgent ([GPL-3.0](https://github.com/ysunyang4/webagent/blob/main/LICENSE))**: WebAgent, the browser extension, is a separate project licensed under GPL-3.0; see [its repository](https://github.com/ysunyang4/webagent).
-- **Security ([SECURITY.md](SECURITY.md))**: Nexus defaults to `read-only` access with command execution `disabled`; `safe-only` mode runs only commands classified as SAFE. If you explicitly enable `read-write`, `project-code`, or Unrestricted Mode, you assume responsibility for commands executed and files modified.
+- **Security ([SECURITY.md](SECURITY.md))**: Nexus defaults to `read-only` access with command execution `disabled`; `safe-only` mode runs only inspection commands and SAFE tests, and `project-code` runs most toolchain commands, including shells, without per-command approval (see [THREAT_MODEL](docs/THREAT_MODEL.md)). If you explicitly enable `read-write`, `project-code`, or Unrestricted Mode, you assume responsibility for commands executed and files modified.
 
 <p align="center">
   <a href="https://m8ven.ai/mcp/ysunyang4-nexus-9j6zw4?s=readme"><img src="https://m8ven.ai/badge/mcp/ysunyang4-nexus-9j6zw4?variant=verified&v=1e0eb455a089a7be305d42fcbb972652" alt="M8ven Verified" height="20"></a>
