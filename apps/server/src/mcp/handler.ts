@@ -281,6 +281,31 @@ export const mcpRoutes: FastifyPluginAsync<McpRoutesOptions> = async (
    *  - mcp_oa_ OAuth token: forwarded as-is; the gateway validates it.
    *  - Any other token must be a valid lb_ MCP token; its scopes are returned for enforcement.
    */
+  function logIngressDebug(
+    request: FastifyRequest,
+    hasAuthorization: boolean,
+    tokenKind: "bridge" | "lb_" | "mcp_oa_" | "other" | "none",
+    result: IngressResult,
+    tokenlessReason?: string
+  ): void {
+    if (process.env.NEXUS_DEBUG_INGRESS !== "1") return;
+    const forwardedHeaders = Object.keys(request.headers).filter((h) =>
+      /^(x-forwarded-|cf-)/i.test(h)
+    );
+    const outcome = result.ok ? "ok" : `${result.status}:${result.code}`;
+    const line =
+      `[ingress] hasAuthorization=${hasAuthorization} tokenKind=${tokenKind} ` +
+      `remoteAddress=${request.raw.socket.remoteAddress ?? "unknown"} ` +
+      `host=${String(request.headers.host ?? "")} ` +
+      `forwardedHeaders=${forwardedHeaders.length > 0 ? forwardedHeaders.join(",") : "none"} ` +
+      `result=${outcome} tokenlessReason=${tokenlessReason ?? "n/a"}`;
+    if (fastify.log && typeof fastify.log.info === "function") {
+      fastify.log.info(line);
+    } else {
+      console.log(line);
+    }
+  }
+
   function authorizeIngress(request: FastifyRequest): IngressResult {
     const authHeader = request.headers.authorization;
     const bridgeToken = process.env.NEXUS_BRIDGE_TOKEN || process.env.LOCALBRIDGE_MANAGEMENT_TOKEN || "";
@@ -290,52 +315,70 @@ export const mcpRoutes: FastifyPluginAsync<McpRoutesOptions> = async (
         remoteAddress: request.raw.socket.remoteAddress,
         headers: request.headers as Record<string, string | string[] | undefined>,
       });
-      if (verdict.allow) return { ok: true, passOriginalAuth: false, scopes: null };
-      return {
-        ok: false,
-        status: 401,
-        code: "MISSING_TOKEN",
-        error: "Unauthorized: a Bearer token is required for non-local requests",
-        description: `Bearer token required (${verdict.reason})`,
-      };
+      const res: IngressResult = verdict.allow
+        ? { ok: true, passOriginalAuth: false, scopes: null }
+        : {
+            ok: false,
+            status: 401,
+            code: "MISSING_TOKEN",
+            error: "Unauthorized: a Bearer token is required for non-local requests",
+            description: `Bearer token required (${verdict.reason})`,
+          };
+      logIngressDebug(request, false, "none", res, verdict.reason);
+      return res;
     }
 
     const rawToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : authHeader.trim();
     if (rawToken === "") {
-      return {
+      const res: IngressResult = {
         ok: false,
         status: 401,
         code: "MISSING_TOKEN",
         error: "Unauthorized: empty Bearer token",
         description: "Bearer token required",
       };
+      logIngressDebug(request, true, "none", res);
+      return res;
     }
     if (rawToken.startsWith("mcp_oa_")) {
-      return { ok: true, passOriginalAuth: true, scopes: null };
+      const res: IngressResult = { ok: true, passOriginalAuth: true, scopes: null };
+      logIngressDebug(request, true, "mcp_oa_", res);
+      return res;
     }
     if (
       (bridgeToken !== "" && rawToken === bridgeToken) ||
       (!!options.managementSecret && rawToken === options.managementSecret) ||
       (tokenService.validateManagementToken && tokenService.validateManagementToken(rawToken).valid)
     ) {
-      return { ok: true, passOriginalAuth: false, scopes: null };
+      const res: IngressResult = { ok: true, passOriginalAuth: false, scopes: null };
+      logIngressDebug(request, true, "bridge", res);
+      return res;
     }
 
+    const tokenKind = rawToken.startsWith("lb_") ? "lb_" : "other";
     const validation = tokenService.validateMcpToken(rawToken);
     if (!validation.valid || !validation.tokenRecord) {
       let code = "TOKEN_NOT_FOUND";
       if (validation.reason === "INVALID_TOKEN_TYPE") code = "INVALID_TOKEN_TYPE";
       else if (validation.reason === "TOKEN_REVOKED") code = "TOKEN_REVOKED";
       else if (validation.reason === "TOKEN_EXPIRED") code = "TOKEN_EXPIRED";
-      return {
+      const res: IngressResult = {
         ok: false,
         status: 401,
         code,
         error: `Unauthorized: ${validation.reason ?? "Invalid token"}`,
         description: validation.reason || "Invalid token",
       };
+      logIngressDebug(request, true, tokenKind, res);
+      return res;
     }
-    return { ok: true, passOriginalAuth: false, scopes: effectiveScopesFor(validation.tokenRecord) };
+    const res: IngressResult = {
+      ok: true,
+      passOriginalAuth: false,
+      scopes: effectiveScopesFor(validation.tokenRecord),
+    };
+    logIngressDebug(request, true, tokenKind, res);
+    return res;
   }
 
   function sendIngressDenied(reply: FastifyReply, r: Extract<IngressResult, { ok: false }>) {
