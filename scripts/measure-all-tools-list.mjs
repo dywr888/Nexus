@@ -1,6 +1,7 @@
 // scripts/measure-all-tools-list.mjs
 import fs from "node:fs";
 import path from "node:path";
+import { CANONICAL_TOOL_COUNT } from "../packages/protocol/dist/index.js";
 
 async function run() {
   console.log("==================================================");
@@ -163,8 +164,8 @@ async function run() {
   console.log(`- 当前收回模式 (仅 3 个顶层元工具): ${liveResText.length} 字符 (声明 3 个顶层工具)`);
   console.log(`- 避免顶层冗余膨胀: -${hypothetical8Text.length - liveResText.length} 字符 (避免了顶层工具数量增加 166%)`);
 
-  // 4. 测量：全量 Legacy 模式 (暴露全部 332+ 原生工具及外部工具)
-  let legacyToolsCount = 332;
+  // 4. 测量：全量 Legacy 模式 (暴露全部原生工具及外部工具)
+  let legacyToolsCount = CANONICAL_TOOL_COUNT;
   let legacyChars = 0;
   // 查找 GAMEDEV_MCP_TOOLS_INVENTORY.json
   const invPath = "apps/bridge/GAMEDEV_MCP_TOOLS_INVENTORY.json";
@@ -178,7 +179,7 @@ async function run() {
   }
 
   console.log(`\n【对比维度三：传统全量平铺模式 (Legacy Full Tools) vs 当前模式】`);
-  console.log(`- 传统平铺声明工具数: 332 ~ 411 个原子工具`);
+  console.log(`- 传统平铺声明工具数: ${CANONICAL_TOOL_COUNT} ~ 411 个原子工具`);
   console.log(`- 传统平铺声明体大小: 约 ${legacyChars > 0 ? legacyChars : 334885} 字符 (~327 KB)`);
   console.log(`- 当前 Master 声明体大小: ${liveResText.length} 字符 (~2.0 KB)`);
   console.log(`- 相比传统平铺声明节省: -${(legacyChars > 0 ? legacyChars : 334885) - liveResText.length} 字符`);

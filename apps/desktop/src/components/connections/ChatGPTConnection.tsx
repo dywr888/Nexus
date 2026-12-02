@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { CANONICAL_TOOL_COUNT } from "@localbridge/protocol";
 import {
   Radio,
   Shield,
@@ -368,7 +369,7 @@ export const ChatGPTConnection: React.FC<ChatGPTConnectionProps> = ({
   };
 
   const handleCopyLocalEndpoint = async () => {
-    await navigator.clipboard.writeText("http://127.0.0.1:18080/mcp");
+    await navigator.clipboard.writeText("http://127.0.0.1:8787/mcp");
     setCopiedLocalEndpoint(true);
     setTimeout(() => setCopiedLocalEndpoint(false), 2000);
   };
@@ -687,7 +688,7 @@ export const ChatGPTConnection: React.FC<ChatGPTConnectionProps> = ({
               <div className="text-[10px] font-mono text-theme-muted uppercase tracking-wider">
                 {isZh ? "原子能力库" : "Catalog"}
               </div>
-              <div className="text-sm font-bold font-mono text-theme-primary">332</div>
+              <div className="text-sm font-bold font-mono text-theme-primary">{CANONICAL_TOOL_COUNT}</div>
             </div>
 
             <div className="px-3 py-2 rounded-lg bg-theme-card-muted border border-theme-subtle text-center">
@@ -1118,7 +1119,7 @@ export const ChatGPTConnection: React.FC<ChatGPTConnectionProps> = ({
               </span>
               <div className="flex items-center gap-2">
                 <span className="text-theme-primary font-mono text-[11px]">
-                  http://127.0.0.1:18080/mcp
+                  http://127.0.0.1:8787/mcp
                 </span>
                 <button
                   type="button"

@@ -1,5 +1,6 @@
 import { APP_VERSION } from "../version";
 import React, { useState, useEffect } from "react";
+import { CANONICAL_TOOL_COUNT } from "@localbridge/protocol";
 import {
   ShieldCheck,
   Check,
@@ -880,7 +881,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             <div className="flex items-center gap-1.5 p-1 rounded-xl bg-theme-card border border-theme-subtle w-fit ">
               {[
                 { id: "servers", label: tText("服务节点", "Servers", "サーバー", "Server"), icon: Server },
-                { id: "tools", label: tText("工具库 (332)", "Tools (332)", "ツール (332)", "Werkzeuge (332)"), icon: Wrench },
+                { id: "tools", label: tText(`工具库 (${CANONICAL_TOOL_COUNT})`, `Tools (${CANONICAL_TOOL_COUNT})`, `ツール (${CANONICAL_TOOL_COUNT})`, `Werkzeuge (${CANONICAL_TOOL_COUNT})`), icon: Wrench },
                 { id: "registry", label: tText("注册表契约", "Registry", "レジストリ", "Registry"), icon: Layers },
                 { id: "managed", label: tText("进程托管与 API 配置", "Managed & API", "プロセス管理とAPI設定", "Verwaltete Prozesse & API"), icon: Terminal },
                 { id: "guide", label: tText("安装指南", "Setup Guide", "導入ガイド", "Installationshilfe"), icon: BookOpen },

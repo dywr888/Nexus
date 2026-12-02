@@ -12,6 +12,7 @@ import { validateBearerToken } from "./security.js";
 import { evaluateRequest, configuredAllowedHosts } from "../security/http-guard.js";
 import type { ServerProjectService } from "../runner/project-service.js";
 import type { TokenService } from "../db/token-service.js";
+import { SERVER_VERSION } from "../version.js";
 
 export interface McpGatewayOptions {
   host?: string;
@@ -146,7 +147,7 @@ export function createGatewayHttpServer(
           {
             ok: true,
             service: "nexus-mcp-gateway",
-            version: "1.0.0",
+            version: SERVER_VERSION,
             nexus: {
               connected: nexusHealth.ok,
               url: options.coreUrl || "http://127.0.0.1:18080",

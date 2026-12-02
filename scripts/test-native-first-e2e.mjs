@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
+import { CANONICAL_TOOL_COUNT } from "../packages/protocol/dist/index.js";
 import { requireE2eTokenOrSkip, requirePublicMcpUrl } from "./e2e-token.mjs";
 
 const LOCAL_MCP_URL = "http://127.0.0.1:8787/mcp";
@@ -38,8 +39,8 @@ async function run() {
   console.log("NEXUS NATIVE-FIRST UNITY ROUTING E2E VERIFICATION SUITE");
   console.log("================================================================================\n");
 
-  // 1. CANONICAL 332 MCP REGISTRY INTEGRITY CHECK
-  console.log(">>> [1/6] CHECKING CANONICAL 332 MCP REGISTRY INTEGRITY...");
+  // 1. CANONICAL MCP REGISTRY INTEGRITY CHECK
+  console.log(`>>> [1/6] CHECKING CANONICAL ${CANONICAL_TOOL_COUNT} MCP REGISTRY INTEGRITY...`);
   const registryFile = path.resolve("packages/protocol/src/tools/canonical-registry.ts");
   const registryContent = fs.readFileSync(registryFile, "utf-8");
   const actualHash = crypto.createHash("sha256").update(registryContent).digest("hex").toUpperCase();

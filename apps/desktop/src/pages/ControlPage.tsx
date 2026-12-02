@@ -1,5 +1,6 @@
 import { APP_VERSION } from "../version";
 import React, { useState, useEffect } from "react";
+import { CANONICAL_TOOL_COUNT } from "@localbridge/protocol";
 import {
   FolderLock,
   Plus,
@@ -451,7 +452,7 @@ export const ControlPage: React.FC<ControlPageProps> = ({
               <div className="text-xs font-semibold text-theme-primary">
                 {mcpStatus?.paused
                   ? (t.control?.mcpPaused || "Execution Paused")
-                  : `${mcpStatus?.toolsCount ?? 332} ${t.control?.mcpToolsActive || "Tools Active"}`}
+                  : `${mcpStatus?.toolsCount ?? CANONICAL_TOOL_COUNT} ${t.control?.mcpToolsActive || "Tools Active"}`}
               </div>
               <div className="text-[10px] font-mono text-theme-muted">
                 v{mcpStatus?.protocolVersion || "2024-11-05"}

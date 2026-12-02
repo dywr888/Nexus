@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { CheckCircle2, Loader2, Radio, Server, Cpu, ShieldCheck } from "lucide-react";
+import { CANONICAL_TOOL_COUNT } from "@localbridge/protocol";
 
 interface NexusPulseLoadingProps {
   isReady: boolean;
@@ -52,7 +53,7 @@ export const NexusPulseLoading: React.FC<NexusPulseLoadingProps> = ({
     },
     {
       id: "mcp",
-      label: `MCP Tools (${toolsCount ?? 332})`,
+      label: `MCP Tools (${toolsCount ?? CANONICAL_TOOL_COUNT})`,
       icon: Server,
       done: mcpActive,
     },

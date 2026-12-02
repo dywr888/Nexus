@@ -1,5 +1,6 @@
 import { APP_VERSION } from "../version";
 import React from "react";
+import { CANONICAL_TOOL_COUNT } from "@localbridge/protocol";
 import nexusLogo from "../assets/nexus.png";
 import {
   Loader2,
@@ -77,7 +78,7 @@ export const StartupScreen: React.FC<StartupScreenProps> = ({
     {
       id: "mcp",
       title: isZh ? "安全与桥接工具链 (MCP Tools)" : "MCP Tools & Bridge",
-      subtitle: isZh ? "332 项标准化安全与执行元工具" : "332 Canonical & Extended MCP Tools",
+      subtitle: isZh ? `${CANONICAL_TOOL_COUNT} 项标准化安全与执行元工具` : `${CANONICAL_TOOL_COUNT} Canonical & Extended MCP Tools`,
       icon: ShieldCheck,
       status: startupError
         ? "failed"
