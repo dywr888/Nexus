@@ -4,7 +4,15 @@
 import crypto from "node:crypto";
 
 const BASE_URL = process.argv[2] || process.env.TEST_BASE_URL || "http://127.0.0.1:8787";
-const BRIDGE_TOKEN = process.env.NEXUS_BRIDGE_TOKEN || process.env.LOCALBRIDGE_MANAGEMENT_TOKEN || "";
+const BRIDGE_TOKEN =
+  process.env.NEXUS_E2E_TOKEN?.trim() ||
+  process.env.NEXUS_BRIDGE_TOKEN?.trim() ||
+  process.env.LOCALBRIDGE_MANAGEMENT_TOKEN?.trim() ||
+  "";
+if (!BRIDGE_TOKEN) {
+  console.error("Error: NEXUS_E2E_TOKEN (or NEXUS_BRIDGE_TOKEN) environment variable is required.");
+  process.exit(1);
+}
 
 interface TestResult {
   step: string;
@@ -240,7 +248,7 @@ async function runAllTests() {
         params: {
           protocolVersion: "2024-11-05",
           capabilities: {},
-          clientInfo: { name: "gemini-spark-client", version: "1.0.0" },
+          clientInfo: { name: "nexus-e2e-client", version: "1.0.0" },
         },
       }),
     });

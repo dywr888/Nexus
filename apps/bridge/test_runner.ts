@@ -3,7 +3,15 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const BRIDGE_URL = "http://127.0.0.1:8787";
-const VALID_TOKEN = process.env.NEXUS_BRIDGE_TOKEN || process.env.LOCALBRIDGE_MANAGEMENT_TOKEN || "";
+const VALID_TOKEN =
+  process.env.NEXUS_E2E_TOKEN?.trim() ||
+  process.env.NEXUS_BRIDGE_TOKEN?.trim() ||
+  process.env.LOCALBRIDGE_MANAGEMENT_TOKEN?.trim() ||
+  "";
+if (!VALID_TOKEN) {
+  console.error("Error: NEXUS_E2E_TOKEN (or NEXUS_BRIDGE_TOKEN) environment variable is required.");
+  process.exit(1);
+}
 const INVALID_TOKEN = "wrong-token-12345";
 
 interface TestResult {
@@ -129,7 +137,7 @@ async function main() {
         protocolVersion: "2024-11-05",
         capabilities: {},
         clientInfo: {
-          name: "gemini-spark-custom-app",
+          name: "nexus-custom-app",
           version: "1.0.0",
         },
       },

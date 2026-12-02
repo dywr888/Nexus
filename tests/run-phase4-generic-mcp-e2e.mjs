@@ -626,7 +626,7 @@ async function runAllTests() {
   try {
     const tokens = mockA.getAuthTokens();
     const hasBearer = tokens.some((t) => t.includes("secret-token-provider-a"));
-    const leaksAiToken = tokens.some((t) => t.includes("gemini-spark") || t.includes("chatgpt"));
+    const leaksAiToken = tokens.some((t) => t.includes(BRIDGE_TOKEN) || t.includes("chatgpt"));
     if (hasBearer && !leaksAiToken) {
       recordTest("P4-GMCP-19", "Provider Credential & Authentication Token Isolation", "PASS", {
         hasExpectedBearer: hasBearer,
