@@ -90,6 +90,7 @@ export function createLocalBridgeMcpServer(
     "localbridge_skill_list",
     "localbridge_skill_get",
     "localbridge_skill_match",
+    "localbridge_laya_assess",
     "nexus_session_cache_load",
     "nexus_session_cache_list",
     "nexus_session_cache_save",
