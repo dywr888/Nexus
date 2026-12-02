@@ -1,5 +1,5 @@
 /**
- * Single Source of Truth: Canonical Tool Registry for Nexus (332 Tools)
+ * Single Source of Truth: Canonical Tool Registry for Nexus (330 Tools)
  *
  * Every Registry view (Capability Registry, Unified Tool Registry, Runner Callable Registry,
  * MCP Exposure, Scope Policy, Tool Annotations, Provider Map, Verification Matrix) derives
