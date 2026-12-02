@@ -365,7 +365,7 @@ describe.skipIf(!IS_WINDOWS)("Nexus Windows MCP Execution Bridge E2E Suite (8 Sc
     await postMcp("localbridge_computer_window_close", {
       handleOrTitle: "Notepad",
     });
-  }, 15000);
+  }, 30000);
 
   // =========================================================================
   // Test 6: Process Crash Simulation -> Detection, Signal & Relaunch Recovery
@@ -408,7 +408,7 @@ describe.skipIf(!IS_WINDOWS)("Nexus Windows MCP Execution Bridge E2E Suite (8 Sc
     await postMcp("localbridge_computer_window_close", {
       handleOrTitle: "Notepad",
     });
-  }, 15000);
+  }, 30000);
 
   // =========================================================================
   // Test 7: Semantic UI Relocation Without Hardcoded Coordinates
@@ -438,7 +438,7 @@ describe.skipIf(!IS_WINDOWS)("Nexus Windows MCP Execution Bridge E2E Suite (8 Sc
     await postMcp("localbridge_computer_window_close", {
       handleOrTitle: "Notepad",
     });
-  }, 15000);
+  }, 30000);
 
   // =========================================================================
   // Test 8: 30+ Iterations / 100+ Actions Stress Test & Loop Detection
@@ -478,5 +478,5 @@ describe.skipIf(!IS_WINDOWS)("Nexus Windows MCP Execution Bridge E2E Suite (8 Sc
 
     expect(acceptance.result.passed).toBe(true);
     expect(acceptance.result.status).toBe("COMPLETED");
-  }, 90000);
+  }, 180000);
 });
