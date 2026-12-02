@@ -426,9 +426,12 @@ If **Nexus** has accelerated your workflow, voluntary donations help sustain ope
 
 ### Commercial Licensing
 
-Nexus is free to use under the AGPL-3.0 for both personal and commercial purposes.
+Nexus is dual licensed.
 
-Nexus is also available under a separate commercial license (dual licensing). If your company would rather not take on the AGPL-3.0 obligations, for example publishing the source of a modified version that you offer to users over a network, contact the author at `ysunyang4@gmail.com`.
+- **AGPL-3.0 (free):** anyone, including companies, can use Nexus for personal or commercial purposes at no cost. If you modify Nexus and distribute it, or let users interact with a modified version over a network, the AGPL-3.0 requires you to make the source of that modified version available to those users under the same license.
+- **Commercial license (paid):** for companies that want to build Nexus into a closed-source or proprietary product, or keep their modifications private, without the AGPL-3.0 source-sharing obligations. Terms are agreed case by case. Contact the author at `ysunyang4@gmail.com`.
+
+Dual licensing is possible because the author holds the copyright to the Nexus code. Outside contributions may require a Contributor License Agreement (CLA) before they can be merged, so that the project can continue to offer both licenses.
 
 If Nexus is useful to you, you can support its development on [Ko-fi](https://ko-fi.com/ryansun).
 
