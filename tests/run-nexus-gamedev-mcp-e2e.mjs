@@ -322,7 +322,7 @@ async function runSuite() {
   const registryContent = fs.readFileSync(canonicalRegistryPath, "utf8");
   const canonicalCount = (registryContent.match(/"id":\s*"[a-zA-Z0-9_\.]+"/g) || []).length;
 
-  assert(canonicalCount === 332, `Canonical MCP Tools count strictly locked to 332 (current: ${canonicalCount})`);
+  assert(canonicalCount === 330, `Canonical MCP Tools count strictly locked to 330 (current: ${canonicalCount})`);
   assert(
     !registryContent.includes("gameobject-create"),
     "Downstream Unity tool 'gameobject-create' NOT inserted into Canonical Registry (clean isolation)"

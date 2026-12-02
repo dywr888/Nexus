@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import child_process from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { CANONICAL_TOOL_COUNT } from "../packages/protocol/src/tools/canonical-registry.js";
+import { MCP_TOOL_SCOPE } from "../apps/server/src/mcp/scope-policy.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const resources = path.join(root, "apps/desktop/src-tauri/resources");
@@ -128,8 +130,9 @@ async function verifyBundledServerMcpSchema() {
       headers: { authorization: `Bearer ${mgmtToken}` },
     });
     const statusData = (await statusRes.json()) as any;
-    if (statusData.toolsCount !== 332 && statusData.toolsCount !== 333 && statusData.toolsCount !== 340 && statusData.toolsCount !== 361) {
-      throw new Error(`Bundled server /api/mcp/status toolsCount mismatch: expected 332, got ${statusData.toolsCount}`);
+    const expectedToolsCount = Object.keys(MCP_TOOL_SCOPE).length;
+    if (statusData.toolsCount !== expectedToolsCount && statusData.toolsCount !== CANONICAL_TOOL_COUNT) {
+      throw new Error(`Bundled server /api/mcp/status toolsCount mismatch: expected ${expectedToolsCount} (or canonical ${CANONICAL_TOOL_COUNT}), got ${statusData.toolsCount}`);
     }
 
     // Check /api/skills endpoint on bundled server
@@ -179,8 +182,8 @@ async function verifyBundledServerMcpSchema() {
     const listData = await listRes.json();
     const tools = listData.result?.tools ?? [];
 
-    if (tools.length !== 332 && tools.length !== 333 && tools.length !== 340 && tools.length !== 456 && tools.length !== 361) {
-      throw new Error(`Bundled server tools/list returned ${tools.length} tools, expected 332 or 456!`);
+    if (tools.length !== statusData.toolsCount || tools.length < CANONICAL_TOOL_COUNT) {
+      throw new Error(`Bundled server tools/list returned ${tools.length} tools, expected ${statusData.toolsCount} (>= ${CANONICAL_TOOL_COUNT})!`);
     }
 
     const requiredDiscoveryTools = [
