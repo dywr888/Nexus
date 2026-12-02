@@ -965,7 +965,7 @@ async function runAllTests() {
     const findRes = await httpPost(`${BRIDGE_ENDPOINT}/unity/gamedev-mcp/call`, {
       name: "gameobject-find",
       arguments: {
-        name: TEST_OBJ_NAME,
+        search_term: TEST_OBJ_NAME,
       },
     });
     const foundText = findRes.json?.content?.[0]?.text || "";
@@ -989,7 +989,7 @@ async function runAllTests() {
     const destroyRes = await httpPost(`${BRIDGE_ENDPOINT}/unity/gamedev-mcp/call`, {
       name: "gameobject-destroy",
       arguments: {
-        name: TEST_OBJ_NAME,
+        gameObjectRef: { name: TEST_OBJ_NAME },
       },
     });
     const data = destroyRes.json;
@@ -1207,7 +1207,13 @@ async function runAllTests() {
   fs.writeFileSync(reportPath, JSON.stringify({ summary: { total, passed, failed }, results }, null, 2));
   console.log(`Saved full E2E report to: ${reportPath}`);
 
-  return { total, passed, failed, results };
+  // Close ProviderRuntime providers and HTTP handles before exiting
+  for (const p of runtime.listProviders()) {
+    runtime.disconnectProvider(p.id);
+  }
+  await mockA.close().catch(() => {});
+
+  process.exit(failed > 0 ? 1 : 0);
 }
 
 runAllTests().catch((err) => {
