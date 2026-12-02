@@ -38,7 +38,7 @@ export function registerDiscoveryTools(server: McpServer, context: McpContext): 
         runnerId,
         RunnerRpcMethods.DiscoveryQuery,
         args,
-        args?.scope === "local_machine" ? 30000 : undefined
+        args?.scope === "local_machine" ? { timeoutMs: 30000 } : undefined
       );
 
       context.logAudit("mcp_tool_completed", {
