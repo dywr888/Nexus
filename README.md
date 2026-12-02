@@ -106,7 +106,7 @@ claude mcp list
 }
 ```
 
-**WebAgent 2.0 (Browser AI)**:
+**WebAgent (Browser AI)**:
 
 **WebAgent** is the companion browser extension that connects web AI chats to Nexus. Install it in Chrome / Edge, open a supported web AI — DeepSeek, Gemini, AI Studio, Kimi, Qwen, Z.ai or Duck.ai — and the extension links that chat to your local Nexus runtime at `http://127.0.0.1:8787`, so the AI can work in the workspace you authorized. Nexus runs on your machine and does not upload your files itself; WebAgent is only the bridge between the chat and the runtime. The AI service you chat with still receives whatever content the model reads or returns. The full, up-to-date list of supported sites lives in the [WebAgent repository](https://github.com/ysunyang4/webagent). ChatGPT does not use WebAgent; see below.
 
