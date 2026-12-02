@@ -19,7 +19,8 @@ import { performance } from "node:perf_hooks";
 const BRIDGE_URL = "http://127.0.0.1:8787";
 const MCP_ENDPOINT = `${BRIDGE_URL}/mcp`;
 const CANONICAL_REGISTRY_PATH = "packages/protocol/src/tools/canonical-registry.ts";
-const EXPECTED_CANONICAL_SHA = "28C1C7F4459BDAE61C41A2511FD225A0E4C987101FCDA14B6B50AF85ED859796";
+// Updated from v1.3.1 (28C1C7F4...) to v1.3.4 (commit a72fac3: standardized 47 tool hints in canonical-registry.ts)
+const EXPECTED_CANONICAL_SHA = "9E7B88AE786BD7347FB759943F21589D6443736C923937AFCCB813C0B5154F69";
 
 function calculateStats(latencies) {
   const sorted = [...latencies].sort((a, b) => a - b);
@@ -115,10 +116,55 @@ async function main() {
       }),
     });
     const listJson = await listRes.json();
-    const toolCount = listJson.result?.tools?.length || 0;
+    const tools = listJson.result?.tools || [];
+    const toolCount = tools.length;
+    const hasMetaTools = ["nexus_run_script", "nexus_discover_tools", "nexus_execute_action"].every((n) =>
+      tools.some((t) => t.name === n)
+    );
     console.log(`  -> tools/list: HTTP ${listRes.status}, Total tools exposed: ${toolCount}`);
 
-    results.lifecycle = initRes.status === 200 && sessionId !== null && toolCount >= 451;
+    // Verify meta-tool discovery finds both Unity tools and canonical tools
+    const discoverUnityRes = await fetch(MCP_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        "Mcp-Session-Id": sessionId,
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 201,
+        method: "tools/call",
+        params: { name: "nexus_discover_tools", arguments: { query: "scene-get-data", limit: 10 } },
+      }),
+    });
+    const discoverUnityText = await discoverUnityRes.text();
+    const discoverUnityOk = discoverUnityText.includes("scene-get-data");
+
+    const discoverFileRes = await fetch(MCP_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        "Mcp-Session-Id": sessionId,
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 202,
+        method: "tools/call",
+        params: { name: "nexus_discover_tools", arguments: { query: "localbridge_file_read", limit: 10 } },
+      }),
+    });
+    const discoverFileText = await discoverFileRes.text();
+    const discoverFileOk = discoverFileText.includes("localbridge_file_read");
+
+    results.lifecycle =
+      initRes.status === 200 &&
+      sessionId !== null &&
+      toolCount === 3 &&
+      hasMetaTools &&
+      discoverUnityOk &&
+      discoverFileOk;
   }
 
   // --------------------------------------------------------------------------------

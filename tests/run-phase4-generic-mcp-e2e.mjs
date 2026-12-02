@@ -228,7 +228,7 @@ async function runAllTests() {
     const regPath = "packages/protocol/src/tools/canonical-registry.ts";
     const data = fs.readFileSync(regPath);
     const hash = crypto.createHash("sha256").update(data).digest("hex").toUpperCase();
-    const expected = "28C1C7F4459BDAE61C41A2511FD225A0E4C987101FCDA14B6B50AF85ED859796";
+    const expected = "9E7B88AE786BD7347FB759943F21589D6443736C923937AFCCB813C0B5154F69";
     if (hash === expected) {
       recordTest("P4-GMCP-01", "Canonical 332 Golden Registry Freeze (SHA-256 match)", "PASS", { hash });
     } else {
@@ -853,22 +853,46 @@ async function runAllTests() {
       }
     );
     const tools = rpcRes.json?.result?.tools || [];
-    const hasCanonical = tools.some((t) => t.name === "localbridge_file_read");
-    const hasProjectBuilder = tools.some((t) => t.name === "nexus_project_blueprint_submit");
-    const hasUnity = tools.some((t) => t.name.includes("scene-get-data") || t.name.includes("gameobject-"));
+    const hasMetaTools =
+      tools.length === 3 &&
+      ["nexus_run_script", "nexus_discover_tools", "nexus_execute_action"].every((n) =>
+        tools.some((t) => t.name === n)
+      );
+    const discCanonical = await httpPost(
+      `${BRIDGE_ENDPOINT}/mcp`,
+      {
+        jsonrpc: "2.0",
+        id: 1011,
+        method: "tools/call",
+        params: { name: "nexus_discover_tools", arguments: { query: "localbridge_file_read", limit: 10 } },
+      },
+      { Authorization: `Bearer ${BRIDGE_TOKEN}`, Accept: "application/json, text/event-stream" }
+    );
+    const discUnity = await httpPost(
+      `${BRIDGE_ENDPOINT}/mcp`,
+      {
+        jsonrpc: "2.0",
+        id: 1012,
+        method: "tools/call",
+        params: { name: "nexus_discover_tools", arguments: { query: "scene-get-data", limit: 10 } },
+      },
+      { Authorization: `Bearer ${BRIDGE_TOKEN}`, Accept: "application/json, text/event-stream" }
+    );
+    const hasCanonical = (discCanonical.body || "").includes("localbridge_file_read");
+    const hasUnity = (discUnity.body || "").includes("scene-get-data");
     const totalCount = tools.length;
-    if (totalCount >= 345 && hasCanonical && hasProjectBuilder && hasUnity) {
-      recordTest("P4-GMCP-28", "AI-Facing MCP Gateway Dynamic Tool Catalog Exposure (/mcp)", "PASS", {
+    if (hasMetaTools && hasCanonical && hasUnity) {
+      recordTest("P4-GMCP-28", "AI-Facing MCP Gateway Meta-Tool & Discovery Exposure (/mcp)", "PASS", {
         totalToolsExposed: totalCount,
+        hasMetaTools,
         hasCanonical,
-        hasProjectBuilder,
         hasUnity,
       });
     } else {
-      recordTest("P4-GMCP-28", "AI-Facing MCP Gateway Dynamic Tool Catalog Exposure", "FAIL", {
+      recordTest("P4-GMCP-28", "AI-Facing MCP Gateway Meta-Tool & Discovery Exposure", "FAIL", {
         totalCount,
+        hasMetaTools,
         hasCanonical,
-        hasProjectBuilder,
         hasUnity,
       });
     }

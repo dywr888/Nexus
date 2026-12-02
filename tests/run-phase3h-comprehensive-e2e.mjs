@@ -24,7 +24,8 @@ import { requireE2eToken } from "../scripts/e2e-token.mjs";
 const BRIDGE_BASE = "http://127.0.0.1:8787";
 const BRIDGE_TOKEN = requireE2eToken();
 const DOWNSTREAM_ENDPOINT = "http://127.0.0.1:20705/p/6106087c";
-const GOLDEN_CANONICAL_HASH = "28C1C7F4459BDAE61C41A2511FD225A0E4C987101FCDA14B6B50AF85ED859796";
+// Updated from v1.3.1 (28C1C7F4...) to v1.3.4 (commit a72fac3: standardized 47 tool hints in canonical-registry.ts)
+const GOLDEN_CANONICAL_HASH = "9E7B88AE786BD7347FB759943F21589D6443736C923937AFCCB813C0B5154F69";
 
 function parseSSEData(text) {
   const lines = text.split("\n");
@@ -159,14 +160,28 @@ async function runAll() {
 
     const mcpList = await callMcp("tools/list", {});
     const allTools = mcpList.data?.result?.tools || [];
-    const unityTools = allTools.filter((t) => t.annotations?.provider === "unity-gamedev");
+    const hasMetaTools =
+      allTools.length === 3 &&
+      ["nexus_run_script", "nexus_discover_tools", "nexus_execute_action"].every((n) =>
+        allTools.some((t) => t.name === n)
+      );
+    const discUnity = await callMcp("tools/call", {
+      name: "nexus_discover_tools",
+      arguments: { query: "scene-get-data", limit: 10 },
+    }, 102);
+    const discCanonical = await callMcp("tools/call", {
+      name: "nexus_discover_tools",
+      arguments: { query: "localbridge_file_read", limit: 10 },
+    }, 103);
+    const hasUnity = JSON.stringify(discUnity.data || {}).includes("scene-get-data");
+    const hasCanonical = JSON.stringify(discCanonical.data || {}).includes("localbridge_file_read");
 
-    const match = unityTools.length === downstream.count && downstream.count > 0;
+    const match = hasMetaTools && downstream.count > 0 && hasUnity && hasCanonical;
     recordResult(
       "H-01",
-      "Dynamic Handshake & Catalog matching downstream",
+      "Dynamic Handshake & Meta-Tool Discovery matching downstream",
       match ? "PASS" : "FAIL",
-      `Canonical=332, Legacy=8, Downstream N=${downstream.count}, Bridge Unity Tools=${unityTools.length}, Total Exposed Tools=${allTools.length} (Observed 332+8+N=${332 + 8 + downstream.count})`
+      `Downstream N=${downstream.count}, MetaTools=${allTools.length}, scene-get-data=${hasUnity}, localbridge_file_read=${hasCanonical}`
     );
   } catch (err) {
     recordResult("H-01", "Dynamic Handshake & Catalog matching downstream", "FAIL", err.message);
@@ -177,9 +192,11 @@ async function runAll() {
   // ==============================================================================
   try {
     console.log("\n--- Executing H-02: Catalog Schema & Metadata Precision ---");
-    const mcpList = await callMcp("tools/list", {});
-    const allTools = mcpList.data?.result?.tools || [];
-    const unityTools = allTools.filter((t) => t.annotations?.provider === "unity-gamedev");
+    const catalogRes = await fetch(`${BRIDGE_BASE}/api/mcp/catalog`);
+    const catalogJson = await catalogRes.json();
+    const unityTools = (catalogJson?.catalog?.tools || []).filter(
+      (t) => t.provider === "unity-gamedev" || t.annotations?.provider === "unity-gamedev"
+    );
 
     const sampleNames = [
       "gameobject-create",
