@@ -1386,7 +1386,32 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "POST") {
       const rawBody = await readRequestBody(req, 10 * 1024 * 1024);
       const data = parseFormOrJsonBody(rawBody, req.headers["content-type"]);
-      const config = UnityGameDevMcpProvider.getInstance().setCircuitBreakerConfig(data || {});
+      if (!data || typeof data !== "object" || Array.isArray(data)) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "INVALID_CONFIG", message: "Request body must be a JSON object" }));
+        return;
+      }
+      const allowedKeys = new Set([
+        "failureThreshold",
+        "requestTimeoutMs",
+        "cooldownMs",
+        "halfOpenMaxProbes",
+      ]);
+      const validated: Record<string, number> = {};
+      for (const [k, v] of Object.entries(data)) {
+        if (!allowedKeys.has(k)) {
+          res.writeHead(400, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ error: "UNKNOWN_CONFIG_FIELD", message: `Unknown config field '${k}'` }));
+          return;
+        }
+        if (typeof v !== "number" || !Number.isFinite(v) || v < 0) {
+          res.writeHead(400, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ error: "INVALID_CONFIG_VALUE", message: `Field '${k}' must be a finite non-negative number` }));
+          return;
+        }
+        validated[k] = v;
+      }
+      const config = UnityGameDevMcpProvider.getInstance().setCircuitBreakerConfig(validated);
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ success: true, config }));
       return;
