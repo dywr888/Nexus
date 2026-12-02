@@ -1713,6 +1713,7 @@ ${text}` }],
         content: (execResult.content || []) as any,
         isError: execResult.isError,
         ...(execResult.permission ? { permission: execResult.permission } : {}),
+        ...(execResult.evidenceId ? { evidenceId: execResult.evidenceId } : {}),
         structuredContent: execResult,
       };
     }
@@ -3018,6 +3019,7 @@ ${text}` }],
               content: (execResult.content || []) as any,
               isError: execResult.isError,
               ...(execResult.permission ? { permission: execResult.permission } : {}),
+              ...(execResult.evidenceId ? { evidenceId: execResult.evidenceId } : {}),
               structuredContent: execResult,
             }, { sourceTool: actionTool, full: fullOpt, args: actionArgs }), actionTool);
           }

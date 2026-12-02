@@ -1034,17 +1034,22 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === "/unity/ledger" || pathname === "/api/unity/ledger") {
+    const engineLedger = VerificationEngine.getInstance().getLedger();
+    const actions = engineLedger.length > 0 ? engineLedger : UnityGameDevMcpProvider.getInstance().getLedger();
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ actions: VerificationEngine.getInstance().getLedger() }, null, 2));
+    res.end(JSON.stringify({ actions }, null, 2));
     return;
   }
 
   if (pathname.startsWith("/unity/evidence/") || pathname.startsWith("/api/unity/evidence/")) {
     const parts = pathname.split("/");
     const evidenceId = parts[parts.length - 1];
-    const evidence = VerificationEngine.getInstance().getEvidence(evidenceId);
+    const evidence =
+      VerificationEngine.getInstance().getEvidence(evidenceId) ??
+      UnityGameDevMcpProvider.getInstance().getEvidence(evidenceId) ??
+      null;
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ evidence: evidence || null }, null, 2));
+    res.end(JSON.stringify({ evidence }, null, 2));
     return;
   }
 
