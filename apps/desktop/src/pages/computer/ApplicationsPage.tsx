@@ -387,7 +387,7 @@ export const ApplicationsPage: React.FC = () => {
       configObj = {
         mcpServers: {
           nexus: {
-            url: "http://127.0.0.1:18080/mcp",
+            url: "http://127.0.0.1:8787/mcp",
           },
         },
       };
@@ -962,7 +962,7 @@ export const ApplicationsPage: React.FC = () => {
 
                 <div className="p-3 rounded-lg border border-theme-subtle bg-theme-base space-y-1">
                   <div className="text-[10px] text-theme-secondary uppercase font-mono">{isZh ? "注册中继节点" : "Relay Endpoints"}</div>
-                  <div className="text-xs font-semibold text-theme-primary">http://127.0.0.1:18080/mcp</div>
+                  <div className="text-xs font-semibold text-theme-primary">http://127.0.0.1:8787/mcp</div>
                 </div>
               </div>
             </div>

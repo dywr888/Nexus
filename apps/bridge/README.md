@@ -1,6 +1,6 @@
 # Nexus MCP Bridge (`nexus-mcp-bridge`)
 
-> Streamable HTTP MCP gateway for **Nexus** (*The Local Execution Layer for AI*), exposing 332 canonical local, browser, and creative-tool capabilities through 3 context-efficient meta-tools.
+> Streamable HTTP MCP gateway for **Nexus** (*The Local Execution Layer for AI*), exposing 330 canonical local, browser, and creative-tool capabilities through 3 context-efficient meta-tools.
 
 ---
 
@@ -29,11 +29,11 @@ Nexus Core Server (http://127.0.0.1:18080)
 
 ## 3 Meta-Tools Architecture
 
-Instead of loading 332 tool schemas into the model context window, the bridge exposes 3 meta-tools:
+Instead of loading 330 tool schemas into the model context window, the bridge exposes 3 meta-tools:
 
 | Meta-Tool | Purpose |
 | :--- | :--- |
-| `nexus_discover_tools` | Search and inspect schemas across 332 canonical capabilities on demand |
+| `nexus_discover_tools` | Search and inspect schemas across 330 canonical capabilities on demand |
 | `nexus_execute_action` / `nexus_batch_execute` | Execute validated single or multi-step actions with `${step.field}` interpolation |
 | `nexus_run_script` | Run multi-step local Python/Node workflows in one tool call with compact output |
 

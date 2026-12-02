@@ -1347,7 +1347,7 @@ class ApiBridge {
       success: false,
       stage: "local_mcp",
       mcpServerOnline: false,
-      mcpServerUrl: "http://127.0.0.1:18080/mcp",
+      mcpServerUrl: "http://127.0.0.1:8787/mcp",
       hasMcpToken: false,
       message: "Tunnel control requires desktop app",
     };

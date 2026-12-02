@@ -57,7 +57,7 @@ export const LocalApiTokensSection: React.FC<LocalApiTokensSectionProps> = ({
   const [snippetTab, setSnippetTab] = useState<"ide" | "curl" | "python">("ide");
   const [copiedSnippet, setCopiedSnippet] = useState(false);
 
-  const localMcpEndpoint = "http://127.0.0.1:18080/mcp";
+  const localMcpEndpoint = "http://127.0.0.1:8787/mcp";
 
   const loadData = useCallback(async () => {
     setLoadingTokens(true);
@@ -191,7 +191,7 @@ export const LocalApiTokensSection: React.FC<LocalApiTokensSectionProps> = ({
       {
         mcpServers: {
           localbridge: {
-            url: "http://127.0.0.1:18080/mcp",
+            url: "http://127.0.0.1:8787/mcp",
             headers: {
               Authorization: `Bearer ${tok}`,
             },
@@ -205,7 +205,7 @@ export const LocalApiTokensSection: React.FC<LocalApiTokensSectionProps> = ({
 
   const getCurlSnippet = (tokenStr: string) => {
     const tok = tokenStr || "YOUR_LOCAL_TOKEN_HERE";
-    return `curl -X POST http://127.0.0.1:18080/mcp \\
+    return `curl -X POST http://127.0.0.1:8787/mcp \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer ${tok}" \\
   -d '{"jsonrpc":"2.0","method":"tools/list","params":{},"id":1}'`;
@@ -216,7 +216,7 @@ export const LocalApiTokensSection: React.FC<LocalApiTokensSectionProps> = ({
     return `import urllib.request
 import json
 
-url = "http://127.0.0.1:18080/mcp"
+url = "http://127.0.0.1:8787/mcp"
 headers = {
     "Content-Type": "application/json",
     "Authorization": "Bearer ${tok}"

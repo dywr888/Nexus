@@ -2388,7 +2388,7 @@ ${text}` }],
         ]);
 
         // 1. Collect all candidates:
-        // A. Built-in Canonical Tools (332)
+        // A. Built-in Canonical Tools
         const canonicalCandidates = CANONICAL_TOOL_DEFINITIONS.map((ct) => ({
           name: ct.name,
           category: ct.category || "system",
@@ -2434,7 +2434,7 @@ ${text}` }],
           isExternal: false,
         }));
 
-        // Combined Active Tool Pool: Strictly 3 Meta Tools + 332 Canonical Tools + Dynamic MCP Candidates
+        // Combined Active Tool Pool: Meta Tools + Canonical Tools + Dynamic MCP Candidates
         const allActiveTools = [...metaCandidates, ...canonicalCandidates, ...dynamicCandidates];
 
         // 2. Empty Query Handling: return Full Capabilities Overview to save Tokens and guide AI
@@ -2446,7 +2446,7 @@ ${text}` }],
           const dynamicProviders = Array.from(new Set(dynamicCandidates.map((d) => d.providerId)));
           const overview = {
             type: "capabilities_overview",
-            message: "Token optimization mode active. Indexed 332 canonical tools and active external MCP providers. Use query, category, or provider for on-demand retrieval.",
+            message: `Token optimization mode active. Indexed ${canonicalCandidates.length} canonical tools and active external MCP providers. Use query, category, or provider for on-demand retrieval.`,
             totalToolsIndexed: canonicalCandidates.length + dynamicCandidates.length,
             builtinTotal: canonicalCandidates.length,
             domains: {
@@ -3445,7 +3445,7 @@ ${text}` }],
         }
       }
 
-      // 2.2 Canonical Nexus Tools (332 tools directly dispatched to Core)
+      // 2.2 Canonical Nexus Tools (directly dispatched to Core)
       // Auto-resolve projectId if provided as friendly project name
       if (typeof args.projectId === "string" && !args.projectId.startsWith("proj_") && args.projectId !== "drive-c") {
         try {
