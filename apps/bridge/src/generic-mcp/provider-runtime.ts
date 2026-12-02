@@ -618,15 +618,16 @@ export class ProviderRuntime {
       options?.callerLevel
     );
 
-    // If Unrestricted or Trusted, grant execution directly
-    if (policyDecision.bypass || policyDecision.trusted) {
+    // If Unrestricted mode is active, grant execution directly.
+    // Otherwise PermissionGateway level checks (L1-L5) remain enforced even for trusted servers.
+    if (policyDecision.bypass) {
       permDecision = {
         granted: true,
         activeLevel: "L5",
         requiredLevel: tool.permissionClass,
         auditCode: "GRANTED",
       };
-    } else if (!policyDecision.allowed) {
+    } else if (!policyDecision.trusted && !policyDecision.allowed) {
       permDecision = {
         granted: false,
         activeLevel: permDecision.activeLevel,

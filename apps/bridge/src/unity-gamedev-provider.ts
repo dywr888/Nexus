@@ -19,6 +19,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import child_process from "node:child_process";
+import { PermissionGateway } from "./generic-mcp/permission-gateway.js";
 
 export type UnityPermissionLevel = "L1" | "L2" | "L3" | "L4" | "L5";
 export type UnityExecutionMode = "FAST" | "DEEP";
@@ -157,8 +158,7 @@ export class UnityGameDevMcpProvider implements GenericMcpProvider {
     halfOpenMaxProbes: 1,
   };
 
-  // Permission & Execution Mode
-  private permission: UnityPermissionLevel = "L2"; // Default L2 Scene Builder
+  // Execution Mode (permission state is stored in PermissionGateway single source of truth)
   private executionMode: UnityExecutionMode = "FAST"; // Default FAST mode
 
   // Ledger & Evidence store
@@ -256,16 +256,27 @@ export class UnityGameDevMcpProvider implements GenericMcpProvider {
     return this.tools.length;
   }
 
+  private getPermissionSafe(): UnityPermissionLevel {
+    try {
+      const level = PermissionGateway.getInstance()?.getSystemLevel?.();
+      if (level && ["L1", "L2", "L3", "L4", "L5"].includes(level)) {
+        return level as UnityPermissionLevel;
+      }
+    } catch {}
+    return "L1";
+  }
+
   public getPermission(): UnityPermissionLevel {
-    return this.permission;
+    return this.getPermissionSafe();
   }
 
   public setPermission(level: UnityPermissionLevel): { success: boolean; permission: UnityPermissionLevel } {
     if (!["L1", "L2", "L3", "L4", "L5"].includes(level)) {
       throw new Error(`Invalid permission level '${level}'. Must be L1, L2, L3, L4, or L5.`);
     }
-    const prev = this.permission;
-    this.permission = level;
+    const gateway = PermissionGateway.getInstance();
+    const prev = this.getPermissionSafe();
+    gateway.setSystemLevel(level);
     this.recordLedgerEntry({
       actionId: `perm_${Date.now()}`,
       evidenceId: `ev_perm_${Date.now()}`,
@@ -275,7 +286,7 @@ export class UnityGameDevMcpProvider implements GenericMcpProvider {
       summary: `Permission level updated from ${prev} to ${level}`,
       details: { previous: prev, current: level },
     });
-    return { success: true, permission: this.permission };
+    return { success: true, permission: gateway.getSystemLevel() };
   }
 
   public getExecutionMode(): UnityExecutionMode {
@@ -404,70 +415,55 @@ export class UnityGameDevMcpProvider implements GenericMcpProvider {
   } {
     const inference = this.classifyCapability(toolName);
     const requiredLevel = inference.inferredLevel;
-    const current = this.permission;
 
-    if (current === "L1") {
-      if (requiredLevel === "L1") {
-        return { allowed: true, currentLevel: current, requiredLevel, inference };
-      }
+    let gateway: PermissionGateway | undefined;
+    let current: UnityPermissionLevel | undefined;
+    try {
+      gateway = PermissionGateway.getInstance();
+      current = gateway?.getSystemLevel?.() as UnityPermissionLevel | undefined;
+    } catch {
+      gateway = undefined;
+      current = undefined;
+    }
+
+    // Fail-closed: if permission state is unavailable or unrecognized, deny all write/non-L1 operations (and fail closed on unknown state)
+    if (!gateway || !current || !["L1", "L2", "L3", "L4", "L5"].includes(current)) {
       return {
         allowed: false,
-        currentLevel: current,
+        currentLevel: "L1",
         requiredLevel,
         inference,
-        reason: `PERMISSION_DENIED: L1 Scene Viewer allows read-only inspection only. '${toolName}' requires ${requiredLevel} (${inference.category}, risk: ${inference.riskLevel}).`,
+        reason: `PERMISSION_DENIED: Permission state unavailable (fail-closed). '${toolName}' requires ${requiredLevel} (${inference.category}, risk: ${inference.riskLevel}).`,
       };
     }
 
-    if (current === "L2") {
-      if (requiredLevel === "L1" || requiredLevel === "L2") {
-        return { allowed: true, currentLevel: current, requiredLevel, inference };
-      }
+    const evalRes = gateway.evaluate(`unity-gamedev::${toolName}`, requiredLevel);
+    if (!evalRes.granted) {
       return {
         allowed: false,
-        currentLevel: current,
-        requiredLevel,
+        currentLevel: evalRes.activeLevel as UnityPermissionLevel,
+        requiredLevel: evalRes.requiredLevel as UnityPermissionLevel,
         inference,
-        reason: `PERMISSION_DENIED: L2 Scene Builder does not have code or script execution permissions. '${toolName}' requires ${requiredLevel} (${inference.category}, risk: ${inference.riskLevel}).`,
+        reason: `PERMISSION_DENIED: ${evalRes.reason || `'${toolName}' requires ${evalRes.requiredLevel}, active level is ${current}.`}`,
       };
     }
 
-    if (current === "L3") {
-      if (requiredLevel === "L1" || requiredLevel === "L3") {
-        return { allowed: true, currentLevel: current, requiredLevel, inference };
-      }
+    // Preserve L3 Code Builder separation: L3 does not grant L2 scene mutation
+    if (current === "L3" && evalRes.requiredLevel === "L2") {
       return {
         allowed: false,
         currentLevel: current,
-        requiredLevel,
+        requiredLevel: evalRes.requiredLevel as UnityPermissionLevel,
         inference,
-        reason: `PERMISSION_DENIED: L3 Code Builder does not have scene mutation permissions. '${toolName}' requires ${requiredLevel} (${inference.category}, risk: ${inference.riskLevel}).`,
+        reason: `PERMISSION_DENIED: L3 Code Builder does not have scene mutation permissions. '${toolName}' requires ${evalRes.requiredLevel} (${inference.category}, risk: ${inference.riskLevel}).`,
       };
-    }
-
-    if (current === "L4") {
-      if (requiredLevel === "L1" || requiredLevel === "L2" || requiredLevel === "L3") {
-        return { allowed: true, currentLevel: current, requiredLevel, inference };
-      }
-      return {
-        allowed: false,
-        currentLevel: current,
-        requiredLevel,
-        inference,
-        reason: `PERMISSION_DENIED: '${toolName}' requires L5 Full Control (${inference.category}, risk: ${inference.riskLevel}).`,
-      };
-    }
-
-    if (current === "L5") {
-      return { allowed: true, currentLevel: current, requiredLevel, inference };
     }
 
     return {
-      allowed: false,
+      allowed: true,
       currentLevel: current,
-      requiredLevel: "L5",
+      requiredLevel: evalRes.requiredLevel as UnityPermissionLevel,
       inference,
-      reason: `PERMISSION_DENIED: Unrecognized permission level '${current}'`,
     };
   }
 
@@ -476,7 +472,7 @@ export class UnityGameDevMcpProvider implements GenericMcpProvider {
       id: `led_${crypto.randomUUID().slice(0, 8)}`,
       timestamp: Date.now(),
       provider: "unity-gamedev",
-      permissionLevel: entry.permissionLevel || this.permission,
+      permissionLevel: entry.permissionLevel || this.getPermissionSafe(),
       executionMode: entry.executionMode || this.executionMode,
       actionId: entry.actionId,
       evidenceId: entry.evidenceId,
@@ -1071,7 +1067,7 @@ export class UnityGameDevMcpProvider implements GenericMcpProvider {
         provider: "unity-gamedev",
         timestamp: startTime,
         status: "REJECTED",
-        permissionLevel: this.permission,
+        permissionLevel: this.getPermissionSafe(),
         executionMode: this.executionMode,
         verificationPassed: false,
         auditReason: check.reason,
@@ -1129,7 +1125,7 @@ export class UnityGameDevMcpProvider implements GenericMcpProvider {
         provider: "unity-gamedev",
         timestamp: startTime,
         status: "FAILED",
-        permissionLevel: this.permission,
+        permissionLevel: this.getPermissionSafe(),
         executionMode: this.executionMode,
         verificationPassed: false,
         auditReason: cbCheck.reason,
@@ -1157,7 +1153,7 @@ export class UnityGameDevMcpProvider implements GenericMcpProvider {
       operationId: name,
       stage: "PREPARED",
       status: "PENDING",
-      summary: `Action prepared: '${name}' authorized under permission ${this.permission} (${this.executionMode} mode)`,
+      summary: `Action prepared: '${name}' authorized under permission ${this.getPermissionSafe()} (${this.executionMode} mode)`,
       details: { arguments: args },
     });
 
@@ -1194,7 +1190,7 @@ export class UnityGameDevMcpProvider implements GenericMcpProvider {
         provider: "unity-gamedev",
         timestamp: startTime,
         status: "FAILED",
-        permissionLevel: this.permission,
+        permissionLevel: this.getPermissionSafe(),
         executionMode: this.executionMode,
         verificationPassed: false,
         auditReason: downstreamRes.error,
@@ -1258,7 +1254,7 @@ export class UnityGameDevMcpProvider implements GenericMcpProvider {
       provider: "unity-gamedev",
       timestamp: startTime,
       status: verificationPassed ? "COMMITTED" : "FAILED",
-      permissionLevel: this.permission,
+      permissionLevel: this.getPermissionSafe(),
       executionMode: this.executionMode,
       verificationPassed,
       auditReason: verificationPassed ? "Verified clean execution" : "Downstream returned error",
@@ -1283,7 +1279,7 @@ export class UnityGameDevMcpProvider implements GenericMcpProvider {
       capabilities: this.capabilities,
       toolCount: this.tools.length,
       lastInitializedAt: this.lastInitializedAt,
-      permission: this.permission,
+      permission: this.getPermissionSafe(),
       executionMode: this.executionMode,
       circuitBreaker: this.getCircuitBreakerStatus(),
       ledgerCount: this.ledger.length,

@@ -1712,6 +1712,7 @@ ${text}` }],
       return {
         content: (execResult.content || []) as any,
         isError: execResult.isError,
+        ...(execResult.permission ? { permission: execResult.permission } : {}),
         structuredContent: execResult,
       };
     }
@@ -3016,6 +3017,7 @@ ${text}` }],
             return enforceActionPostRules(TokenGuardrail.sanitizeToolResult({
               content: (execResult.content || []) as any,
               isError: execResult.isError,
+              ...(execResult.permission ? { permission: execResult.permission } : {}),
               structuredContent: execResult,
             }, { sourceTool: actionTool, full: fullOpt, args: actionArgs }), actionTool);
           }

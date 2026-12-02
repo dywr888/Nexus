@@ -48,6 +48,9 @@ export class PermissionGateway {
   }
 
   public setSystemLevel(level: ToolPermissionClass): void {
+    if (!level || !(level in PERMISSION_WEIGHTS)) {
+      throw new Error(`Invalid permission level '${String(level)}'. Must be L1, L2, L3, L4, or L5.`);
+    }
     this.currentSystemLevel = level;
   }
 
@@ -84,10 +87,21 @@ export class PermissionGateway {
 
     // 2. Check override level if configured
     const effectiveRequired = this.explicitOverrides.get(qualifiedName) || toolRequiredLevel;
-    const activeLevel = callerLevel || this.currentSystemLevel;
+    const activeLevel = callerLevel ?? this.currentSystemLevel;
 
-    const activeWeight = PERMISSION_WEIGHTS[activeLevel] || 1;
-    const requiredWeight = PERMISSION_WEIGHTS[effectiveRequired] || 5;
+    const activeWeight = activeLevel ? PERMISSION_WEIGHTS[activeLevel] : undefined;
+    const requiredWeight = effectiveRequired ? PERMISSION_WEIGHTS[effectiveRequired] : undefined;
+
+    // Fail-closed: if permission state is missing or invalid, deny execution
+    if (typeof activeWeight !== "number" || typeof requiredWeight !== "number") {
+      return {
+        granted: false,
+        activeLevel: (activeLevel || "L1") as ToolPermissionClass,
+        requiredLevel: (effectiveRequired || "L5") as ToolPermissionClass,
+        reason: `Permission denied (fail-closed): Unavailable or invalid permission state (active='${String(activeLevel)}', required='${String(effectiveRequired)}').`,
+        auditCode: "BLOCKED_INSUFFICIENT_LEVEL",
+      };
+    }
 
     // 3. Hierarchy check
     if (activeWeight >= requiredWeight) {
