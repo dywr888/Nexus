@@ -423,3 +423,13 @@ If **Nexus** has accelerated your workflow, voluntary donations help sustain ope
 - **License ([GNU AGPL-3.0](LICENSE))**: Nexus is distributed under the GNU Affero General Public License v3.0 (`AGPL-3.0-only`). See [Brand Guidelines](BRAND_GUIDELINES.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for branding and dependency notices.
 - **WebAgent ([GPL-3.0](https://github.com/ysunyang4/webagent/blob/main/LICENSE))**: WebAgent, the browser extension, is a separate project licensed under GPL-3.0; see [its repository](https://github.com/ysunyang4/webagent).
 - **Security ([SECURITY.md](SECURITY.md))**: Nexus defaults to `read-only` access with command execution `disabled`; `safe-only` mode runs only inspection commands and SAFE tests, and `project-code` runs most toolchain commands, including shells, without per-command approval (see [THREAT_MODEL](docs/THREAT_MODEL.md)). If you explicitly enable `read-write`, `project-code`, or Unrestricted Mode, you assume responsibility for commands executed and files modified.
+
+### Commercial Licensing
+
+Nexus is free to use under the AGPL-3.0 for both personal and commercial purposes.
+
+Nexus is also available under a separate commercial license (dual licensing). If your company would rather not take on the AGPL-3.0 obligations, for example publishing the source of a modified version that you offer to users over a network, contact the author at `ysunyang4@gmail.com`.
+
+If Nexus is useful to you, you can support its development on [Ko-fi](https://ko-fi.com/ryansun).
+
+This section is general information only. It does not set prices or terms and is not legal advice.
