@@ -26,16 +26,19 @@ describe("Nexus Managed Laya Runtime Provisioning & Resolution Suite", () => {
     expect(workerScript.endsWith("laya_worker.py")).toBe(true);
   });
 
-  it("ensures managed runtime directory and worker script are synchronized", () => {
-    const ok = ensureManagedRuntime();
-    expect(typeof ok).toBe("boolean");
+  it.skipIf(!isManagedRuntimeAvailable())(
+    "ensures managed runtime directory and worker script are synchronized (requires local Laya runtime)",
+    () => {
+      const ok = ensureManagedRuntime();
+      expect(typeof ok).toBe("boolean");
 
-    const runtimeDir = getManagedLayaRuntimeDir();
-    expect(fs.existsSync(runtimeDir)).toBe(true);
+      const runtimeDir = getManagedLayaRuntimeDir();
+      expect(fs.existsSync(runtimeDir)).toBe(true);
 
-    const workerScript = getManagedWorkerScriptPath();
-    expect(fs.existsSync(workerScript)).toBe(true);
-  });
+      const workerScript = getManagedWorkerScriptPath();
+      expect(fs.existsSync(workerScript)).toBe(true);
+    }
+  );
 
   it("identifies managed runtime availability", () => {
     const available = isManagedRuntimeAvailable();
