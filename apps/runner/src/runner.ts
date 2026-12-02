@@ -705,7 +705,7 @@ export class LocalBridgeRunner {
           : crypto.createHash("sha256").update(`${taskId}:${toolName}:${method}:${Date.now()}:${crypto.randomUUID()}`).digest("hex"));
 
       const existingCommitted =
-        idempotencyKeyArg || isExplicitTask || isIdempotent
+        idempotencyKeyArg || (isExplicitTask && !isIdempotent)
           ? this.actionLedger.findCommitted(taskId, computedIdemKey)
           : undefined;
       if (existingCommitted) {
