@@ -37,6 +37,11 @@ describe("MCP ingress: token-free access is limited to direct loopback requests"
       expect(verdict.allow, header).toBe(false);
       expect(verdict.reason, header).toBe("FORWARDED_REQUEST");
     }
+    for (const header of ["x-forwarded-client-cert", "X-Forwarded-Client-Cert", "x-forwarded-custom"]) {
+      const verdict = allow("127.0.0.1", { host: "127.0.0.1:8787", [header]: "By=tunnel" });
+      expect(verdict.allow, header).toBe(false);
+      expect(verdict.reason, header).toBe("FORWARDED_REQUEST");
+    }
   });
 
   it("rejects a request whose peer is not a loopback address", () => {

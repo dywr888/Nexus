@@ -131,6 +131,7 @@ describe("Nexus 1.4.9: /mcp ingress auth and scope enforcement", () => {
   for (const [header, value] of [
     ["cf-connecting-ip", "203.0.113.9"],
     ["x-forwarded-for", "203.0.113.9"],
+    ["x-forwarded-client-cert", "By=https://tunnel.example;Hash=abc"],
     ["forwarded", "for=203.0.113.9"],
     ["cf-ray", "8f00000000000000-LHR"],
   ]) {
@@ -141,6 +142,19 @@ describe("Nexus 1.4.9: /mcp ingress auth and scope enforcement", () => {
       expect(gatewayHits).toHaveLength(0);
     });
   }
+
+  it("accepts a valid lb_ token relayed with x-forwarded-client-cert", async () => {
+    const token = tokenWith(["read"]);
+    const res = await ingress({
+      headers: {
+        ...TUNNEL_UA,
+        "x-forwarded-client-cert": "By=https://tunnel.example;Hash=abc",
+        authorization: `Bearer ${token}`,
+      },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(gatewayHits).toHaveLength(1);
+  });
 
   it("rejects a tokenless request with a non-loopback Host", async () => {
     const res = await ingress({ headers: { ...TUNNEL_UA, host: "random-name.trycloudflare.com" } });

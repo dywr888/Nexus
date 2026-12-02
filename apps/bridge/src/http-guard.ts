@@ -201,6 +201,11 @@ export function evaluateTokenlessAccess(input: TokenlessInput): TokenlessVerdict
   for (const h of FORWARDING_HEADERS) {
     if (input.headers[h] !== undefined) return { allow: false, reason: "FORWARDED_REQUEST" };
   }
+  for (const [k, v] of Object.entries(input.headers)) {
+    if (v !== undefined && k.toLowerCase().startsWith("x-forwarded-")) {
+      return { allow: false, reason: "FORWARDED_REQUEST" };
+    }
+  }
 
   const host = headerValue(input.headers["host"]);
   if (host !== undefined && host.trim() !== "") {
