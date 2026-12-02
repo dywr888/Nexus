@@ -1009,8 +1009,27 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === "/unity/service/mode" || pathname === "/api/unity/service/mode") {
+    const unityProvider = UnityGameDevMcpProvider.getInstance();
+    if (req.method === "POST") {
+      const rawBody = await readRequestBody(req, 10 * 1024 * 1024);
+      const data = parseFormOrJsonBody(rawBody, req.headers["content-type"]);
+      try {
+        const requested = data.executionMode || data.mode;
+        if (requested) {
+          const updated = unityProvider.setExecutionMode(requested);
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ success: true, mode: updated.executionMode, executionMode: updated.executionMode }));
+          return;
+        }
+      } catch (err: any) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "INVALID_EXECUTION_MODE", message: err.message }));
+        return;
+      }
+    }
+    const currentMode = unityProvider.getExecutionMode();
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ success: true, mode: "FAST" }));
+    res.end(JSON.stringify({ success: true, mode: currentMode, executionMode: currentMode }));
     return;
   }
 
@@ -1330,39 +1349,73 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === "/unity/circuit-breaker" || pathname === "/api/unity/circuit-breaker") {
+    const status = UnityGameDevMcpProvider.getInstance().getCircuitBreakerStatus();
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ state: "CLOSED", failures: 0, consecutiveFailures: 0 }, null, 2));
+    res.end(JSON.stringify(status, null, 2));
     return;
   }
 
   if (pathname === "/unity/circuit-breaker/reset" || pathname === "/api/unity/circuit-breaker/reset") {
     if (req.method === "POST") {
+      const unityProvider = UnityGameDevMcpProvider.getInstance();
+      unityProvider.resetCircuitBreaker();
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ success: true, message: "Circuit breaker reset to CLOSED", status: { state: "CLOSED" } }));
+      res.end(JSON.stringify({ success: true, message: "Circuit breaker reset to CLOSED", status: unityProvider.getCircuitBreakerStatus() }));
       return;
     }
   }
 
   if (pathname === "/unity/circuit-breaker/trip" || pathname === "/api/unity/circuit-breaker/trip") {
     if (req.method === "POST") {
+      const rawBody = await readRequestBody(req, 10 * 1024 * 1024);
+      const data = parseFormOrJsonBody(rawBody, req.headers["content-type"]);
+      const unityProvider = UnityGameDevMcpProvider.getInstance();
+      unityProvider.tripCircuitBreakerForTesting(typeof data.reason === "string" && data.reason ? data.reason : "Manual trip for testing");
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ success: true, message: "Circuit breaker tripped to OPEN", status: { state: "OPEN" } }));
+      res.end(JSON.stringify({ success: true, message: "Circuit breaker tripped to OPEN", status: unityProvider.getCircuitBreakerStatus() }));
       return;
     }
   }
 
   if (pathname === "/unity/circuit-breaker/config" || pathname === "/api/unity/circuit-breaker/config") {
     if (req.method === "POST") {
+      const rawBody = await readRequestBody(req, 10 * 1024 * 1024);
+      const data = parseFormOrJsonBody(rawBody, req.headers["content-type"]);
+      const config = UnityGameDevMcpProvider.getInstance().setCircuitBreakerConfig(data || {});
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ success: true }));
+      res.end(JSON.stringify({ success: true, config }));
       return;
     }
   }
 
   if (pathname === "/unity/endpoint" || pathname === "/api/unity/endpoint") {
     if (req.method === "POST") {
+      const rawBody = await readRequestBody(req, 10 * 1024 * 1024);
+      const data = parseFormOrJsonBody(rawBody, req.headers["content-type"]);
+      const unityProvider = UnityGameDevMcpProvider.getInstance();
+      if (data.reset === true) {
+        unityProvider.resetEndpoint();
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ success: true, endpoint: unityProvider.getStatus().endpoint }));
+        return;
+      }
+      let parsed: URL;
+      try {
+        parsed = new URL(String(data.endpoint || ""));
+      } catch {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "INVALID_ENDPOINT", message: "Valid URL is required" }));
+        return;
+      }
+      const host = parsed.hostname.toLowerCase();
+      if ((parsed.protocol !== "http:" && parsed.protocol !== "https:") || !["localhost", "127.0.0.1", "::1", "[::1]"].includes(host)) {
+        res.writeHead(403, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "SSRF_BLOCKED", message: "Only localhost, 127.0.0.1, or ::1 endpoints are allowed" }));
+        return;
+      }
+      unityProvider.setEndpoint(parsed.toString());
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ success: true, endpoint: "http://127.0.0.1:20705/mcp" }));
+      res.end(JSON.stringify({ success: true, endpoint: parsed.toString() }));
       return;
     }
   }
