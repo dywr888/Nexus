@@ -20,6 +20,11 @@ describe("Official Built-in Skills Compliance (all skills in resources/skills)",
     "nexus.thesis-word-format",
   ];
 
+  const EXPECTED_WARNING_SKILLS = new Set([
+    // ships Python engine scripts; validator correctly flags executables as securityWarning
+    "nexus.thesis-word-format",
+  ]);
+
   it("loads exactly the expected built-in skills from resources/skills", () => {
     const builtinDir = loader.getBuiltinDir();
     const skills = loader.loadFromDirectory(builtinDir, "builtin");
@@ -36,9 +41,14 @@ describe("Official Built-in Skills Compliance (all skills in resources/skills)",
       const skill = skills.find((s) => s.id === skillId);
 
       expect(skill, `Skill ${skillId} must be found`).toBeDefined();
-      expect(skill!.validationStatus).toBe("valid");
       expect(skill!.validationErrors || []).toEqual([]);
-      expect(skill!.securityWarning).toBeUndefined();
+      if (EXPECTED_WARNING_SKILLS.has(skillId)) {
+        expect(skill!.validationStatus).toBe("warning");
+        expect(skill!.securityWarning).toMatch(/^发现 \d+ 个可执行资源/);
+      } else {
+        expect(skill!.validationStatus).toBe("valid");
+        expect(skill!.securityWarning).toBeUndefined();
+      }
       expect(skill!.enabled).toBe(true);
       expect(skill!.source).toBe("builtin");
 
