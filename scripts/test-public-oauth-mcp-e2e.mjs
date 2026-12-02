@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { requirePublicMcpUrl } from "./e2e-token.mjs";
 
-const PUBLIC_BASE = "https://mcp.example.com";
+const PUBLIC_BASE = requirePublicMcpUrl().replace(/\/mcp$/, "");
 const LOCAL_BASE = "http://127.0.0.1:8787";
 
 function getManagementToken() {

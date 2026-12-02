@@ -1,19 +1,16 @@
 import http from "node:http";
+import { requireE2eTokenOrSkip, requirePublicMcpUrl } from "./e2e-token.mjs";
 
 async function main() {
   console.log("================================================================================");
   console.log("       NEXUS E2E ACCEPTANCE MATRIX TEST (18080 -> 8787 -> 20705)                 ");
   console.log("================================================================================\n");
 
-  const MCP_TOKEN = process.env.NEXUS_E2E_MCP_TOKEN;
-  if (!MCP_TOKEN) {
-    console.error("Error: NEXUS_E2E_MCP_TOKEN environment variable is required.");
-    process.exit(1);
-  }
+  const MCP_TOKEN = requireE2eTokenOrSkip(["NEXUS_E2E_TOKEN", "NEXUS_E2E_MCP_TOKEN", "NEXUS_BRIDGE_TOKEN"]);
   const INVALID_TOKEN = "lb_invalid_token_1234567890";
   const INGRESS_URL = "http://127.0.0.1:18080/mcp";
   const GATEWAY_URL = "http://127.0.0.1:8787/mcp";
-  const PUBLIC_URL = "https://mcp.example.com/mcp";
+  const PUBLIC_URL = requirePublicMcpUrl();
 
   const matrix = {
     mcpEntry: false,
@@ -227,10 +224,11 @@ async function main() {
     console.log(`   Tunnel Readyz: HTTP ${readyzRes.status} -> ${readyzText}`);
 
     // 6B. Check public OAuth metadata
-    const publicOAuthRes = await fetch("https://mcp.example.com/.well-known/oauth-protected-resource", {
+    const publicOrigin = new URL(PUBLIC_URL).origin;
+    const publicOAuthRes = await fetch(`${publicOrigin}/.well-known/oauth-protected-resource`, {
       signal: AbortSignal.timeout(5000),
     });
-    console.log(`   Public OAuth Discovery (mcp.example.com): HTTP ${publicOAuthRes.status}`);
+    console.log(`   Public OAuth Discovery (${publicOrigin}): HTTP ${publicOAuthRes.status}`);
 
     if (readyzRes.status === 200 && publicOAuthRes.status === 200) {
       matrix.gptMcpConnection = true;

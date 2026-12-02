@@ -1,8 +1,8 @@
 import fs from "node:fs";
-import { requireE2eToken } from "./e2e-token.mjs";
+import { requireE2eTokenOrSkip, requirePublicMcpUrl } from "./e2e-token.mjs";
 
-const PUBLIC_MCP_URL = "https://mcp.example.com/mcp";
-const BRIDGE_TOKEN = requireE2eToken();
+const PUBLIC_MCP_URL = requirePublicMcpUrl();
+const BRIDGE_TOKEN = requireE2eTokenOrSkip();
 const LOCAL_BASE_URL = "http://127.0.0.1:8787";
 
 async function main() {

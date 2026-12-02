@@ -1,11 +1,11 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { requireE2eToken } from "../scripts/e2e-token.mjs";
+import { requireE2eTokenOrSkip, requirePublicMcpUrl } from "../scripts/e2e-token.mjs";
 
 const LOCAL_GATEWAY = "http://127.0.0.1:8787";
-const PUBLIC_GATEWAY = "https://mcp.example.com/mcp";
-const BRIDGE_TOKEN = requireE2eToken();
+const PUBLIC_GATEWAY = requirePublicMcpUrl();
+const BRIDGE_TOKEN = requireE2eTokenOrSkip();
 const EXPECTED_CANONICAL_SHA = "28C1C7F4459BDAE61C41A2511FD225A0E4C987101FCDA14B6B50AF85ED859796";
 
 const results = [];
