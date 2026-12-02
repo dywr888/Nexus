@@ -13,7 +13,7 @@ Scope: Verification of claims presented in the About page (Settings > About) and
 ### Verification Evidence:
 - **Code Reference**: `apps/bridge/src/server.ts`, `apps/server/src/mcp/handler.ts`, `apps/server/src/routes/projects.ts`
 - **Mechanism**: External AI clients connect over JSON-RPC 2.0 / MCP and can only invoke registered MCP tools (`nexus_run_script`, `nexus_discover_tools`, `nexus_execute_action`). Direct arbitrary shell access without tool wrapping is forbidden. Shell execution and file writes require the project's execution mode to be set (`project-code` or `enabled`) and reject paths outside authorized project boundaries.
-- **Test Evidence**: `tests/tools-compliance.test.ts`, `apps/bridge/tests/tools-compliance.test.ts` (100% passing).
+- **Test Evidence**: `tests/tools-compliance.test.ts`, `apps/bridge/tests/tools-compliance.test.ts`.
 
 ---
 

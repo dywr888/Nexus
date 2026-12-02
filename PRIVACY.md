@@ -27,4 +27,4 @@ All local logs, SQLite databases, and cached artifacts reside on your device and
 
 ## 5. Contact
 
-For privacy questions or security reports, please open an issue at [https://github.com/ysunyang4/Nexus/issues](https://github.com/ysunyang4/Nexus/issues) or email `ysunyang4@gmail.com`.
+For privacy questions, open an issue at [https://github.com/ysunyang4/Nexus/issues](https://github.com/ysunyang4/Nexus/issues) or email `ysunyang4@gmail.com`. Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md#3-reporting-a-vulnerability), not in a public issue.

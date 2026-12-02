@@ -1,6 +1,6 @@
 # Nexus HTTP Routes and Access Control
 
-This lists every HTTP route the local services expose and what protects it. It reflects the code as of v1.4.9.
+This lists every HTTP route the local services expose and what protects it. It reflects the code as of v1.5.2.
 
 ## Global rules (every listener)
 
@@ -42,7 +42,7 @@ Legend:
 | `/oauth/requests/:id/status` | GET | local / trusted origin | status of one request (unguessable id) |
 | `/oauth/requests/:id/resolve` | POST | lm_ token | approve / deny |
 | `/oauth/connections`, `/oauth/connections/:id/disconnect`, `/oauth/connections/:id/refresh`, `/oauth/connections/clean-expired` | GET, POST | lm_ token | OAuth connections |
-| `/mcp`, `/mcp/*`, `/api/mcp` | GET, POST, DELETE | see [MCP access rules](#mcp-access-rules-v149) | MCP sessions and tool calls |
+| `/mcp`, `/mcp/*`, `/api/mcp` | GET, POST, DELETE | see [MCP access rules](#mcp-access-rules-since-v151) | MCP sessions and tool calls |
 | `/unity/*`, `/api/unity/*` (service, permission, mode, ledger, evidence, gamedev-mcp, hierarchy, inspector, console, action, runtime, tools, circuit-breaker, endpoint) | GET, POST | local / trusted origin | Unity integration state and actions |
 | `/api/project-builder/projects`, `/api/project-builder/projects/*`, `/api/project-builder/capabilities`, `/api/project-builder/providers` | GET, POST | local / trusted origin | project goals, ledger, evidence; create/run |
 | `/api/mcp/providers`, `/api/mcp/providers/*` | GET, POST | local / trusted origin | provider registry, logs, metrics |
@@ -60,10 +60,10 @@ The "local / trusted origin" routes are the ones the desktop app and WebAgent ca
 - `/api/management`, `/api/intelligence`, `/api/tokens`, `/api/approvals`, `/api/projects`, `/api/runners`, `/api/skills`, `/api/status`: refused when any proxy header is present; route handlers require the management token.
 - Requests through a remote host are limited to ChatGPT, OpenAI, Google AI Studio and DeepSeek origins, matched by exact hostname or subdomain.
 
-- `/mcp` (GET, POST): see [MCP access rules](#mcp-access-rules-v149). Requests that pass are forwarded to the bridge on `8787`.
+- `/mcp` (GET, POST): see [MCP access rules](#mcp-access-rules-since-v151). Requests that pass are forwarded to the bridge on `8787`.
 
-<a id="mcp-access-rules-v149"></a>
-## MCP access rules (v1.4.9)
+<a id="mcp-access-rules-since-v151"></a><a id="mcp-access-rules-v149"></a>
+## MCP access rules (since v1.5.1)
 
 These apply to `/mcp` on the bridge (`8787`) and on the Core Server (`18080`).
 
@@ -94,7 +94,7 @@ A token holding `read`, `write` and `execute` is not filtered. An active Full Co
 
 On `8787`, a request with an `lb_` token is handed to the Core Server's `/mcp` (`NEXUS_CORE_URL`, default `http://127.0.0.1:18080`), which applies these checks and forwards allowed requests back to the bridge. OAuth access tokens (`mcp_oa_…`) are validated by the bridge and are not covered by this scope table.
 
-**Before v1.4.9**: `/mcp` accepted requests without a token from anywhere, including through a tunnel; on `8787` an invalid token from loopback was accepted; and `lb_` scopes were not applied to tool calls forwarded through the gateway, so a Read-Only token could call write tools.
+**Before v1.5.1**: `/mcp` accepted requests without a token from anywhere, including through a tunnel; on `8787` an invalid token from loopback was accepted; and `lb_` scopes were not applied to tool calls forwarded through the gateway, so a Read-Only token could call write tools.
 
 ## Integrated gateway (fallback) — `127.0.0.1:8787` (`apps/server/src/mcp-gateway`)
 
