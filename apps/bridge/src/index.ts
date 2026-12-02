@@ -2263,6 +2263,15 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
+      if (!client) {
+        sendErrorHtml(
+          res,
+          400,
+          `Unknown client_id '${clientId}'. Please register via /oauth/register.`
+        );
+        return;
+      }
+
       if (!oauthStore.isClientRedirectUriAllowed(client, redirectUri)) {
         sendErrorHtml(
           res,
@@ -2279,7 +2288,8 @@ const server = http.createServer(async (req, res) => {
           "error_description",
           `Unsupported response_type '${responseType}'. Only 'code' is supported.`
         );
-        if (typeof state === "string" && state.length > 0) targetUrl.searchParams.set("state", state);
+        const stateStr = state ?? "";
+        if (stateStr.length > 0) targetUrl.searchParams.set("state", stateStr);
         targetUrl.searchParams.set("iss", baseUrl);
         res.writeHead(302, { Location: targetUrl.toString() });
         res.end();
@@ -2287,7 +2297,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       // Render Authorization Consent Screen
-      const clientName = client.client_name || "AI Assistant";
+      const clientName = client?.client_name || "AI Assistant";
       const nonce = crypto.randomBytes(16).toString("base64");
       const html = renderOAuthConsentHtml({
         baseUrl,
@@ -2323,7 +2333,8 @@ const server = http.createServer(async (req, res) => {
           const targetUrl = new URL(redirectUri);
           targetUrl.searchParams.set("error", "access_denied");
           targetUrl.searchParams.set("error_description", "User denied authorization request");
-          if (typeof state === "string" && state.length > 0) targetUrl.searchParams.set("state", state);
+          const stateStr = state ?? "";
+        if (stateStr.length > 0) targetUrl.searchParams.set("state", stateStr);
           targetUrl.searchParams.set("iss", baseUrl);
           res.writeHead(302, { Location: targetUrl.toString() });
           res.end();
@@ -2357,6 +2368,15 @@ const server = http.createServer(async (req, res) => {
 
       if (!isRedirectUriAllowed(redirectUri)) {
         sendErrorHtml(res, 400, `Unauthorized redirect_uri '${redirectUri}'`);
+        return;
+      }
+
+      if (!client) {
+        sendErrorHtml(
+          res,
+          400,
+          `Unknown client_id '${clientId}'. Please register via /oauth/register.`
+        );
         return;
       }
 
@@ -2417,7 +2437,7 @@ const server = http.createServer(async (req, res) => {
             JSON.stringify({
               status: "pending",
               requestId: pending.id,
-              clientName: client.client_name,
+              clientName: client?.client_name || "Client",
               pairingCode: pending.pairingCode,
               pairing_code: pending.pairingCode,
               message: "Authorization request pending. Requires local approval in Nexus Desktop.",
@@ -2429,7 +2449,7 @@ const server = http.createServer(async (req, res) => {
 
         // HTML response for browser form submission
         const nonce = crypto.randomBytes(16).toString("base64");
-        const clientNameSafe = escapeHtml(client.client_name || "Client");
+        const clientNameSafe = escapeHtml(client?.client_name || "Client");
         const waitHtml = `<!DOCTYPE html>
 <html>
 <head>

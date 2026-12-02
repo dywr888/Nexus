@@ -436,7 +436,7 @@ export class OAuthStore {
    * official Gemini/Claude endpoint, localhost, or configured domain), it is automatically
    * registered and persisted for this client.
    */
-  public isClientRedirectUriAllowed(client: OAuthClient, redirectUri: string): boolean {
+  public isClientRedirectUriAllowed(client: OAuthClient | undefined, redirectUri: string): boolean {
     if (!client || !redirectUri) return false;
     if (client.redirect_uris.includes(redirectUri)) return true;
     if (isRedirectUriAllowed(redirectUri)) {
