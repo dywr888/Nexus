@@ -463,8 +463,13 @@ export class AgentPlanService {
   }
 
   async join(params: AgentJoinParams): Promise<AgentJoinResult> {
+    const DEFAULT_JOIN_TIMEOUT_MS = 30000;
     const results: Record<string, any> = {};
-    const deadline = Date.now() + params.timeoutMs;
+    const timeoutMs =
+      typeof params.timeoutMs === "number" && Number.isFinite(params.timeoutMs) && params.timeoutMs >= 0
+        ? params.timeoutMs
+        : DEFAULT_JOIN_TIMEOUT_MS;
+    const deadline = Date.now() + timeoutMs;
 
     if (!this.agentTaskManager) {
       throw new Error("Agent Join requires AgentTaskManager state source");
@@ -507,7 +512,9 @@ export class AgentPlanService {
         return { allJoined: true, results, activeChildrenCount: 0 };
       }
       if (Date.now() >= deadline) {
-        return { allJoined: false, results, activeChildrenCount };
+        throw new Error(
+          `Agent join timed out after ${timeoutMs}ms (activeChildrenCount=${activeChildrenCount})`
+        );
       }
       await new Promise((resolve) => setTimeout(resolve, 100));
     }

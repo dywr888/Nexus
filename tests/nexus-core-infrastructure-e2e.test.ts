@@ -5,6 +5,7 @@ import path from "node:path";
 import os from "node:os";
 import { BrowserAutomationService } from "../apps/runner/src/browser/browser-service.js";
 import { AgentPlanService } from "../apps/runner/src/agent-plan/plan-service.js";
+import { AgentTaskManager } from "../apps/runner/src/agent-task/agent-task-manager.js";
 import { LocalBridgeEventBus } from "../apps/runner/src/events/event-bus-service.js";
 import { LocalBridgeObservabilityService } from "../apps/runner/src/trace/trace-service.js";
 import { ProjectRegistry } from "../apps/runner/src/projects/registry.js";
@@ -20,6 +21,7 @@ describe("Nexus Four Core Infrastructure End-to-End Suite", () => {
   let projectRegistry: ProjectRegistry;
   let browserService: BrowserAutomationService;
   let agentPlanService: AgentPlanService;
+  let agentTaskManager: AgentTaskManager;
   let eventBus: LocalBridgeEventBus;
   let observabilityService: LocalBridgeObservabilityService;
 
@@ -119,7 +121,8 @@ describe("Nexus Four Core Infrastructure End-to-End Suite", () => {
     });
 
     browserService = new BrowserAutomationService(tmpDir, projectRegistry, logger);
-    agentPlanService = new AgentPlanService(tmpDir, logger);
+    agentTaskManager = new AgentTaskManager(tmpDir, logger);
+    agentPlanService = new AgentPlanService(tmpDir, logger, agentTaskManager);
     eventBus = new LocalBridgeEventBus(tmpDir, logger);
     observabilityService = new LocalBridgeObservabilityService(tmpDir, logger);
   });
@@ -427,9 +430,24 @@ describe("Nexus Four Core Infrastructure End-to-End Suite", () => {
       expect(forkRes.forkedAgentId).toBeDefined();
       expect(forkRes.parentAgentId).toBe("agent_main_supervisor");
 
+      const childTask = await agentTaskManager.create({
+        title: "Forked child task",
+        goal: "Execute isolated child task",
+        sessionId: forkRes.forkedSessionId,
+      });
+      await agentTaskManager.assign({
+        agentTaskId: childTask.agentTaskId,
+        agentId: forkRes.forkedAgentId,
+      });
+      await agentTaskManager.complete({
+        agentTaskId: childTask.agentTaskId,
+        summary: "Forked child task completed",
+      });
+
       const joinRes = await agentPlanService.join({
         parentAgentId: "agent_main_supervisor",
         childAgentIds: [forkRes.forkedAgentId],
+        timeoutMs: 5000,
       });
       expect(joinRes.allJoined).toBe(true);
     });
