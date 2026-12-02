@@ -107,7 +107,7 @@ describe("SecureSecretStorage", () => {
     const legacyCiphertext = preMigration.encrypt("keep-me-readable");
 
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const brokenDpapi = (op: "Protect" | "Unprotect", data: Buffer) =>
+    const brokenDpapi = (op: "Protect" | "Unprotect", _data: Buffer) =>
       op === "Protect" ? Buffer.from("corrupted") : Buffer.alloc(32, 0xaa);
 
     const storage = new SecureSecretStorage(secretsDir, {

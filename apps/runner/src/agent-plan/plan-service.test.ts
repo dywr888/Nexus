@@ -12,8 +12,8 @@ describe("AgentPlanService.join timeout", () => {
 
   beforeEach(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "lb-plan-join-"));
-    const logger = createLogger({ level: "silent", pretty: false, enabled: false });
-    const taskManager = new AgentTaskManager(tmpDir, logger);
+    const logger = createLogger({ level: "silent", pretty: false });
+    const taskManager = new AgentTaskManager(tmpDir, undefined, undefined, undefined, logger);
     planService = new AgentPlanService(tmpDir, logger, taskManager);
   });
 

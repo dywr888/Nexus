@@ -324,7 +324,7 @@ export const mcpRoutes: FastifyPluginAsync<McpRoutesOptions> = async (
             error: "Unauthorized: a Bearer token is required for non-local requests",
             description: `Bearer token required (${verdict.reason})`,
           };
-      logIngressDebug(request, false, "none", res, verdict.reason);
+      logIngressDebug(request, false, "none", res, verdict.allow ? undefined : verdict.reason);
       return res;
     }
 

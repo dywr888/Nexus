@@ -30,7 +30,7 @@ describe("ActionLedger idempotency scope", () => {
 
     runner = new LocalBridgeRunner(
       config,
-      createLogger({ level: "silent", pretty: false, enabled: false })
+      createLogger({ level: "silent", pretty: false })
     );
     const proj = runner.projectRegistry.add(projectDir, {
       name: "idem-project",

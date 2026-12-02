@@ -45,7 +45,7 @@ describe("setupActionLedgerInterceptor sessionId propagation", () => {
       logging: { level: "silent", pretty: false },
     });
 
-    runner = new LocalBridgeRunner(config, createLogger({ level: "silent", pretty: false, enabled: false }));
+    runner = new LocalBridgeRunner(config, createLogger({ level: "silent", pretty: false }));
     const proj = runner.projectRegistry.add(projectDir, {
       name: "repro-project",
       accessMode: "read-write",
@@ -83,7 +83,7 @@ describe("setupActionLedgerInterceptor sessionId propagation", () => {
     });
 
     const response = await runner.rpcRouter.handle(rpcRequest);
-    expect(response?.error).toBeUndefined();
+    expect(response && "error" in response ? response.error : undefined).toBeUndefined();
     expect(statSpy).toHaveBeenCalledTimes(1);
 
     const receivedParams = statSpy.mock.calls[0]?.[0] as Record<string, any>;
