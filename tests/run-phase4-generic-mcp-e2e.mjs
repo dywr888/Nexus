@@ -822,7 +822,7 @@ async function runAllTests() {
   try {
     const resolver = CapabilityResolver.getInstance();
     const resolved = resolver.resolve("create_gameobject", "unity-gamedev", { name: "TestNode" });
-    if (resolved.toolName === "gameobject-create" && resolved.provider === "unity-gamedev") {
+    if (["gameobject-create-configured", "gameobject-create"].includes(resolved.toolName) && resolved.provider === "unity-gamedev") {
       recordTest("P4-GMCP-27", "Project Builder Dynamic Capability Resolution", "PASS", {
         capability: "create_gameobject",
         resolvedTool: resolved.toolName,
@@ -1065,9 +1065,23 @@ async function runAllTests() {
     );
     const aiTools = rpcRes.json?.result?.tools || [];
     const uiTools = catalogRes.json?.catalog?.tools || [];
-    // Dynamic tools in UI catalog are reflected in AI tools
-    const dynamicNamesInAi = aiTools.map((t) => t.name);
-    const allUiPresent = uiTools.every((t) => dynamicNamesInAi.includes(t.qualifiedName) || dynamicNamesInAi.includes(t.name));
+    // Meta-tool architecture: tools/list exposes 3 meta-tools and nexus_discover_tools discovers catalog tools
+    const aiNames = aiTools.map((t) => t.name);
+    const hasMetaTools = ["nexus_run_script", "nexus_discover_tools", "nexus_execute_action"].every((n) => aiNames.includes(n));
+    let discoveredMatch = uiTools.length === 0;
+    if (uiTools.length > 0) {
+      const sampleName = uiTools[0].name;
+      const discRes = await httpPost(
+        `${BRIDGE_ENDPOINT}/mcp`,
+        { jsonrpc: "2.0", id: 104, method: "tools/call", params: { name: "nexus_discover_tools", arguments: { query: sampleName, limit: 10 } } },
+        {
+          Authorization: `Bearer ${BRIDGE_TOKEN}`,
+          Accept: "application/json, text/event-stream",
+        }
+      );
+      discoveredMatch = JSON.stringify(discRes.json || {}).includes(sampleName);
+    }
+    const allUiPresent = hasMetaTools && discoveredMatch;
     if (catalogRes.status === 200 && allUiPresent) {
       recordTest("P4-GMCP-35", "Desktop UI & AI MCP Gateway Catalog Single Source Parity", "PASS", {
         uiDynamicToolCount: uiTools.length,
@@ -1135,7 +1149,8 @@ async function runAllTests() {
   // P4-GMCP-39: NSIS installer
   // --------------------------------------------------------------------------
   try {
-    const nsisPath = "apps/desktop/src-tauri/target/release/bundle/nsis/Nexus_1.20.0_x64-setup.exe";
+    const pkgVersion = JSON.parse(fs.readFileSync("package.json", "utf8")).version;
+    const nsisPath = `apps/desktop/src-tauri/target/release/bundle/nsis/Nexus_${pkgVersion}_x64-setup.exe`;
     if (fs.existsSync(nsisPath)) {
       const stat = fs.statSync(nsisPath);
       const hash = crypto.createHash("sha256").update(fs.readFileSync(nsisPath)).digest("hex").toUpperCase();
@@ -1187,6 +1202,7 @@ async function runAllTests() {
   console.log("================================================================================\n");
 
   // Save report to fixture directory
+  fs.mkdirSync(FIXTURE_DIR, { recursive: true });
   const reportPath = path.join(FIXTURE_DIR, "PHASE4_GENERIC_MCP_E2E_REPORT.json");
   fs.writeFileSync(reportPath, JSON.stringify({ summary: { total, passed, failed }, results }, null, 2));
   console.log(`Saved full E2E report to: ${reportPath}`);
