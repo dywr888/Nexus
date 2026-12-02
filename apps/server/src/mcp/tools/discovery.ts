@@ -37,7 +37,8 @@ export function registerDiscoveryTools(server: McpServer, context: McpContext): 
       const result = await context.request(
         runnerId,
         RunnerRpcMethods.DiscoveryQuery,
-        args
+        args,
+        args?.scope === "local_machine" ? 30000 : undefined
       );
 
       context.logAudit("mcp_tool_completed", {
