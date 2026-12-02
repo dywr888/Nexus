@@ -1709,11 +1709,12 @@ ${text}` }],
     const unityProvider = UnityGameDevMcpProvider.getInstance();
     if (unityProvider.isUnityTool(name)) {
       const execResult = await unityProvider.executeTool(name, args);
+      const topEvidenceId = execResult.evidenceId ?? execResult.permission?.evidenceId;
       return {
         content: (execResult.content || []) as any,
         isError: execResult.isError,
         ...(execResult.permission ? { permission: execResult.permission } : {}),
-        ...(execResult.evidenceId ? { evidenceId: execResult.evidenceId } : {}),
+        ...(topEvidenceId ? { evidenceId: topEvidenceId } : {}),
         structuredContent: execResult,
       };
     }
@@ -3013,12 +3014,13 @@ ${text}` }],
           const unityProvider = UnityGameDevMcpProvider.getInstance();
           if (unityProvider.isUnityTool(actionTool)) {
             const execResult = await unityProvider.executeTool(actionTool, actionArgs);
+            const topEvidenceId = execResult.evidenceId ?? execResult.permission?.evidenceId;
             const fullOpt = Boolean(actionArgs.full || actionArgs._full || args.full);
             return enforceActionPostRules(TokenGuardrail.sanitizeToolResult({
               content: (execResult.content || []) as any,
               isError: execResult.isError,
               ...(execResult.permission ? { permission: execResult.permission } : {}),
-              ...(execResult.evidenceId ? { evidenceId: execResult.evidenceId } : {}),
+              ...(topEvidenceId ? { evidenceId: topEvidenceId } : {}),
               structuredContent: execResult,
             }, { sourceTool: actionTool, full: fullOpt, args: actionArgs }), actionTool);
           }

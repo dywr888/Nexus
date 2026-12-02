@@ -420,7 +420,7 @@ function parseFormOrJsonBody(rawBody: string, contentType = ""): Record<string, 
   return out;
 }
 
-const server = http.createServer(async (req, res) => {
+export async function handleBridgeRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
   const startTime = Date.now();
   const requestId = `req_${crypto.randomBytes(8).toString("hex")}`;
   res.setHeader("X-Request-Id", requestId);
@@ -1048,7 +1048,7 @@ const server = http.createServer(async (req, res) => {
       VerificationEngine.getInstance().getEvidence(evidenceId) ??
       UnityGameDevMcpProvider.getInstance().getEvidence(evidenceId) ??
       null;
-    res.writeHead(200, { "Content-Type": "application/json" });
+    res.writeHead(evidence ? 200 : 404, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ evidence }, null, 2));
     return;
   }
@@ -2965,31 +2965,34 @@ const server = http.createServer(async (req, res) => {
       },
     })
   );
-});
+}
 
+const server = http.createServer(handleBridgeRequest);
 
 export const NX_CANARY_SIG = "NX_CANARY_8829F_PROD_2026";
 
-server.listen(PORT, HOST, () => {
-  console.log("==================================================");
-  console.log("  Nexus MCP Bridge (Local MCP + OAuth 2.0)        ");
-  console.log("==================================================");
-  console.log(`  Local Endpoint:       http://${HOST}:${PORT}/mcp`);
-  console.log(`  Health Check:         http://${HOST}:${PORT}/health`);
-  console.log(`  Protected Resource:   http://${HOST}:${PORT}/.well-known/oauth-protected-resource`);
-  console.log(`  Authorization Server: http://${HOST}:${PORT}/.well-known/oauth-authorization-server`);
-  console.log(`  Downstream Nexus:     ${CORE_URL}`);
-  console.log(`  Bearer Token Auth:    [ENABLED]`);
-  console.log(`  OAuth 2.0 Auth:       [ENABLED]`);
-  console.log("==================================================");
+if (!process.env.VITEST) {
+  server.listen(PORT, HOST, () => {
+    console.log("==================================================");
+    console.log("  Nexus MCP Bridge (Local MCP + OAuth 2.0)        ");
+    console.log("==================================================");
+    console.log(`  Local Endpoint:       http://${HOST}:${PORT}/mcp`);
+    console.log(`  Health Check:         http://${HOST}:${PORT}/health`);
+    console.log(`  Protected Resource:   http://${HOST}:${PORT}/.well-known/oauth-protected-resource`);
+    console.log(`  Authorization Server: http://${HOST}:${PORT}/.well-known/oauth-authorization-server`);
+    console.log(`  Downstream Nexus:     ${CORE_URL}`);
+    console.log(`  Bearer Token Auth:    [ENABLED]`);
+    console.log(`  OAuth 2.0 Auth:       [ENABLED]`);
+    console.log("==================================================");
 
-  // Eagerly initialize default providers (e.g. Unity GameDev MCP)
-  ProviderRuntime.getInstance()
-    .initializeDefaultProviders()
-    .catch((err: any) => {
-      console.warn("[Bridge] Provider initialization background error:", err?.message || String(err));
-    });
-});
+    // Eagerly initialize default providers (e.g. Unity GameDev MCP)
+    ProviderRuntime.getInstance()
+      .initializeDefaultProviders()
+      .catch((err: any) => {
+        console.warn("[Bridge] Provider initialization background error:", err?.message || String(err));
+      });
+  });
+}
 
 // Graceful shutdown
 process.on("SIGINT", () => {
