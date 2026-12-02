@@ -97,3 +97,17 @@ python engine/cli.py format "E:/论文/我的毕业论文初稿.docx" --spec "E:
 2. `[备份]_原文件名_YYYYMMDD_HHMMSS.docx`：**安全备份副本**；
 3. `[已排版]_原文件名.docx`：**排版完成的正式交付成果**；
 4. `[排版报告]_原文件名.md`：**详尽的审计报告，附带参数追溯矩阵与状态核对表**。
+
+---
+
+## Purpose
+
+Provide controlled formatting, structural diagnosis, specification mapping, and independent OOXML verification for academic theses (`.docx`) while guaranteeing zero content mutation and read-only preservation of the original document.
+
+## Workflow
+
+1. **Read-Only Audit (`phase_0_readonly_audit`)**: Inspect document structure and formatting defects without modifying the original file.
+2. **Specification Alignment (`phase_1_specification_alignment`)**: Map institutional thesis formatting rules to deterministic style parameters.
+3. **Backup & Baseline (`phase_2_backup_and_baseline`)**: Create a timestamped backup and record content/object integrity hashes.
+4. **Controlled Formatting (`phase_3_page_and_sections` – `phase_7_save_and_reopen`)**: Apply style-only formatting on a working copy across pages, headings, body, tables, captions, TOC, and references, then save and reopen.
+5. **Independent Verification & Report (`phase_8_independent_verification` – `phase_9_audit_report_generation`)**: Verify content/object conservation via OOXML audit and emit the final audit report.
