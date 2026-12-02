@@ -6,7 +6,7 @@ name:
 description:
   zh-CN: 面向学位论文/毕业论文的受控排版、结构体检、规范映射与独立验证系统。铁律保证内容零篡改、原件只读必备份、独立OOXML审计。
   en-US: Controlled formatting, structural diagnosis, spec mapping, and independent verification for graduation theses with zero content mutation guarantee.
-category: document
+category: general
 risk: high
 triggers:
   - 毕业论文排版
