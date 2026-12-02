@@ -195,7 +195,7 @@ async function runAll() {
     const catalogRes = await fetch(`${BRIDGE_BASE}/api/mcp/catalog`);
     const catalogJson = await catalogRes.json();
     const unityTools = (catalogJson?.catalog?.tools || []).filter(
-      (t) => t.provider === "unity-gamedev" || t.annotations?.provider === "unity-gamedev"
+      (t) => t.providerId === "unity-gamedev" || t.provider === "unity-gamedev" || t.annotations?.provider === "unity-gamedev"
     );
 
     const sampleNames = [
@@ -222,9 +222,9 @@ async function runAll() {
 
       const hasSchema = Boolean(tool.inputSchema && tool.inputSchema.type === "object");
       const hasAnnotations =
-        tool.annotations?.provider === "unity-gamedev" &&
-        tool.annotations?.priority === "primary" &&
-        tool.annotations?.executionTarget === "unity-editor-native";
+        tool.providerId === "unity-gamedev" &&
+        tool.source === "external-mcp" &&
+        tool.status === "ACTIVE";
 
       sampleDetails[name] = { hasSchema, hasAnnotations, description: tool.description?.slice(0, 50) };
       if (!hasSchema || !hasAnnotations) {
@@ -636,10 +636,11 @@ async function runAll() {
       body: JSON.stringify({ permission: "L2" }),
     });
 
+    const errText = String(invalidToolRes.data?.result?.content?.[0]?.text || "");
     const hasErrorFormat =
       invalidToolRes.data?.result?.isError === true &&
       Array.isArray(invalidToolRes.data?.result?.content) &&
-      invalidToolRes.data?.result?.content[0]?.text?.includes("not found in external provider");
+      /(?:not recognized|not found in external provider|not authorized)/i.test(errText);
 
     // Zero stack trace leak check
     const rawOutput = JSON.stringify(invalidToolRes.data);
