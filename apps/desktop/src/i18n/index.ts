@@ -19,6 +19,16 @@ export const DICTIONARIES: Record<SupportedLanguage, I18nDictionary> = {
 
 const STORAGE_KEY = "localbridge_language";
 
+function mapLocaleToSupportedLanguage(locale: string | undefined | null): SupportedLanguage | null {
+  if (!locale) return null;
+  const normalized = locale.trim().toLowerCase().replace(/_/g, "-");
+  if (normalized === "zh" || normalized.startsWith("zh-")) return "zh-CN";
+  if (normalized === "ja" || normalized.startsWith("ja-")) return "ja-JP";
+  if (normalized === "de" || normalized.startsWith("de-")) return "de-DE";
+  if (normalized === "en" || normalized.startsWith("en-")) return "en-US";
+  return null;
+}
+
 export function detectInitialLanguage(): SupportedLanguage {
   try {
     if (typeof localStorage !== "undefined") {
@@ -29,6 +39,20 @@ export function detectInitialLanguage(): SupportedLanguage {
     }
   } catch {
     // Fallback if localStorage is inaccessible
+  }
+  try {
+    if (typeof navigator !== "undefined") {
+      const candidates = [
+        ...(Array.isArray(navigator.languages) ? navigator.languages : []),
+        navigator.language,
+      ];
+      for (const candidate of candidates) {
+        const mapped = mapLocaleToSupportedLanguage(candidate);
+        if (mapped) return mapped;
+      }
+    }
+  } catch {
+    // Fallback if navigator is inaccessible
   }
   return "en-US";
 }

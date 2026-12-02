@@ -64,15 +64,16 @@ describe("Desktop i18n Internationalization Suite", () => {
     const originalNavigator = globalThis.navigator;
 
     try {
-      // Mock Chinese Windows language
-      Object.defineProperty(globalThis, "navigator", {
-        value: { language: "zh-CN", languages: ["zh-CN", "zh", "en"] },
-        configurable: true,
-      });
       // Clear localStorage
       if (typeof localStorage !== "undefined") localStorage.clear();
 
-      expect(detectInitialLanguage()).toBe("zh-CN");
+      for (const variant of ["zh-CN", "zh", "zh-Hans", "zh-SG"]) {
+        Object.defineProperty(globalThis, "navigator", {
+          value: { language: variant, languages: [variant, "en"] },
+          configurable: true,
+        });
+        expect(detectInitialLanguage(), variant).toBe("zh-CN");
+      }
 
       // Mock English environment
       Object.defineProperty(globalThis, "navigator", {
