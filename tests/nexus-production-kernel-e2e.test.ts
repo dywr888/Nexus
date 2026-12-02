@@ -419,12 +419,13 @@ describe("Nexus Production-Grade Kernel & All-Source Discovery E2E", () => {
     const testContent = "Idempotency State-Aware Check Content";
     fs.writeFileSync(path.join(projectDir, testFile), testContent, "utf-8");
 
-    // First read
+    // First read with explicit idempotencyKey
     const read1 = await client.callTool({
       name: "localbridge_file_read",
       arguments: {
         projectId,
         path: testFile,
+        idempotencyKey: "phase5-idem-key",
       },
     });
     const parsed1 = parseToolResult<{ lines: { line: number; text: string }[] }>(read1);
@@ -435,12 +436,13 @@ describe("Nexus Production-Grade Kernel & All-Source Discovery E2E", () => {
     const metricsBefore = await obsService.getMetrics({});
     const initialHits = metricsBefore.metrics.idempotency_hit_total || 0;
 
-    // Second read with identical parameters (must hit idempotency skip)
+    // Second read with identical parameters & idempotencyKey (must hit idempotency skip)
     const read2 = await client.callTool({
       name: "localbridge_file_read",
       arguments: {
         projectId,
         path: testFile,
+        idempotencyKey: "phase5-idem-key",
       },
     });
     const parsed2 = parseToolResult<{ lines: { line: number; text: string }[] }>(read2);
@@ -448,6 +450,28 @@ describe("Nexus Production-Grade Kernel & All-Source Discovery E2E", () => {
 
     const metricsAfter = await obsService.getMetrics({});
     expect(metricsAfter.metrics.idempotency_hit_total).toBeGreaterThanOrEqual(initialHits + 1);
+
+    // Pure reads without explicit idempotencyKey must re-execute and not increment idempotency_hit_total
+    const hitsBeforePlain = metricsAfter.metrics.idempotency_hit_total || 0;
+    const read3 = await client.callTool({
+      name: "localbridge_file_read",
+      arguments: {
+        projectId,
+        path: testFile,
+      },
+    });
+    expect(parseToolResult<{ lines: { line: number; text: string }[] }>(read3).lines[0].text).toBe(testContent);
+    const read4 = await client.callTool({
+      name: "localbridge_file_read",
+      arguments: {
+        projectId,
+        path: testFile,
+      },
+    });
+    expect(parseToolResult<{ lines: { line: number; text: string }[] }>(read4).lines[0].text).toBe(testContent);
+
+    const metricsAfterPlain = await obsService.getMetrics({});
+    expect(metricsAfterPlain.metrics.idempotency_hit_total || 0).toBe(hitsBeforePlain);
   });
 
   // --------------------------------------------------------------------------
