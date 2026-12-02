@@ -19,7 +19,6 @@ import { isBlenderSocketOpen, sendBlenderSocketCommand } from "./blender-socket-
 import crypto from "node:crypto";
 import fs from "node:fs";
 import child_process from "node:child_process";
-import { CANONICAL_TOOL_COUNT } from "@localbridge/protocol";
 import { GenericMcpClient } from "./generic-mcp-client.js";
 import { DynamicCatalog } from "./dynamic-catalog.js";
 import { PermissionGateway } from "./permission-gateway.js";
@@ -776,7 +775,7 @@ export class ProviderRuntime {
       protocolVersion: "2024-11-05",
       serverInfo: { name: "localbridge-core", version: "1.20.0" },
       capabilities: { tools: { listChanged: true } },
-      toolCount: CANONICAL_TOOL_COUNT + 8, // Canonical + 8 Legacy
+      toolCount: 338, // 330 Canonical + 8 Legacy (literal: importing @localbridge/protocol here breaks the bundled bridge)
       catalogVersion: this.catalog.getSnapshot().catalogVersion,
       catalogHash: this.catalog.getSnapshot().catalogHash,
       discoveredAt: new Date().toISOString(),
