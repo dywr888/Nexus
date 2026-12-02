@@ -83,8 +83,6 @@ describe("Phase 10 - MCP Tool Registry & Annotation Audit", () => {
     "localbridge_skill_list",
     "localbridge_skill_get",
     "localbridge_skill_match",
-    "localbridge_laya_status",
-    "localbridge_laya_assess",
     "localbridge_environment_detect",
     "localbridge_project_detect",
     "localbridge_terminal_start",

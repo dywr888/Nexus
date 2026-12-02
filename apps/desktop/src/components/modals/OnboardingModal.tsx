@@ -7,14 +7,12 @@ export interface OnboardingModalProps {
   isOpen: boolean;
   onClose: () => void;
   onAuthorizeProject?: () => void;
-  onDownloadLaya?: () => void;
 }
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   isOpen,
   onClose,
   onAuthorizeProject,
-  onDownloadLaya,
 }) => {
   const { t } = useTranslation();
 
@@ -29,13 +27,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     handleFinish();
     if (onAuthorizeProject) {
       onAuthorizeProject();
-    }
-  };
-
-  const handleDownloadLayaAndFinish = () => {
-    handleFinish();
-    if (onDownloadLaya) {
-      onDownloadLaya();
     }
   };
 
@@ -132,15 +123,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
               <div className="text-theme-muted leading-relaxed">
                 {t.onboarding.step4OptionalDesc}
-              </div>
-              <div className="pt-0.5">
-                <button
-                  type="button"
-                  onClick={handleDownloadLayaAndFinish}
-                  className="text-[11px] font-medium text-theme-primary hover:text-theme-primary underline underline-offset-2 transition"
-                >
-                  {t.onboarding.downloadLayaBtn} &rarr;
-                </button>
               </div>
             </div>
           </div>

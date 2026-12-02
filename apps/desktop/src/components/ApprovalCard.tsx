@@ -108,7 +108,7 @@ export const ApprovalCard: React.FC<ApprovalCardProps> = ({
                 <span>{approval.policy || "ASK"}</span>
               </span>
 
-              {/* Laya Multilingual Advisory Badge */}
+              {/* Decision Intelligence Advisory Badge */}
               {effectiveAdvice && (
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded font-mono font-medium border flex items-center gap-1.5  ${
@@ -206,13 +206,13 @@ export const ApprovalCard: React.FC<ApprovalCardProps> = ({
             {t.approvalCard?.techSpecTitle || "Technical Specification & Audit Payload"}
           </div>
 
-          {/* Laya Advisory Full Analysis Block */}
+          {/* Decision Advisory Full Analysis Block */}
           {effectiveAdvice && (
             <div className="p-3 rounded-lg bg-theme-card border border-theme-subtle space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-theme-primary text-theme-primary flex items-center gap-1.5">
                   <Brain className="w-3.5 h-3.5" />
-                  <span>{t.approvalCard?.aiRiskAdvice || "Decision Intelligence (Laya)"}</span>
+                  <span>{t.approvalCard?.aiRiskAdvice || "Decision Intelligence"}</span>
                 </span>
                 <span className="text-[10px] text-theme-muted font-mono">
                   {t.approvalCard?.advisoryDisclaimer || "Advisory only"}

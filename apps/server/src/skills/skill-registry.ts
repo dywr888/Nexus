@@ -230,9 +230,8 @@ export class SkillRegistry {
   matchSkills(
     query: string,
     projectId?: string,
-    layaRecommendation?: string,
     collectionId?: string
   ): SkillMatchResult {
-    return this.resolver.resolve(query, projectId, layaRecommendation, collectionId);
+    return this.resolver.resolve(query, projectId, collectionId);
   }
 }

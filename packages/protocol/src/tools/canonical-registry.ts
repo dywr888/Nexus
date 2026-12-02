@@ -4360,9 +4360,6 @@ const RAW_CANONICAL_TOOL_DEFINITIONS: any[] = [
         },
         "collectionId": {
           "type": "string"
-        },
-        "layaRecommendation": {
-          "type": "string"
         }
       },
       "required": [
@@ -4979,94 +4976,6 @@ const RAW_CANONICAL_TOOL_DEFINITIONS: any[] = [
       "skills.write"
     ],
     "supportsDryRun": false,
-    "supportsIdempotency": true,
-    "supportsCancellation": true,
-    "supportsCheckpoint": true,
-    "supportsRecovery": true,
-    "timeoutMs": 60000,
-    "enabled": true
-  },
-  {
-    "id": "localbridge_laya_status",
-    "name": "localbridge_laya_status",
-    "version": "1.0.0",
-    "namespace": "laya",
-    "category": "laya",
-    "description": "Query the current readiness, execution mode, and model loading status of the Nexus Laya Decision Intelligence engine.",
-    "inputSchema": {
-      "type": "object",
-      "properties": {}
-    },
-    "providerId": "provider.laya",
-    "providerImplementation": "ManagedDecisionProvider (packages/security/src/decision/provider.ts)",
-    "runnerAdapter": "apps/server/src/mcp/tools/laya.ts",
-    "rpcMethod": "server.laya.laya_status",
-    "executionMode": "agent",
-    "riskLevel": "safe",
-    "safetyClassification": "SAFE_READ",
-    "permissionModel": "READ",
-    "mcpScope": "read",
-    "permissions": [
-      "laya.read"
-    ],
-    "supportsDryRun": true,
-    "supportsIdempotency": true,
-    "supportsCancellation": true,
-    "supportsCheckpoint": true,
-    "supportsRecovery": true,
-    "timeoutMs": 60000,
-    "enabled": true
-  },
-  {
-    "id": "localbridge_laya_assess",
-    "name": "localbridge_laya_assess",
-    "version": "1.0.0",
-    "namespace": "laya",
-    "category": "laya",
-    "description": "Request an advisory risk and policy assessment from Laya Decision Intelligence before performing high-risk actions. Provides risk level, recommended action, confidence score, and optional skill suggestion.",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "projectId": {
-          "type": "string"
-        },
-        "operation": {
-          "type": "string",
-          "minLength": 1
-        },
-        "target": {
-          "type": "string"
-        },
-        "command": {
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        },
-        "skillId": {
-          "type": "string"
-        },
-        "context": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "operation"
-      ]
-    },
-    "providerId": "provider.laya",
-    "providerImplementation": "ManagedDecisionProvider (packages/security/src/decision/provider.ts)",
-    "runnerAdapter": "apps/server/src/mcp/tools/laya.ts",
-    "rpcMethod": "server.laya.laya_assess",
-    "executionMode": "agent",
-    "riskLevel": "safe",
-    "safetyClassification": "SAFE_READ",
-    "permissionModel": "READ",
-    "mcpScope": "read",
-    "permissions": [
-      "laya.read"
-    ],
-    "supportsDryRun": true,
     "supportsIdempotency": true,
     "supportsCancellation": true,
     "supportsCheckpoint": true,

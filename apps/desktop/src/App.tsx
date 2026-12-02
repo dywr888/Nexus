@@ -708,13 +708,6 @@ export const App: React.FC = () => {
         isOpen={showOnboarding}
         onClose={() => setShowOnboarding(false)}
         onAuthorizeProject={() => setIsAuthorizeModalOpen(true)}
-        onDownloadLaya={async () => {
-          try {
-            await bridge.downloadAndEnableModel();
-          } catch (err) {
-            console.error("Failed to start Laya download from onboarding:", err);
-          }
-        }}
       />
 
       <AuthorizeProjectModal

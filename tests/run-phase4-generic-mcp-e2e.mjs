@@ -228,7 +228,7 @@ async function runAllTests() {
     const regPath = "packages/protocol/src/tools/canonical-registry.ts";
     const data = fs.readFileSync(regPath);
     const hash = crypto.createHash("sha256").update(data).digest("hex").toUpperCase();
-    const expected = "9E7B88AE786BD7347FB759943F21589D6443736C923937AFCCB813C0B5154F69";
+    const expected = "D00B8ED6AE6F81A8E49F926F398A568DAB196EFED1730E1163F370D0DF714848";
     if (hash === expected) {
       recordTest("P4-GMCP-01", "Canonical 332 Golden Registry Freeze (SHA-256 match)", "PASS", { hash });
     } else {

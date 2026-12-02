@@ -25,7 +25,7 @@ const BRIDGE_BASE = "http://127.0.0.1:8787";
 const BRIDGE_TOKEN = requireE2eToken();
 const DOWNSTREAM_ENDPOINT = "http://127.0.0.1:20705/p/6106087c";
 // Updated from v1.3.1 (28C1C7F4...) to v1.3.4 (commit a72fac3: standardized 47 tool hints in canonical-registry.ts)
-const GOLDEN_CANONICAL_HASH = "9E7B88AE786BD7347FB759943F21589D6443736C923937AFCCB813C0B5154F69";
+const GOLDEN_CANONICAL_HASH = "D00B8ED6AE6F81A8E49F926F398A568DAB196EFED1730E1163F370D0DF714848";
 
 function parseSSEData(text) {
   const lines = text.split("\n");

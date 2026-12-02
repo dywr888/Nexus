@@ -19,7 +19,6 @@ export default defineConfig({
       "apps/bridge/tests/mcp-server-protocol.test.ts",
       "apps/bridge/tests/advanced-meta-tools.test.ts",
       "apps/bridge/tests/token-optimization-e2e.test.ts",
-      "tests/laya-*.test.ts",
     ],
     testTimeout: 10000,
     hookTimeout: 10000,

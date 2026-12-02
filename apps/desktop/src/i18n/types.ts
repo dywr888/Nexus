@@ -832,7 +832,6 @@ export interface I18nDictionary {
     title: string;
     subtitle: string;
     provider: string;
-    providerLaya: string;
     providerNone: string;
     modelPath: string;
     modelPathPlaceholder: string;
@@ -860,11 +859,6 @@ export interface I18nDictionary {
     recommendedAction: string;
     rationale: string;
     controlPillTitle: string;
-    layaCardTitle: string;
-    layaCardSubtitle: string;
-    layaDecisionsToggle: string;
-    layaDecisionsToggleDesc: string;
-    layaAdvisoryDisclaimer: string;
     downloadModelBtn: string;
     downloadAndEnableBtn: string;
     modelRequiredPrompt: string;
@@ -881,7 +875,6 @@ export interface I18nDictionary {
     modelStatusLabel: string;
     modelNameLabel: string;
     executionLabel: string;
-    layaDecisionsTitle: string;
     advisoryOnly: string;
     importExistingModelBtn: string;
     importModalTitle: string;
@@ -943,7 +936,6 @@ export interface I18nDictionary {
     step3Desc: string;
     step4OptionalTitle: string;
     step4OptionalDesc: string;
-    downloadLayaBtn: string;
     getStartedBtn: string;
     skipForNowBtn: string;
     licenseAgreementText: string;

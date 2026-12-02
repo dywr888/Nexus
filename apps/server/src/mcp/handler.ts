@@ -773,7 +773,7 @@ export const mcpRoutes: FastifyPluginAsync<McpRoutesOptions> = async (
           body.params.arguments.isDeviceScope = fullControlSession.scope === "device";
         }
 
-        // Automated Advisory Pipeline: Mutating/executing operations query Laya advisory
+        // Automated Advisory Pipeline: Mutating/executing operations query decision advisory
         // Safe read operations bypass inference to preserve peak performance
         if (
           (requiredScope === "write" || requiredScope === "execute") &&

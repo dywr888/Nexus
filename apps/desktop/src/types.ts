@@ -158,7 +158,6 @@ export interface ResourceDiagnostics {
   runner_bundle_path: string;
   lsp_root: string;
   skills_root: string;
-  laya_root: string;
   tunnel_runtime_path: string;
   webview_target: string;
   health_url: string;
@@ -439,7 +438,7 @@ export interface DecisionContext {
 }
 
 export interface DecisionAdvice {
-  provider: "laya" | "disabled" | string;
+  provider: "disabled" | string;
   risk: {
     label: "low" | "medium" | "high" | "critical";
     confidence: number;
@@ -459,14 +458,14 @@ export interface DecisionAdvice {
   advisoryOnly: true;
 
   // Real inference & telemetry fields
-  providerUsed?: "laya" | "disabled" | string;
+  providerUsed?: "disabled" | string;
   fallbackUsed?: boolean;
   workerReady?: boolean;
   modelLoaded?: boolean;
   inferenceExecuted?: boolean;
 }
 
-export type DecisionProviderType = "disabled" | "laya";
+export type DecisionProviderType = "disabled";
 
 export type IntelligenceWorkerStatus =
   | "disabled"
@@ -502,7 +501,7 @@ export interface IntelligenceStatusDto {
   runtimeType?: "managed" | "developer-override" | "system";
   workerStatus?: "running" | "stopped" | "starting" | "error";
   modelLoaded?: boolean;
-  providerClass?: "LayaDecisionProvider" | "DisabledDecisionProvider";
+  providerClass?: "DisabledDecisionProvider";
   inferenceReady?: boolean;
   developerOverride?: boolean;
   warmInferenceMs?: number | null;
@@ -510,10 +509,10 @@ export interface IntelligenceStatusDto {
   inferenceTimeoutMs?: number;
   lastInferenceAt?: string | null;
   lastInferenceLatencyMs?: number | null;
-  recentInference?: LayaRecentInferenceDto | null;
+  recentInference?: RecentInferenceDto | null;
 }
 
-export interface LayaRecentInferenceDto {
+export interface RecentInferenceDto {
   source: "chatgpt" | "nexus_internal";
   operation: string;
   target?: string;

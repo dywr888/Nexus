@@ -166,7 +166,6 @@ export interface SkillMatchParams {
   query: string;
   projectId?: string;
   collectionId?: string;
-  layaRecommendation?: string;
 }
 
 export interface SkillImportPreview {

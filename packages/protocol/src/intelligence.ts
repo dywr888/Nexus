@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 export interface DecisionContext {
   operation: string;
   toolName?: string;
@@ -18,7 +16,7 @@ export interface DecisionContext {
 }
 
 export interface DecisionAdvice {
-  provider: "laya" | "disabled" | string;
+  provider: "disabled" | string;
   risk: {
     label: "low" | "medium" | "high" | "critical";
     confidence: number;
@@ -38,14 +36,14 @@ export interface DecisionAdvice {
   advisoryOnly: true;
 
   // Real inference & telemetry fields
-  providerUsed?: "laya" | "disabled" | string;
+  providerUsed?: "disabled" | string;
   fallbackUsed?: boolean;
   workerReady?: boolean;
   modelLoaded?: boolean;
   inferenceExecuted?: boolean;
 }
 
-export type DecisionProviderType = "disabled" | "laya";
+export type DecisionProviderType = "disabled";
 
 export type IntelligenceWorkerStatus =
   | "disabled"
@@ -81,7 +79,7 @@ export interface IntelligenceStatusDto {
   runtimeType?: "managed" | "developer-override" | "system";
   workerStatus?: "running" | "stopped" | "starting" | "error";
   modelLoaded?: boolean;
-  providerClass?: "LayaDecisionProvider" | "DisabledDecisionProvider";
+  providerClass?: "DisabledDecisionProvider";
   inferenceReady?: boolean;
   developerOverride?: boolean;
   warmInferenceMs?: number | null;
@@ -89,7 +87,7 @@ export interface IntelligenceStatusDto {
   inferenceTimeoutMs?: number;
   lastInferenceAt?: string | null;
   lastInferenceLatencyMs?: number | null;
-  recentInference?: LayaRecentInferenceDto | null;
+  recentInference?: RecentInferenceDto | null;
 }
 
 export type ModelDownloadStatus =
@@ -134,56 +132,7 @@ export interface ModelImportOptions {
   copyToManaged?: boolean;
 }
 
-// Laya MCP Bridge DTOs
-export interface LayaMcpStatusResult {
-  enabled: boolean;
-  provider: string;
-  workerReady: boolean;
-  modelLoaded: boolean;
-  inferenceReady: boolean;
-  modelPathConfigured: boolean;
-  lastInferenceAt: string | null;
-  lastInferenceLatencyMs: number | null;
-}
-
-export const LayaMcpStatusParamsSchema = z.object({});
-
-export const LayaMcpAssessParamsSchema = z.object({
-  projectId: z.string().optional(),
-  operation: z.string().min(1, "operation is required"),
-  target: z.string().optional(),
-  command: z.string().optional(),
-  description: z.string().optional(),
-  skillId: z.string().optional(),
-  context: z.string().optional(),
-});
-
-export interface LayaMcpAssessParams {
-  projectId?: string;
-  operation: string;
-  target?: string;
-  command?: string;
-  description?: string;
-  skillId?: string;
-  context?: string;
-}
-
-export interface LayaMcpAssessResult {
-  risk: "low" | "medium" | "high" | "critical";
-  recommendation: "approve" | "review" | "deny";
-  confidence: number;
-  category: string;
-  reason: string;
-  providerUsed: string;
-  fallbackUsed: boolean;
-  workerReady: boolean;
-  modelLoaded: boolean;
-  inferenceExecuted: boolean;
-  inferenceLatencyMs?: number;
-  suggestedSkill?: string;
-}
-
-export interface LayaRecentInferenceDto {
+export interface RecentInferenceDto {
   source: "chatgpt" | "nexus_internal";
   operation: string;
   target?: string;

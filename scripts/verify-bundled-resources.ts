@@ -268,16 +268,6 @@ async function verifyBundledServerMcpSchema() {
       }
     }
 
-    const requiredLayaTools = [
-      "localbridge_laya_status",
-      "localbridge_laya_assess",
-    ];
-    for (const lt of requiredLayaTools) {
-      if (!tools.find((t: any) => t.name === lt)) {
-        throw new Error(`Bundled server tools/list is missing required laya tool: ${lt}`);
-      }
-    }
-
     const requiredNexus2Tools = [
       "localbridge_terminal_start",
       "localbridge_terminal_write",

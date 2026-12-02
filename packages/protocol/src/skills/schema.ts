@@ -74,7 +74,6 @@ export const SkillMatchParamsSchema = z.object({
   query: z.string().min(1, "query is required"),
   projectId: z.string().optional(),
   collectionId: z.string().optional(),
-  layaRecommendation: z.string().optional(),
 });
 
 export const SkillBatchImportParamsSchema = z.object({

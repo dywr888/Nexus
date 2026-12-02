@@ -75,7 +75,6 @@ export class SkillResolver {
   resolve(
     query: string,
     projectId?: string,
-    layaRecommendation?: string,
     collectionId?: string
   ): SkillMatchResult {
     const trimmed = query.trim();
@@ -309,17 +308,6 @@ export class SkillResolver {
         }
       }
 
-      // G. Laya Recommendation Bonus
-      const isLayaRecommended = Boolean(
-        layaRecommendation &&
-          (layaRecommendation === skill.id ||
-            layaRecommendation === skill.id.replace("nexus.", "") ||
-            `nexus.${layaRecommendation}` === skill.id)
-      );
-      if (isLayaRecommended) {
-        score += 0.25;
-      }
-
       // Normalized cap at 0.98
       const finalConfidence = Math.min(0.98, score);
 
@@ -336,9 +324,6 @@ export class SkillResolver {
         }
         if (catMatches.length > 0) {
           reasonParts.push(`category: ${skill.category}`);
-        }
-        if (isLayaRecommended) {
-          reasonParts.push(`recommended by Laya`);
         }
         const reason = reasonParts.length > 0 ? reasonParts.join(", ") : `matched skill description`;
 

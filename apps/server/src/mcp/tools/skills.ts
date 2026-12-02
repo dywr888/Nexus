@@ -230,25 +230,9 @@ export function registerSkillTools(server: McpServer, context: McpContext): void
           collectionId: args?.collectionId,
         });
 
-        let layaRec = args?.layaRecommendation;
-        if (!layaRec && context.getIntelligenceStatus().status !== "disabled") {
-          try {
-            const advice = await context.getDecisionAdvice({
-              operation: "skill_match",
-              context: args.query,
-              projectId: args?.projectId,
-              source: "chatgpt",
-            });
-            layaRec = advice.routing?.suggestedSkill;
-          } catch {
-            // Advisory failure is non-blocking
-          }
-        }
-
         const match = context.skillRegistry.matchSkills(
           args.query,
           args?.projectId,
-          layaRec,
           args?.collectionId
         );
 

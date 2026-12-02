@@ -12,7 +12,6 @@ import { registerSessionTools } from "./tools/session.js";
 import { registerWorktreeTools } from "./tools/worktree.js";
 import { registerRuntimeTools } from "./tools/runtime.js";
 import { registerSkillTools } from "./tools/skills.js";
-import { registerLayaTools } from "./tools/laya.js";
 import { registerEnvironmentTools } from "./tools/environment.js";
 import { registerTerminalTools } from "./tools/terminal.js";
 import { registerProcessTools } from "./tools/process.js";
@@ -90,7 +89,6 @@ export function createLocalBridgeMcpServer(
     "localbridge_skill_list",
     "localbridge_skill_get",
     "localbridge_skill_match",
-    "localbridge_laya_assess",
     "nexus_session_cache_load",
     "nexus_session_cache_list",
     "nexus_session_cache_save",
@@ -317,7 +315,6 @@ export function createLocalBridgeMcpServer(
   registerWorktreeTools(server, context);
   registerRuntimeTools(server, context);
   registerSkillTools(server, context);
-  registerLayaTools(server, context);
   registerEnvironmentTools(server, context);
   registerTerminalTools(server, context);
   registerProcessTools(server, context);

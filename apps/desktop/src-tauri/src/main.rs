@@ -173,7 +173,6 @@ pub struct ResourceDiagnostics {
     pub bridge_executable_path: String,
     pub lsp_root: String,
     pub skills_root: String,
-    pub laya_root: String,
     pub tunnel_runtime_path: String,
     pub webview_target: String,
     pub health_url: String,
@@ -427,12 +426,6 @@ fn resolve_production_resources(app: &tauri::AppHandle) -> Result<ResourceDiagno
     };
     let lsp_root = resource_root.join("lsp");
     let skills_root = resource_root.join("skills");
-    let laya_root = resource_root.join("laya");
-    let laya_str = if laya_root.exists() {
-        laya_root.to_string_lossy().to_string()
-    } else {
-        String::new()
-    };
 
     let bridge_entry_str = if bridge_entry.exists() {
         bridge_entry.to_string_lossy().to_string()
@@ -484,7 +477,6 @@ fn resolve_production_resources(app: &tauri::AppHandle) -> Result<ResourceDiagno
         bridge_executable_path: bridge_exe_str,
         lsp_root: lsp_root.to_string_lossy().to_string(),
         skills_root: skills_root.to_string_lossy().to_string(),
-        laya_root: laya_str,
         tunnel_runtime_path: tunnel_str,
         webview_target: "tauri://localhost".to_string(),
         health_url: "http://127.0.0.1:18080/health".to_string(),
@@ -603,7 +595,6 @@ fn log_resource_diagnostics(diag: &ResourceDiagnostics, data_dir: Option<&Path>)
            Runner Bundle:    {}\n\
            LSP Root:         {}\n\
            Skills Root:      {}\n\
-           Laya Root:        {}\n\
            Tunnel Runtime:   {}\n\
            WebView Target:   {}\n\
            Health URL:       {}\n\
@@ -616,7 +607,6 @@ fn log_resource_diagnostics(diag: &ResourceDiagnostics, data_dir: Option<&Path>)
         diag.runner_bundle_path,
         diag.lsp_root,
         diag.skills_root,
-        if diag.laya_root.is_empty() { "Not Present" } else { &diag.laya_root },
         if diag.tunnel_runtime_path.is_empty() { "Not Present" } else { &diag.tunnel_runtime_path },
         diag.webview_target,
         diag.health_url,

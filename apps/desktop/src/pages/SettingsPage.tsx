@@ -321,7 +321,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
   // Decision Intelligence State
   const [intelStatus, setIntelStatus] = useState<IntelligenceStatusDto | null>(null);
-  const [intelProvider, setIntelProvider] = useState<"disabled" | "laya">("disabled");
+  const [intelProvider, setIntelProvider] = useState<"disabled">("disabled");
   const [intelModelPath, setIntelModelPath] = useState("");
   const [intelPythonPath, setIntelPythonPath] = useState("");
   const [intelStartupTimeout, setIntelStartupTimeout] = useState(30000);
@@ -346,7 +346,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   // Model Download & Productization State
   const [modelStatus, setModelStatus] = useState<ModelStatusDto | null>(null);
   const [downloadBusy, setDownloadBusy] = useState(false);
-  const [showModelPrompt, setShowModelPrompt] = useState(false);
   const [downloadProxyMode, setDownloadProxyMode] = useState<"system" | "direct" | "custom">("system");
   const [downloadCustomProxyUrl, setDownloadCustomProxyUrl] = useState("");
   const [showImportModal, setShowImportModal] = useState(false);
@@ -522,7 +521,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         setIntelModelPath(res.modelPath);
       }
       setShowImportModal(false);
-      setShowModelPrompt(false);
       const status = await bridge.getIntelligenceStatus();
       setIntelStatus(status);
       setIntelSuccessMsg(t.intelligence.savedSuccess);
@@ -560,68 +558,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       }
     } catch (err: any) {
       console.warn("Python executable picker error:", err);
-    }
-  };
-
-  const handleToggleLayaDecisions = async () => {
-    const nextEnabled = intelProvider !== "laya";
-    if (nextEnabled) {
-      // Verify if model is installed
-      if (!modelStatus?.installed && modelStatus?.status !== "ready") {
-        setShowModelPrompt(true);
-        return;
-      }
-      setIntelBusy(true);
-      setIntelErrorMsg(null);
-      try {
-        const res = await bridge.updateIntelligenceConfig({ provider: "laya" });
-        applyIntelStatus(res);
-        if (res.provider === "laya") {
-          setIntelSuccessMsg(t.intelligence.savedSuccess);
-          setTimeout(() => setIntelSuccessMsg(null), 3000);
-        } else {
-          setIntelProvider("disabled");
-          setIntelErrorMsg(res.lastError || "Failed to start Laya worker");
-        }
-      } catch (err: any) {
-        setIntelProvider("disabled");
-        setIntelErrorMsg(err?.message || "Failed to enable Laya decisions");
-      } finally {
-        setIntelBusy(false);
-      }
-    } else {
-      setIntelBusy(true);
-      setIntelErrorMsg(null);
-      try {
-        const res = await bridge.updateIntelligenceConfig({ provider: "disabled" });
-        applyIntelStatus(res);
-        setIntelSuccessMsg(t.intelligence.savedSuccess);
-        setTimeout(() => setIntelSuccessMsg(null), 3000);
-      } catch (err: any) {
-        setIntelErrorMsg(err?.message || "Failed to disable Laya decisions");
-      } finally {
-        setIntelBusy(false);
-      }
-    }
-  };
-
-  const handleDownloadAndEnable = async () => {
-    setShowModelPrompt(false);
-    setDownloadBusy(true);
-    setIntelErrorMsg(null);
-    try {
-      const res = await bridge.downloadAndEnableModel({
-        proxyMode: downloadProxyMode,
-        customProxyUrl: downloadProxyMode === "custom" ? downloadCustomProxyUrl.trim() : undefined,
-      });
-      applyIntelStatus(res);
-      await loadModelStatus();
-      setIntelSuccessMsg(t.intelligence.savedSuccess);
-      setTimeout(() => setIntelSuccessMsg(null), 3000);
-    } catch (err: any) {
-      setIntelErrorMsg(err?.message || "Failed to download and enable Laya model");
-    } finally {
-      setDownloadBusy(false);
     }
   };
 
@@ -1848,15 +1784,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         </div>
       )}
 
-      {/* Tab 3: Decision Intelligence (Laya Multilingual Productization) */}
+      {/* Tab 3: Decision Intelligence */}
       {activeTab === "intelligence" && (
         <div className="max-w-4xl space-y-6">
-          {/* Main Laya Product Card */}
           <div className="p-6 bg-theme-card border border-theme-subtle rounded-xl space-y-5 ">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 font-semibold text-theme-primary text-sm">
                 <Brain className="w-4 h-4 text-theme-primary" />
-                <span>{t.intelligence.layaCardTitle || "Laya 决策模型"}</span>
+                <span>{t.intelligence.title || "Decision Intelligence"}</span>
               </div>
               <span
                 className={`text-[10px] font-mono px-2.5 py-0.5 rounded-full border ${
@@ -1884,7 +1819,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
 
             <p className="text-xs text-theme-muted">
-              {t.intelligence.layaCardSubtitle || "基于本地语言模型对敏感操作提供实时风险评估与审批建议。"}
+              {t.intelligence.subtitle || "Configure local decision intelligence."}
             </p>
 
             {intelSuccessMsg && (
@@ -1908,7 +1843,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   {t.intelligence.modelNameLabel || "Model Repository"}
                 </div>
                 <div className="font-mono text-theme-primary font-medium truncate">
-                  convaiinnovations/laya-multilingual
+                  local-decision-model
                 </div>
               </div>
               <div className="p-3 bg-theme-card-muted rounded-lg border border-theme-subtle text-xs space-y-0.5">
@@ -1935,10 +1870,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 <div className="space-y-0.5">
                   <div className="text-xs font-semibold text-theme-primary flex items-center gap-2">
                     <Download className="w-3.5 h-3.5 text-theme-primary" />
-                    <span>Laya Multilingual Model Files</span>
+                    <span>Local Model Files</span>
                   </div>
                   <div className="text-[11px] text-theme-muted">
-                    {modelStatus?.modelPath ? modelStatus.modelPath : "%LOCALAPPDATA%\\LocalBridge\\models\\laya-multilingual"}
+                    {modelStatus?.modelPath ? modelStatus.modelPath : "%LOCALAPPDATA%\\LocalBridge\\models"}
                   </div>
                 </div>
 
@@ -2071,89 +2006,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               )}
             </div>
 
-            {/* Independent Laya Decisions Toggle Switch */}
-            <div className="p-4 rounded-xl border border-theme-subtle bg-theme-card flex items-center justify-between gap-4">
-              <div className="space-y-0.5">
-                <div className="text-xs font-semibold text-theme-primary">
-                  {t.intelligence.layaDecisionsToggle || "启用 Laya 建议 (Enable Laya Decisions)"}
-                </div>
-                <div className="text-[11px] text-theme-muted leading-relaxed">
-                  {t.intelligence.layaDecisionsToggleDesc || "在审批卡片和活动日志中显示 Laya 的智能风险建议与置信度。"}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleToggleLayaDecisions}
-                disabled={intelBusy}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                  intelProvider === "laya" ? "bg-[var(--btn-primary-bg)]" : "bg-theme-card-muted border-theme-subtle"
-                }`}
-              >
-                <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white  ring-0 transition duration-200 ease-in-out ${
-                    intelProvider === "laya" ? "translate-x-5" : "translate-x-0"
-                  }`}
-                />
-              </button>
-            </div>
-
-            {/* Uninstalled Prompt Banner */}
-            {showModelPrompt && (
-              <div className="p-4 bg-[var(--btn-primary-bg)]/10 border border-theme-subtle rounded-xl space-y-3">
-                <div className="flex items-start gap-2.5">
-                  <AlertTriangle className="w-4 h-4 text-[var(--warning)] shrink-0 mt-0.5" />
-                  <div className="space-y-1">
-                    <div className="text-xs font-semibold text-theme-primary">
-                      {t.intelligence.modelRequiredPrompt || "Laya Multilingual is required to enable decision intelligence."}
-                    </div>
-                    <div className="text-[11px] text-theme-muted">
-                      Download or import the model to provide local risk assessment.
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 pt-1 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={handleDownloadAndEnable}
-                    disabled={downloadBusy}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--btn-primary-bg)] hover:bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] transition "
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>{t.intelligence.downloadAndEnableBtn || "Download & Enable"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowImportModal(true);
-                      setImportSourceDir("");
-                      setImportValidation(null);
-                      setImportError(null);
-                    }}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-theme-card hover:bg-theme-card-hover text-theme-primary border border-theme-subtle transition "
-                  >
-                    <FolderOpen className="w-3.5 h-3.5 text-theme-primary" />
-                    <span>{t.intelligence.importExistingModelBtn || "Import Existing Model"}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowModelPrompt(false)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-theme-muted hover:text-theme-primary transition"
-                  >
-                    {t.common?.cancel || "Cancel"}
-                  </button>
-                </div>
-              </div>
-            )}
-
             {/* Advisory Authority Disclaimer Callout */}
             <div className="p-3.5 bg-[var(--btn-primary-bg)]/10 border border-theme-subtle rounded-xl flex items-start gap-2.5 text-xs">
               <ShieldCheck className="w-4 h-4 text-[var(--warning)] shrink-0 mt-0.5" />
               <div className="space-y-0.5">
                 <strong className="text-[var(--warning)] font-medium">{t.intelligence.advisoryNotice || "Advisory Notice"}: </strong>
                 <span className="text-theme-secondary leading-relaxed">
-                  {t.intelligence.layaAdvisoryDisclaimer || "Use the local Laya model to provide risk and approval advice. Laya is advisory only and cannot override Nexus security policies."}
+                  {t.intelligence.advisoryNoticeDesc || "Decision intelligence is advisory only and cannot override Nexus security policies."}
                 </span>
               </div>
             </div>
@@ -2167,8 +2026,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   </div>
                   <div className="text-[11px] text-theme-muted">
                     {language.startsWith("zh")
-                      ? "向本地 Laya 模型发送真实操作评估请求，验证端到端推理管线与延迟。"
-                      : "Send a live operation request to the local Laya model to verify end-to-end inference and latency."}
+                      ? "发送操作评估请求以验证评估管线与延迟。"
+                      : "Send an operation request to verify evaluation pipeline and latency."}
                   </div>
                 </div>
 
@@ -2190,7 +2049,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               {/* Benchmark Result Card */}
               {testAdvice && (() => {
                 const isPass =
-                  testAdvice.providerUsed === "laya" &&
                   testAdvice.workerReady === true &&
                   testAdvice.modelLoaded === true &&
                   testAdvice.inferenceExecuted === true &&
@@ -2427,7 +2285,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   <div className="p-2.5 bg-theme-card-muted rounded-lg border border-theme-subtle text-xs">
                     <div className="text-[10px] text-theme-muted">{t.intelligence.providerLabel}</div>
                     <div className="font-mono text-theme-secondary font-semibold mt-0.5 truncate text-[11px]">
-                      {intelStatus?.providerClass || (intelProvider === "laya" ? "LayaDecisionProvider" : "DisabledDecisionProvider")}
+                      {intelStatus?.providerClass || "DisabledDecisionProvider"}
                     </div>
                   </div>
 

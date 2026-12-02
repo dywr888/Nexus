@@ -231,12 +231,6 @@ export const ControlPage: React.FC<ControlPageProps> = ({
                 <h1 className="text-2xl font-bold text-theme-primary tracking-tight">
                   {t.overview?.greetingReady || "Nexus is ready"}
                 </h1>
-                {intelStatus?.provider === "laya" && intelStatus?.status === "ready" && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--btn-primary-bg)]/10 text-theme-primary text-theme-primary border border-theme-subtle">
-                    <Brain className="w-3 h-3 text-theme-primary" />
-                    <span>Laya · {t.intelligence?.advisoryOnly || "Advisory Only"}</span>
-                  </span>
-                )}
               </div>
               <p className="text-sm text-theme-muted">
                 {t.overview?.greetingSubtitle || "Your local AI environment is ready to assist."}
@@ -474,7 +468,7 @@ export const ControlPage: React.FC<ControlPageProps> = ({
             />
           </div>
 
-          {/* Decision Intelligence (Laya) Compact Card */}
+          {/* Decision Intelligence Compact Card */}
           <div className="p-3.5 rounded-xl bg-theme-card border border-theme-subtle flex items-center justify-between">
             <div className="space-y-0.5">
               <div className="text-[10px] font-mono uppercase tracking-wider text-theme-muted flex items-center gap-1.5">
@@ -482,11 +476,7 @@ export const ControlPage: React.FC<ControlPageProps> = ({
                 <span>{t.control?.intelligencePill || "Decision Intelligence"}</span>
               </div>
               <div className="text-xs font-semibold text-theme-primary">
-                {intelStatus?.provider === "laya" && intelStatus?.status === "ready"
-                  ? `Laya · ${t.control?.intelligenceReady || "Ready"}`
-                  : intelStatus?.provider === "laya"
-                    ? `Laya · ${t.intelligence?.statusLoading || "Loading"}`
-                    : (t.control?.intelligenceDisabled || "Disabled")}
+                {t.control?.intelligenceDisabled || "Disabled"}
               </div>
               <div className="text-[10px] font-mono text-theme-muted truncate max-w-[120px]">
                 {(intelStatus?.latencyMs || intelStatus?.inferenceTimeMs) ? `${intelStatus.latencyMs || intelStatus.inferenceTimeMs}ms` : "mmBERT-base"}

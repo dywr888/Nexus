@@ -1435,32 +1435,6 @@ export function buildToolExecutionPlan(toolName: string, ctx: ToolHarnessContext
       };
 
     // ==========================================
-    // 11. Laya
-    // ==========================================
-    case "localbridge_laya_status":
-      return {
-        toolName,
-        category: "laya",
-        inputArgs: {},
-        verifyPostCondition: async (res) => ({
-          verified: res.enabled !== undefined && res.provider !== undefined,
-          verifiedBy: "Laya Decision Intelligence reported model and worker readiness",
-          sideEffect: "Checked decision engine status",
-        }),
-      };
-    case "localbridge_laya_assess":
-      return {
-        toolName,
-        category: "laya",
-        inputArgs: { operation: "command_run", target: "node -v", description: "check node version" },
-        verifyPostCondition: async (res) => ({
-          verified: res.risk !== undefined && res.recommendation !== undefined,
-          verifiedBy: "Laya Decision Provider calculated risk score and recommended action",
-          sideEffect: "Evaluated advisory risk assessment",
-        }),
-      };
-
-    // ==========================================
     // 12. Environment
     // ==========================================
     case "localbridge_environment_detect":

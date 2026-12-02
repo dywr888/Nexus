@@ -20,7 +20,7 @@ const BRIDGE_URL = "http://127.0.0.1:8787";
 const MCP_ENDPOINT = `${BRIDGE_URL}/mcp`;
 const CANONICAL_REGISTRY_PATH = "packages/protocol/src/tools/canonical-registry.ts";
 // Updated from v1.3.1 (28C1C7F4...) to v1.3.4 (commit a72fac3: standardized 47 tool hints in canonical-registry.ts)
-const EXPECTED_CANONICAL_SHA = "9E7B88AE786BD7347FB759943F21589D6443736C923937AFCCB813C0B5154F69";
+const EXPECTED_CANONICAL_SHA = "D00B8ED6AE6F81A8E49F926F398A568DAB196EFED1730E1163F370D0DF714848";
 
 function calculateStats(latencies) {
   const sorted = [...latencies].sort((a, b) => a - b);

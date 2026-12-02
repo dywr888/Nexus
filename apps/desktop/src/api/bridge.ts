@@ -885,7 +885,7 @@ class ApiBridge {
         const selected = await open({
           directory: true,
           multiple: false,
-          title: "Select Laya Model Directory",
+          title: "Select Model Directory",
         });
         if (typeof selected === "string") return selected;
         return null;

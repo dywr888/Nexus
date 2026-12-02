@@ -88,7 +88,6 @@ describe("Nexus 156 Tool Comprehensive Capability Audit & Self-Inspection", () =
       else if (name.includes("_approval_")) category = "approvals";
       else if (name.includes("_worktree_")) category = "worktree";
       else if (name.includes("_skill_")) category = "skills";
-      else if (name.includes("_laya_")) category = "laya";
       else if (name.includes("_environment_")) category = "environment";
       else if (name.includes("_session_")) category = "session";
       else if (name.includes("_command_")) category = "command";

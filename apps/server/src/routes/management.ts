@@ -2220,7 +2220,7 @@ export const managementRoutes: FastifyPluginAsync<ManagementRoutesOptions> = asy
 
   fastify.post<{
     Body: {
-      provider?: "disabled" | "laya";
+      provider?: "disabled";
       modelPath?: string;
       pythonPath?: string;
       workerTimeoutMs?: number;
