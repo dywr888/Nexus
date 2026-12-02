@@ -165,7 +165,7 @@ async function run() {
   const catalogRes = await fetch(`${LOCAL_BASE_URL}/api/mcp/catalog`);
   const catalogJson = await catalogRes.json();
   const unityTools = (catalogJson?.catalog?.tools || []).filter(
-    (t) => t.provider === "unity-gamedev" || t.annotations?.provider === "unity-gamedev"
+    (t) => t.providerId === "unity-gamedev" || t.provider === "unity-gamedev" || t.annotations?.provider === "unity-gamedev"
   );
   assert(unityTools.length > 0, `Unity external tools exposed in catalog (found ${unityTools.length})`);
   results.unityToolsCount = unityTools.length;
@@ -173,12 +173,11 @@ async function run() {
   // 3.3 Verify external provider metadata tags
   const sampleTool = unityTools.find((t) => t.name === "gameobject-create");
   assert(Boolean(sampleTool), "Tool 'gameobject-create' is present in catalog");
-  assert(sampleTool.provider === "unity-gamedev", "Tool provider is 'unity-gamedev'");
+  assert(sampleTool.providerId === "unity-gamedev", "Tool providerId is 'unity-gamedev'");
   assert(sampleTool.source === "external-mcp", "Tool source is 'external-mcp'");
-  assert(sampleTool.version === "9.2.9.0", "Tool version is '9.2.9.0'");
-  assert(sampleTool.annotations?.provider === "unity-gamedev", "annotations.provider is 'unity-gamedev'");
-  assert(sampleTool.annotations?.source === "external-mcp", "annotations.source is 'external-mcp'");
-  assert(sampleTool.annotations?.version === "9.2.9.0", "annotations.version is '9.2.9.0'");
+  assert(sampleTool.toolId === "unity-gamedev::gameobject-create", "Tool toolId is 'unity-gamedev::gameobject-create'");
+  assert(sampleTool.qualifiedName === "unity-gamedev::gameobject-create", "Tool qualifiedName is 'unity-gamedev::gameobject-create'");
+  assert(sampleTool.status === "ACTIVE", "Tool status is 'ACTIVE'");
   assert(Boolean(sampleTool.inputSchema), "Tool inputSchema is defined");
   results.metadataVerified = true;
 

@@ -170,7 +170,7 @@ async function runAll() {
     const catalogRes = await fetch(`${BRIDGE_BASE}/api/mcp/catalog`);
     const catalogJson = await catalogRes.json();
     const unityTools = (catalogJson?.catalog?.tools || []).filter(
-      (t) => t.provider === "unity-gamedev" || t.annotations?.provider === "unity-gamedev"
+      (t) => t.providerId === "unity-gamedev" || t.provider === "unity-gamedev" || t.annotations?.provider === "unity-gamedev"
     );
 
     const sampleNames = [
@@ -198,9 +198,9 @@ async function runAll() {
 
       const hasSchema = Boolean(tool.inputSchema && tool.inputSchema.type === "object");
       const hasAnnotations =
-        tool.annotations?.provider === "unity-gamedev" &&
-        tool.annotations?.priority === "primary" &&
-        tool.annotations?.executionTarget === "unity-editor-native";
+        tool.providerId === "unity-gamedev" &&
+        tool.source === "external-mcp" &&
+        tool.status === "ACTIVE";
 
       sampleDetails[name] = { hasSchema, hasAnnotations, description: tool.description?.slice(0, 50) };
       if (!hasSchema || !hasAnnotations) {
@@ -226,9 +226,10 @@ async function runAll() {
     const refRes = await fetch(`${BRIDGE_BASE}/unity/tools/refresh`, { method: "POST" });
     const refData = await refRes.json();
 
-    const mcpListAfter = await callMcp("tools/list", {});
-    const unityToolsAfter = (mcpListAfter.data?.result?.tools || []).filter(
-      (t) => t.annotations?.provider === "unity-gamedev"
+    const catalogAfterRes = await fetch(`${BRIDGE_BASE}/api/mcp/catalog`);
+    const catalogAfterJson = await catalogAfterRes.json();
+    const unityToolsAfter = (catalogAfterJson?.catalog?.tools || []).filter(
+      (t) => t.providerId === "unity-gamedev"
     );
 
     const names = unityToolsAfter.map((t) => t.name);

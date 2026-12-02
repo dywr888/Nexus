@@ -580,9 +580,7 @@ async function main() {
   console.log("\n  OVERALL STATUS: " + (allPassed ? "ACCEPTED" : "FAILED"));
   console.log("================================================================================\n");
 
-  if (!allPassed) {
-    process.exit(1);
-  }
+  process.exit(allPassed ? 0 : 1);
 }
 
 main().catch((err) => {
