@@ -230,13 +230,13 @@ describe("Nexus Durable Kernel Fault Injection & Comprehensive E2E Suite", () =>
     );
     expect(act1.newHash).toBeDefined();
 
-    // Action 2: FAIL (invalid path outside project boundaries)
+    // Action 2: FAIL (passes security gate, fails during execution because file already exists)
     const act2Promise = client.callTool({
       name: "localbridge_file_create",
       arguments: {
         projectId,
-        path: "../../../outside-danger.txt",
-        content: "Should fail security check",
+        path: "test-a-1.txt",
+        content: "Should fail execution check",
         taskId,
       },
     });
@@ -279,6 +279,19 @@ describe("Nexus Durable Kernel Fault Injection & Comprehensive E2E Suite", () =>
     expect(ledgerEntries[0].status).toBe("COMMITTED");
     expect(ledgerEntries[1].status).toBe("FAILED");
     expect(ledgerEntries[2].status).toBe("COMMITTED");
+
+    // Path traversal request is still rejected by the upstream security gate before ActionLedger
+    const traversalRes = await client.callTool({
+      name: "localbridge_file_create",
+      arguments: {
+        projectId,
+        path: "../../../outside-danger.txt",
+        content: "Should be blocked by security gate",
+        taskId,
+      },
+    });
+    expect(traversalRes.isError).toBe(true);
+    expect(traversalRes.content[0].text.toLowerCase()).toMatch(/traversal|outside/);
   });
 
   // -----------------------------------------------------------------------------------------
